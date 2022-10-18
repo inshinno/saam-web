@@ -47,16 +47,16 @@ import { AIF } from '../aif'
 
 const svgNS = 'http://www.w3.org/2000/svg'
 
-const colorAifAsSVG = (aif: AIF, doc: XMLDocument): void => {
+const colorAifAsSVG = (aif: AIF, svg: HTMLElement, doc: XMLDocument): void => {
   if (aif.isMonochrome) return
 
-  const svg = doc.documentElement
   const text = doc.createElementNS(svgNS, 'text')
 
   const { width, height, data } = aif
   const buf = new Uint8Array(data)
   const space = ' '.charCodeAt(0)
 
+  svg.innerHTML = ''
   svg.setAttribute('version', '1.1')
   svg.setAttribute('viewBox', `0 2 ${(6.54778 * width).toFixed(2)} ${12 * height + 2}`)
   svg.setAttribute('width', '100%')
@@ -140,7 +140,7 @@ const registerAifForSVGSaver = (aif: AIF): () => void => {
     (window as any).saveAif = () => {
       const svgDocument = document.implementation.createDocument(svgNS, 'svg')
 
-      colorAifAsSVG(aif, svgDocument)
+      colorAifAsSVG(aif, svgDocument.documentElement, svgDocument)
 
       const eleLink = document.createElement('a')
       eleLink.download = 'animation-image-frame.svg'

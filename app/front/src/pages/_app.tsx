@@ -1,0 +1,50 @@
+import React, { useEffect, useState } from 'react'
+
+import { appWithTranslation } from 'next-i18next'
+import { AppProps } from 'next/app'
+import { useRouter } from 'next/router'
+import { Spin } from 'antd'
+
+import AppLayout from '../imports/AppLayout'
+import AppContext, { EMPTY_APP_CONTEXT } from '../components/AppContext'
+import CommonCodes from '../components/AppContext/CommonCodes'
+
+import '@icon-park/react/styles/index.css'
+import '../imports/antd_theme/themed.css'
+
+const App: React.FC = ({ Component, pageProps }: AppProps) => {
+  const router = useRouter()
+
+  const [context, setContext] = useState(EMPTY_APP_CONTEXT)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    const handleStart = (): void => setLoading(true)
+    const handleComplete = (): void => setLoading(false)
+
+    router.events.on('routeChangeStart', handleStart)
+    router.events.on('routeChangeComplete', handleComplete)
+    router.events.on('routeChangeError', handleComplete)
+
+    return () => {
+      router.events.off('routeChangeStart', handleStart)
+      router.events.off('routeChangeComplete', handleComplete)
+      router.events.off('routeChangeError', handleComplete)
+    }
+  }, [])
+
+  return (
+    <>
+      <AppContext.Provider value={[context, setContext]}>
+        <AppLayout>
+          <Spin spinning={loading} delay={500} size="large">
+            <Component {...pageProps} />
+          </Spin>
+        </AppLayout >
+      </AppContext.Provider>
+      <CommonCodes />
+    </>
+  )
+}
+
+export default appWithTranslation(App)

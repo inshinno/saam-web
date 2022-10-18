@@ -1,0 +1,11 @@
+.i-icon {
+  vertical-align: 0.125em;
+}
+
+.ant-btn.ant-btn-loading {
+  line-height: 0;
+}
+
+.ant-btn-icon-only {
+  vertical-align: unset;
+}

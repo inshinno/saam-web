@@ -1,0 +1,28 @@
+:where(.contentArea) {
+  height: calc(100vh - 45pt);
+  display: flex;
+  flex-direction: column;
+
+  .topBarWrapper {
+    transition: height .5s cubic-bezier(0.075, 0.82, 0.165, 1);
+    overflow: hidden;
+  }
+
+  .topBar {
+    width: 100%;
+    padding-inline: 5%;
+    position: absolute;
+  }
+
+  .aifBound {
+    flex: 1 0 auto;
+    position: relative;
+  }
+
+  .aif {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #1f2430;
+  }
+}

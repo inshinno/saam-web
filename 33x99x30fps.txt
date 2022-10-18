@@ -1,0 +1,20 @@
+1:00 / 2:33 - 28 x 100 - fps=36 - 403.34 kB/s
+1:10 / 2:33 - 33 x 118 - fps=27 - 420.55 kB/s
+1:30 / 2:33 - 40 x 143 - fps=60 - 343.2 kB/s
+2:00 / 2:33 - 40 x 143 - fps=30(original | network | render | restricted) - 171.6 kB/s
+
+原文件 网速 渲染 内置限制
+
+width, height, data [c,r,g,b]
+
+width, height, file_id, (now_t - start_t) * frame_c
+^ dynamic change (time span from load begin to render end)
+// sleep 1000/fps
+
+max-rate = 409600
+
+buffer time = 5000
+
+info - play - upscale + downscale - mute - monochrome - crt - subtitle
+
+maxVertexes=80000

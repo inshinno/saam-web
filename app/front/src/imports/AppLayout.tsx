@@ -1,0 +1,142 @@
+import React, { ReactNode, useContext } from 'react'
+import parse, { domToReact, attributesToProps } from 'html-react-parser'
+import Link from 'next/link'
+import Head from 'next/head'
+import { useRouter } from 'next/router'
+import { useTranslation } from 'next-i18next'
+
+import { ConfigProvider as AntConfigProvider, message } from 'antd'
+import antdEnUS from 'antd/lib/locale/en_US'
+import antdZhCN from 'antd/lib/locale/zh_CN'
+
+import ccHtml from './ccHtml'
+import i18nConfig from '../../next-i18next.config'
+import AppContext from '../components/AppContext'
+
+const antdLocaleMap = {
+  zh: antdZhCN,
+  en: antdEnUS
+}
+
+const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const ac = useContext(AppContext)
+  if (ac == null) {
+    throw new Error('missing AppContext')
+  }
+  const { 0: context } = ac
+
+  const { pathname, query } = useRouter()
+  const { t, i18n } = useTranslation('common')
+
+  const options = {
+    trim: true,
+
+    replace: (domNode) => {
+      if (domNode.name === 'html') {
+        return (
+          <>
+            {domToReact(domNode.children, options)}
+          </>
+        )
+      }
+
+      if (domNode.name === 'head') {
+        return (
+          <Head>
+            {domToReact(domNode.children, options)}
+          </Head>
+        )
+      }
+
+      if (domNode.name === 'title') {
+        return (
+          <title>
+            {domNode.children[0].data.replace(
+              '%ASCII_Player%',
+              context.title ?? t('ASCII Player')
+            )}
+          </title>
+        )
+      }
+
+      if (domNode.name === 'body') {
+        return (
+          <>
+            {domToReact(domNode.children, options)}
+          </>
+        )
+      }
+
+      if (domNode.attribs?.id === 'cc-title') {
+        return <>{t('ASCII Player')}</>
+      }
+
+      if (domNode.attribs?.id === 'cc-nav-brand') {
+        delete domNode.attribs.href
+        return (
+          <Link shallow href="/">
+            {React.createElement(
+              domNode.name,
+              attributesToProps(domNode.attribs),
+              domToReact(domNode.children, options)
+            )}
+          </Link>
+        )
+      }
+
+      if (domNode.attribs?.id === 'cc-nightswitch' && domNode.attribs?.onclick === 'nightswitch()') {
+        delete domNode.attribs.onclick
+
+        return (<>
+          {React.createElement(
+            domNode.name,
+            {
+              ...attributesToProps(domNode.attribs),
+              onClick: () => (window as any).nightswitch()
+            },
+            domToReact(domNode.children, options)
+          )}
+        </>)
+      }
+
+      if (domNode.attribs?.id === 'cc-language-menu') {
+        return (<>
+          {React.createElement(
+            domNode.name,
+            attributesToProps(domNode.attribs),
+            i18nConfig.i18n.locales.map(l => {
+              return (
+                <Link locale={l} key={l} href={{ pathname, query }}>
+                  <a className="dropdown-item">{
+                    new Intl.DisplayNames([l], { type: 'language' }).of(l)
+                  }</a>
+                </Link>
+              )
+            })
+          )}
+        </>)
+      }
+
+      if (domNode.attribs?.id === 'root') {
+        return (
+          <AntConfigProvider
+            locale={antdLocaleMap[i18n.language]}
+            autoInsertSpaceInButton={false}
+          >
+            {children}
+          </AntConfigProvider>
+        )
+      }
+    }
+  }
+
+  message.config({ top: 75 })
+
+  return (
+    <React.StrictMode>
+      {parse(ccHtml, options)}
+    </React.StrictMode>
+  )
+}
+
+export default AppLayout

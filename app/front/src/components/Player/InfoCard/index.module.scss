@@ -1,0 +1,78 @@
+.cardTitle {
+  width: 100%;
+  white-space: normal;
+}
+
+.repostLinks {
+  width: 250px;
+  padding-inline: 0;
+  list-style: none;
+
+  li {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  li svg {
+    margin-bottom: .2em;
+    margin-inline-end: .33em;
+  }
+}
+
+.scoreGroup {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  width: min-content !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.positiveLikes,
+.negativeLikes {
+  position: relative;
+  left: calc(50% - 12px);
+  margin: 2px 0 !important;
+}
+
+.like {
+  color: #f54a45 !important;
+}
+
+.dislike {
+  color: #ffc60a !important;
+}
+
+:where([data-theme="dark"]) {
+
+  .like,
+  .dislike {
+    border: none !important;
+    background: #000000aa !important;
+  }
+}
+
+.positiveLikes {
+  :global {
+    .ant-badge-count {
+      background: #24c734;
+      box-shadow: none !important;
+    }
+  }
+}
+
+.negativeLikes {
+  :global {
+    .ant-badge-count {
+      background: #ffc60a;
+      box-shadow: none !important;
+    }
+  }
+}
+
+.deleteBtn {
+  float: right;
+}

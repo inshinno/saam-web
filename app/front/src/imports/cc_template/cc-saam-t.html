@@ -1,0 +1,29 @@
+{%- extends "cc-t.html" -%}
+
+{%- block title -%}
+%ASCII_Player%
+{%- endblock -%}
+
+{%- block icon -%}
+<link rel="icon" href="/ax/saam/favicon.svg" type="image/svg+xml">
+{%- endblock -%}
+
+{%- block nav_mainlink -%}<!-- handled in AppLayout.tsx -->{%- endblock -%}
+
+{%- block nav_title -%}
+<span id="cc-title"><!-- handled in AppLayout.tsx --></span>
+{%- endblock -%}
+
+{%- block head -%}
+{%- endblock -%}
+
+{%- block navbutton -%}
+<div class="dropdown" lang="zh-CN">
+  <button class="btn btn-sm dropdown-toggle" id="cc-language-switch" data-bs-toggle="dropdown" aria-expanded="false">🌐</button>
+  <div class="dropdown-menu dropdown-menu-right" id="cc-language-menu"></div>
+</div>
+{%- endblock -%}
+
+{%- block body -%}
+<div id="root"></div>
+{%- endblock -%}

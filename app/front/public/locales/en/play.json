@@ -1,0 +1,13 @@
+{
+  "Uploaded by {{uploader}} on {{date}}": "Uploaded by {{uploader}} on {{date, datetime}}",
+  "fps": {
+    "original": "original",
+    "network": "network",
+    "render": "render",
+    "restricted": "restricted"
+  },
+  "err": {
+    "Network error": "Network error",
+    "Audio and video synchronization failure": "Audio and video synchronization failure"
+  }
+}

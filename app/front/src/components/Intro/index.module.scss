@@ -1,0 +1,51 @@
+.topBarWrapper {
+  backdrop-filter: blur(8px);
+  background: hsl(0deg 0% 100% / 85%);
+}
+
+[data-theme="dark"] .topBarWrapper {
+  backdrop-filter: blur(12px);
+  background: hsl(220deg 13% 9% / 40%);
+}
+
+@media (min-width: 769px) {
+  .topBarContent {
+    padding-inline: calc(28px + 2rem + 3pt + 5vw);
+  }
+}
+
+.introTypography {
+  margin-block: 3em;
+}
+
+.aif {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: -3;
+}
+
+.aifTorch, .aifTorchEdge {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background: url(/ax/saam/101546655_p0.min.png) center no-repeat fixed;
+  background-size: cover;
+  transition: opacity .4s;
+}
+
+.aifTorch {
+  z-index: -1;
+}
+
+.aifTorchEdge {
+  z-index: -2;
+}
+
+.animate18 {
+  float: right;
+}

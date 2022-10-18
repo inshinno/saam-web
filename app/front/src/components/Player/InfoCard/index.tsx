@@ -1,0 +1,108 @@
+import React, { useState } from 'react'
+
+import { Button, Card, Divider, message, Popconfirm, Spin, Typography } from 'antd'
+import Image from 'next/image'
+import { Trans, useTranslation } from 'next-i18next'
+
+import RepostLinks from './RepostLinks'
+import LikesGroup from './LikesGroup'
+import saamApi from '../../../service/fetch'
+import { CatalogPair } from '../../../service/responses'
+
+import styles from './index.module.scss'
+import { DeleteFive } from '@icon-park/react'
+
+const { Paragraph, Text } = Typography
+
+interface InfoCardProps {
+  record: CatalogPair
+}
+
+const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) => {
+  const [previewHeight, setPreviewHeight] = useState<number>()
+  const [deleting, setDeleting] = useState(false)
+
+  const { t } = useTranslation()
+
+  const submitDelete = (): void => {
+    setDeleting(true)
+    saamApi('del', id)
+      .then(() => (
+        message.success(t('The deletion will take effect when you leave this page.', { ns: 'play' }))
+      ))
+      .catch(err => message.error(err.toString()))
+      .finally(() => setDeleting(false))
+  }
+
+  return (
+    <Card
+      className={styles.controls}
+      style={{ width: 300 }}
+      cover={
+        <>
+          <Spin spinning={previewHeight == null}>
+            <Image
+              alt="preview"
+              src={`/ax/saam/api/preview/${encodeURIComponent(id)}`}
+              width={300}
+              height={previewHeight ?? 168.75}
+              layout="intrinsic"
+              onLoad={
+                ({ target }) => {
+                  const img = target as HTMLImageElement
+                  img.complete && setPreviewHeight(Math.min(
+                    999, img.naturalHeight / img.naturalWidth * 300
+                  ))
+                }
+              }
+            />
+          </Spin>
+          <LikesGroup record={record} />
+        </>
+      }
+    >
+      <Card.Meta
+        title={<div className={styles.cardTitle}>{catalog.name}</div>}
+        description={
+          <>
+            {(catalog.notes != null) && (
+              <>
+                <Paragraph>{catalog.notes}</Paragraph>
+                <Divider />
+              </>
+            )}
+            {catalog.original_url.length !== 0 && (
+              <RepostLinks urlList={catalog.original_url} />
+            )}
+            <Text key="metadata" type="secondary">
+              <Popconfirm
+                key="delete"
+                placement="topLeft"
+                title={<Trans ns="play">Are you sure to delete this video?</Trans>}
+                onConfirm={submitDelete}
+                arrowPointAtCenter
+              >
+                <Button
+                  shape="circle"
+                  type="dashed"
+                  size="small"
+                  danger
+                  icon={<DeleteFive />}
+                  loading={deleting}
+                  className={styles.deleteBtn}
+                />
+              </Popconfirm>
+              <Trans ns="play">Uploaded by {{
+                uploader: catalog.uploader ?? catalog.ip
+              }} on {{
+                date: new Date(catalog.date)
+              }}</Trans>
+            </Text>
+          </>
+        }
+      />
+    </Card>
+  )
+}
+
+export default InfoCard

@@ -1,0 +1,140 @@
+import { ImageFrameSizes } from '.'
+import { AIF, aifGetBuf } from './aif'
+import { aifFallback, FG_COLOR, FONT, RESIZE_THRESHOLD } from './constant'
+import { GlContext, reallocGlBuffer, setGlContextChar, renderGlContext, setGlBounds } from './glContext'
+
+export interface RenderBounds {
+  xOrigin: number
+  yOrigin: number
+  frameWidth: number
+  frameHeight: number
+}
+
+const calcRenderBounds = (
+  columns: number, lines: number,
+  fontWidth: number, fontHeight: number,
+  viewportRatio: number, fitCover: boolean
+): RenderBounds => {
+  const [frameW, frameH] = [columns * fontWidth, lines * fontHeight]
+  const frameRatio = frameW / frameH
+
+  const xOrigin = ((viewportRatio < frameRatio) === fitCover)
+    ? ((viewportRatio - frameRatio) / 2 * frameH) | 0
+    : 0
+  const yOrigin = ((viewportRatio > frameRatio) === fitCover)
+    ? ((1 / viewportRatio - 1 / frameRatio) / 2 * frameW) | 0
+    : 0
+
+  const frameWidth = frameW + 2 * xOrigin
+  const frameHeight = frameH + 2 * yOrigin
+
+  const maxSize = 4096
+  const priorSize = Math.max(frameWidth, frameHeight)
+  const downScale = priorSize > maxSize
+    ? Math.pow(0.5, Math.ceil(Math.log2(priorSize / maxSize)))
+    : 1
+
+  return {
+    xOrigin: xOrigin * downScale,
+    yOrigin: yOrigin * downScale,
+    frameWidth: frameWidth * downScale,
+    frameHeight: frameHeight * downScale
+  }
+}
+
+const aifFlushAll = (g: GlContext, aif: AIF): void => {
+  const buf = aifGetBuf(aif)
+
+  if (aif.isMonochrome) {
+    buf.forEach((value: number, index: number) => {
+      setGlContextChar(g, value & 0xff, FG_COLOR, index)
+    })
+  } else {
+    buf.forEach((value: number, index: number) => {
+      setGlContextChar(g, value >>> 24, ((value >>> 16 & 0xff) | (value & 0xff00) | (value << 16)) << 8, index)
+    })
+  }
+}
+
+export interface WorkerData {
+  onScreenAif: AIF
+  onScreenAspectRatio: number
+  onScreenFitCover: boolean
+  canvas: {
+    node: HTMLCanvasElement
+    resizeObserver: ResizeObserver
+    glContext: GlContext
+  } | null
+  renderTimer?: (ms: number) => void
+  onResize?: (s: ImageFrameSizes) => void
+  coordChanged: boolean
+}
+
+const EMPTY_WORKER_DATA: WorkerData = {
+  onScreenAif: aifFallback,
+  onScreenAspectRatio: 0,
+  onScreenFitCover: false,
+  canvas: null,
+  coordChanged: false
+}
+
+const worker = (workerData: WorkerData): WorkerData => {
+  const { onScreenAif: aif, canvas, onScreenAspectRatio } = workerData
+  if (canvas == null) return workerData
+
+  const startTime = performance.now()
+
+  const { node: c, glContext } = canvas
+
+  const canvasAspectRatio = (
+    c.getBoundingClientRect().width / c.getBoundingClientRect().height
+  )
+  const aspectRatioChanged = (
+    Math.abs(canvasAspectRatio - onScreenAspectRatio) > RESIZE_THRESHOLD
+  )
+
+  let renderBounds: RenderBounds | null = null
+
+  if (workerData.coordChanged || aspectRatioChanged) {
+    if (workerData.coordChanged || aspectRatioChanged) {
+      const { width: w, height: h } = aif
+
+      if (workerData.coordChanged) {
+        reallocGlBuffer(glContext, w, h)
+      }
+
+      renderBounds = calcRenderBounds(
+        w, h, FONT.width, FONT.height, canvasAspectRatio, workerData.onScreenFitCover
+      );
+
+      [c.width, c.height] = [renderBounds.frameWidth, renderBounds.frameHeight]
+      setGlBounds(glContext, renderBounds)
+
+      workerData.onResize?.({
+        xPadding: renderBounds.xOrigin / renderBounds.frameWidth * c.offsetWidth,
+        yPadding: renderBounds.yOrigin / renderBounds.frameHeight * c.offsetHeight,
+        viewportWidth: c.offsetWidth,
+        viewportHeight: c.offsetHeight,
+        columns: w,
+        lines: h
+      })
+    }
+  }
+
+  aifFlushAll(glContext, aif)
+
+  renderGlContext(glContext)
+
+  workerData.renderTimer?.(performance.now() - startTime)
+  return {
+    ...workerData,
+    ...(
+      renderBounds != null
+        ? { onScreenAspectRatio: renderBounds.frameWidth / renderBounds.frameHeight }
+        : {}
+    ),
+    coordChanged: false
+  }
+}
+
+export { EMPTY_WORKER_DATA, worker }

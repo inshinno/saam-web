@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="{%- block lang -%}zh-CN{%- endblock -%}">
+
+<head>
+  <meta charset="UTF-8">
+  <title>{%- block title -%}{%- endblock %} - strear.cc</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  {%- block icon -%}
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  {%- endblock -%}
+
+  <link rel="stylesheet" href="/ex/bootstrap-material-design.min.css" crossorigin="anonymous">
+  <script src="/ex/bootstrap.bundle.min.js"></script>
+  <script src="/bs-dropdown-anifix.js"></script>
+
+  <link rel="stylesheet" href="/cc.css" type="text/css">
+
+  {%- block head -%}{%- endblock -%}
+</head>
+
+<body>
+  <nav class="navbar" id="cc-nav">
+    <a class="navbar-brand" href="{%- block nav_mainlink -%}{%- endblock -%}" id="cc-nav-brand">
+      <img src="/avatar.png" alt="avatar">{%- block nav_title -%}{%- endblock -%}
+    </a>
+
+    <menu class="btn-toolbar" type="toolbar" id="cc-toolbar">
+      <button class="btn btn-sm" id="cc-nightswitch" onclick="nightswitch()">🌙</button>
+
+      <script>
+        function isdarkthemed() {
+          return sessionStorage['theme'] === 'dark';
+        }
+
+        function nightswitch(dark = !isdarkthemed()) {
+          document.documentElement.dataset.theme = (dark ? 'dark' : 'light');
+        }
+
+        (new MutationObserver(
+          (mutationsList, observer) => {
+            sessionStorage['theme'] = document.documentElement.dataset.theme;
+          }
+        )).observe(
+          document.documentElement,
+          {
+            attributes: true,
+            attributeFilter: ['data-theme'],
+            childList: false,
+            subtree: false
+          }
+        );
+
+        let themePref = window.matchMedia('(prefers-color-scheme: dark)');
+        themePref.addEventListener('change', e => nightswitch(e.matches));
+
+        nightswitch(
+          sessionStorage.getItem('theme') ? isdarkthemed() : themePref.matches
+        );
+      </script>
+
+      {%- block navbutton -%}{%- endblock -%}
+
+      <div class="dropdown" lang="zh-CN">
+        <button class="btn btn-sm dropdown-toggle" id="cc-navmenu-switch" data-bs-toggle="dropdown">🎋</button>
+
+        <div class="dropdown-menu dropdown-menu-right" id="cc-navmenu">
+          <small class="dropdown-header">2021&ndash;2022</small>
+
+          <span href="/" class="dropdown-item disabled">主页</span>
+          <a href="/s/about" class="dropdown-item small">简介</a>
+          <a href="/s/article" class="dropdown-item small">文章</a>
+          <a href="/s/album" class="dropdown-item small">影集</a>
+          <a href="/m" class="dropdown-item">留言板</a>
+          <span href="/a" class="dropdown-item disabled">应用</span>
+          <a href="/ax/saam" class="dropdown-item small disabled">ASCII 播放器</a>
+          <a href="/c/pub" class="dropdown-item">杂物库</a>
+        </div>
+      </div>
+    </menu>
+
+  </nav>
+  {%- block body -%}{%- endblock -%}
+</body>
+
+</html>

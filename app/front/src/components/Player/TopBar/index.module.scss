@@ -1,0 +1,41 @@
+.switches {
+  padding: 0 2px;
+  white-space: nowrap;
+
+  :global {
+    .ant-switch {
+      line-height: 0;
+      transform: rotate(135deg);
+      margin: 0 -2px;
+
+      .i-icon {
+        transform: rotate(225deg);
+      }
+    }
+  }
+}
+
+.popoverNoPadding {
+  :global {
+    .ant-popover-inner-content {
+      padding: 0;
+    }
+
+    .ant-card-cover {
+      position: relative;
+    }
+
+    .ant-popover-inner,
+    .ant-card {
+      border-radius: 3pt;
+    }
+
+    .ant-card-cover img {
+      border-radius: 3pt 3pt 0 0;
+    }
+
+    .ant-card-meta-detail {
+      overflow: visible;
+    }
+  }
+}

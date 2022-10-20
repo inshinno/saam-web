@@ -15,15 +15,5 @@
   "CRT effects applied": "显像管滤镜开启",
   "CRT effects hidden": "显像管滤镜关闭",
   "Subtitles on": "字幕开",
-  "Subtitles off": "字幕关",
-  "fps": {
-    "original": "原文件",
-    "network": "网速",
-    "render": "渲染",
-    "restricted": "内置限制"
-  },
-  "err": {
-    "Network error": "网络错误",
-    "Audio and video synchronization failure": "音画同步失败"
-  }
+  "Subtitles off": "字幕关"
 }

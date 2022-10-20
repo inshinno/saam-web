@@ -24,7 +24,9 @@ export const getServerSideProps: GetServerSideProps =
         ? { notFound: true }
         : {
             props: {
-              ...(await serverSideTranslations(locale ?? '', ['common', 'play'])),
+              ...(await serverSideTranslations(locale ?? '', [
+                'common', 'play', 'play.fps', 'play.err'
+              ])),
               record: {
                 id,
                 catalog: catalogRes

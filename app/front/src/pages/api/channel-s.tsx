@@ -76,7 +76,11 @@ const channelFn = (
           w: number, h: number, f: number, r: number, m: boolean
         ) => {
           const aif = getAif(w, h, f, m)
-          const diff = aifDiff(m, getAif(w, h, f, m), getAif(w, h, r, m))
+          const diff = (
+            w * h * (m ? 1 : 4) + 4 === aif.byteLength
+              ? aifDiff(m, getAif(w, h, f, m), getAif(w, h, r, m))
+              : null
+          )
           if (diff != null) {
             bytesOut += diff.byteLength
             socket.emit('r', f, r, diff)

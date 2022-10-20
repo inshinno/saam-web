@@ -58,6 +58,7 @@ const aifFlushAll = (g: GlContext, aif: AIF): void => {
 
 export interface WorkerData {
   onScreenAif: AIF
+  onScreenPixelWidth: number
   onScreenAspectRatio: number
   onScreenFitCover: boolean
   canvas: {
@@ -72,6 +73,7 @@ export interface WorkerData {
 
 const EMPTY_WORKER_DATA: WorkerData = {
   onScreenAif: aifFallback,
+  onScreenPixelWidth: 0,
   onScreenAspectRatio: 0,
   onScreenFitCover: false,
   canvas: null,
@@ -79,7 +81,9 @@ const EMPTY_WORKER_DATA: WorkerData = {
 }
 
 const worker = (workerData: WorkerData): WorkerData => {
-  const { onScreenAif: aif, canvas, onScreenAspectRatio } = workerData
+  const {
+    onScreenAif: aif, canvas, onScreenPixelWidth, onScreenAspectRatio
+  } = workerData
   if (canvas == null) return workerData
 
   const startTime = performance.now()
@@ -96,29 +100,40 @@ const worker = (workerData: WorkerData): WorkerData => {
   let renderBounds: RenderBounds | null = null
 
   if (workerData.coordChanged || aspectRatioChanged) {
-    if (workerData.coordChanged || aspectRatioChanged) {
-      const { width: w, height: h } = aif
+    const { width: w, height: h } = aif
 
-      if (workerData.coordChanged) {
-        reallocGlBuffer(glContext, w, h)
-      }
+    reallocGlBuffer(glContext, w, h)
 
-      renderBounds = calcRenderBounds(
-        w, h, FONT.width, FONT.height, canvasAspectRatio, workerData.onScreenFitCover
-      );
+    renderBounds = calcRenderBounds(
+      w, h, FONT.width, FONT.height, canvasAspectRatio, workerData.onScreenFitCover
+    );
 
-      [c.width, c.height] = [renderBounds.frameWidth, renderBounds.frameHeight]
-      setGlBounds(glContext, renderBounds)
+    [c.width, c.height] = [renderBounds.frameWidth, renderBounds.frameHeight]
+    setGlBounds(glContext, renderBounds)
 
-      workerData.onResize?.({
-        xPadding: renderBounds.xOrigin / renderBounds.frameWidth * c.offsetWidth,
-        yPadding: renderBounds.yOrigin / renderBounds.frameHeight * c.offsetHeight,
-        viewportWidth: c.offsetWidth,
-        viewportHeight: c.offsetHeight,
-        columns: w,
-        lines: h
-      })
-    }
+    workerData.onResize?.({
+      xPadding: renderBounds.xOrigin / renderBounds.frameWidth * c.offsetWidth,
+      yPadding: renderBounds.yOrigin / renderBounds.frameHeight * c.offsetHeight,
+      viewportWidth: c.offsetWidth,
+      viewportHeight: c.offsetHeight,
+      columns: w,
+      lines: h
+    })
+  } else if (onScreenPixelWidth !== c.offsetWidth) {
+    const { width: w, height: h } = aif
+
+    renderBounds = calcRenderBounds(
+      w, h, FONT.width, FONT.height, canvasAspectRatio, workerData.onScreenFitCover
+    )
+
+    workerData.onResize?.({
+      xPadding: renderBounds.xOrigin / renderBounds.frameWidth * c.offsetWidth,
+      yPadding: renderBounds.yOrigin / renderBounds.frameHeight * c.offsetHeight,
+      viewportWidth: c.offsetWidth,
+      viewportHeight: c.offsetHeight,
+      columns: w,
+      lines: h
+    })
   }
 
   aifFlushAll(glContext, aif)
@@ -133,6 +148,7 @@ const worker = (workerData: WorkerData): WorkerData => {
         ? { onScreenAspectRatio: renderBounds.frameWidth / renderBounds.frameHeight }
         : {}
     ),
+    onScreenPixelWidth: c.offsetWidth,
     coordChanged: false
   }
 }

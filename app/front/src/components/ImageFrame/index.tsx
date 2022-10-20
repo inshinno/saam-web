@@ -34,9 +34,11 @@ const ImageFrame: React.FC<ImageFrameProps> = ({
     (d: React.SetStateAction<WorkerData>): void => {
       setWorkerData(d)
       requestAnimationFrame(() => {
-        try {
-          setWorkerData(d => worker(d))
-        } catch {} // no state update when unmounted
+        requestAnimationFrame(() => {
+          try {
+            setWorkerData(d => worker(d))
+          } catch { } // no state update when unmounted
+        })
       })
     }, []
   )

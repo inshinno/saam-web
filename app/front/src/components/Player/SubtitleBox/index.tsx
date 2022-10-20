@@ -18,7 +18,7 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
 
   const lineWrap = children.includes('\n') // up to one line wrap
 
-  const [textBoxHeight, textBoxBottomOffset] = useMemo(() => {
+  const [textHeight, textBoxBottomOffset] = useMemo(() => {
     const { yPadding, viewportWidth, viewportHeight, lines } = canvasSizes
 
     const realFontHeight = (viewportHeight - 2 * yPadding) / lines
@@ -26,21 +26,21 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
       Math.ceil(yPadding / realFontHeight) * realFontHeight - yPadding
     )
 
-    const textBoxHeight = (
-      Math.floor(Math.max(
-        Math.min(viewportWidth / 14, viewportHeight / 16), 16
-      ) * (lineWrap ? 2 : 1) / realFontHeight) * realFontHeight
+    const textHeight = (
+      Math.round(Math.max(
+        Math.min(viewportWidth / 14, viewportHeight / 16), 24
+      ) / realFontHeight) * realFontHeight
     )
     const bottomMargin = (
       Math.max(0, Math.floor(
-        (viewportHeight / 9 - textBoxHeight / 2) / realFontHeight
+        (viewportHeight / 9 - textHeight * (lineWrap ? 2 : 1) / 2) / realFontHeight
       ) * realFontHeight)
     )
     const textBoxBottomOffset = (
       cellAlignDiff + bottomMargin
     )
 
-    return [textBoxHeight, textBoxBottomOffset]
+    return [textHeight, textBoxBottomOffset]
   }, [canvasSizes, lineWrap])
 
   return (
@@ -49,9 +49,9 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
           className={styles.subtitle}
           style={{
             bottom: textBoxBottomOffset,
-            height: textBoxHeight,
-            fontSize: `${textBoxHeight * 0.66 / (lineWrap ? 2 : 1)}px`,
-            lineHeight: `${textBoxHeight / (lineWrap ? 2 : 1)}px`
+            height: textHeight * (lineWrap ? 2 : 1),
+            fontSize: `${textHeight * 0.66}px`,
+            lineHeight: `${textHeight}px`
           }}
         >
           {

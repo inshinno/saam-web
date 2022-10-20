@@ -63,6 +63,8 @@ const TopBar: React.FC<TopBarProps> = ({
       stats?.frameNumber ?? 0,
       stats?.fps ?? (record.catalog.framerate[0] / record.catalog.framerate[1]),
       stats?.bitrate ?? 0,
+      stats?.audioDrift ?? 0,
+      stats?.skippedFrames ?? 0,
       stats?.ping ?? 0,
       aif,
       record.catalog
@@ -72,7 +74,7 @@ const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <>
-      <Space wrap>
+      <Space wrap className={styles.topBarContent}>
         {useMemo(() => mounted && (
           <Popover
             content={<InfoCard record={record} />}
@@ -229,7 +231,11 @@ const TopBar: React.FC<TopBarProps> = ({
             <Tooltip
               placement="bottomLeft"
               arrowPointAtCenter
-              title={moreStatsText}
+              title={
+                moreStatsText.map(
+                  (it, index) => <span key={index}>{it}<br /></span>
+                )
+              }
               overlayStyle={{
                 maxWidth: 'unset'
               }}

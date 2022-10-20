@@ -13,7 +13,10 @@ const channelFn = (
     console.log(new Date().toISOString() + ' Socket is already running')
   } else {
     const io = new Server((res.socket as any).server, {
-      path: '/ax/saam/api/channel-s'
+      path: '/ax/saam/api/channel-s',
+      cors: {
+        origin: 'https://strear.cc'
+      }
     })
     const socketId = (Math.random() * 0xffffffff | 0).toString(16)
     console.log(
@@ -86,7 +89,7 @@ const channelFn = (
             socket.emit('r', f, r, diff)
           } else {
             bytesOut += aif.byteLength
-            socket.emit('r', f, -r, aif) // answer as no need to refer
+            socket.emit('r', f, -r, aif) // answer that no need to refer
           }
         }
       )
@@ -109,7 +112,7 @@ const channelFn = (
         console.log(
           new Date().toISOString() + ' ' + socketId +
           ' Socket closed    ' + socket.id +
-          ', sent ' + bytesOut.toString() + ' bytes: ' + reason
+          ', sent ' + bytesOut.toLocaleString() + ' bytes: ' + reason
         )
       })
     });

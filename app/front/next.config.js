@@ -14,7 +14,7 @@ module.exports = {
   i18n,
 
   compress: false, // nginx handles compression
-  
+
   webpack: (config) => {
     config.module.rules = config.module.rules.concat([
       {
@@ -39,7 +39,7 @@ module.exports = {
       {
         test: /\.svg$/i,
         issuer: /\.[jt]sx?$/,
-        use: ['svg-sprite-loader']
+        loader: 'svg-sprite-loader'
       },
       {
         test: /\.node$/,

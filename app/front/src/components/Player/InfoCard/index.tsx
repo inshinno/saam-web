@@ -47,11 +47,10 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               width={300}
               height={previewHeight ?? 168.75}
               layout="intrinsic"
-              onLoad={
-                ({ target }) => {
-                  const img = target as HTMLImageElement
-                  img.complete && setPreviewHeight(Math.min(
-                    999, img.naturalHeight / img.naturalWidth * 300
+              onLoadingComplete={
+                res => {
+                  setPreviewHeight(Math.min(
+                    999, res.naturalHeight / res.naturalWidth * 300
                   ))
                 }
               }

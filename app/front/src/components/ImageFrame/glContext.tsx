@@ -142,6 +142,10 @@ const initGlContext = (canvas: HTMLCanvasElement, onTextureUpdate: () => void): 
 }
 
 const reallocGlBuffer = (g: GlContext, columns: number, lines: number): void => {
+  if (g.array?.columns === columns && g.array?.lines === lines) {
+    return
+  }
+
   const cellCount = columns * lines
 
   const positions = new Float32Array(cellCount * 2 * 4)

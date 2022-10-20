@@ -21,18 +21,64 @@ const makeGetFileFn =
       }
 
       const stats = fs.statSync(filePath)
+      const range = req.headers.range
 
-      res.writeHead(200, {
+      const commonHeaders = {
         'Content-Type': mime,
-        'Content-Length': stats.size,
         'Cache-Control': 'max-age=604800'
-      })
+      }
 
-      const downloadStream = fs.createReadStream(filePath)
-      await new Promise((resolve) => {
-        downloadStream.pipe(res)
-        downloadStream.on('end', resolve)
-      })
+      if (range == null) {
+        res.writeHead(200, {
+          'Content-Length': stats.size,
+          ...commonHeaders
+        })
+
+        const downloadStream = fs.createReadStream(filePath)
+        await new Promise((resolve) => {
+          downloadStream.pipe(res)
+          downloadStream.on('end', resolve)
+        })
+      } else {
+        const matches = range.match(/^bytes=(\d*)-(\d*)$/)
+        if (matches == null || matches.length < 3) {
+          return res.status(400).send({ msg: 'invalid ranges' })
+        }
+
+        const [, startStr, endStr] = matches
+        let start = parseInt(startStr, 10)
+        let end = parseInt(endStr, 10)
+
+        if (!isNaN(start) && isNaN(end)) {
+          end = stats.size - 1
+        }
+        if (isNaN(start) && !isNaN(end)) {
+          start = stats.size - end
+          end = stats.size - 1
+        }
+
+        if (start >= stats.size || end >= stats.size) {
+          res.writeHead(
+            416, {
+              'Content-Range': `bytes */${stats.size}`
+            }
+          )
+          return
+        }
+
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${stats.size}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': end - start + 1,
+          ...commonHeaders
+        })
+
+        const downloadStream = fs.createReadStream(filePath, { start, end: end + 1 })
+        await new Promise((resolve) => {
+          downloadStream.pipe(res)
+          downloadStream.on('end', resolve)
+        })
+      }
     }
   )
 

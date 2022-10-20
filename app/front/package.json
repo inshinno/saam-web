@@ -14,18 +14,18 @@
     "@react-hook/resize-observer": "^1.2.6",
     "antd": "^4.23.4",
     "lodash": "^4.17.21",
-    "next": "latest",
+    "next": "^12.3.1",
     "next-i18next": "^12.1.0",
     "node-vibrant": "^3.2.1-alpha.1",
     "react": "17.0.2",
     "react-dom": "17.0.2",
     "sharp": "^0.31.1",
     "socket.io": "^4.5.2",
-    "socket.io-client": "^4.5.2",
-    "svg-sprite-loader": "^6.0.11"
+    "socket.io-client": "^4.5.2"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "^12.3.1",
+    "@svgr/webpack": "^6.5.0",
     "@types/node": "^18.8.5",
     "@types/react": "18.0.20",
     "@typescript-eslint/eslint-plugin": "^5.39.0",
@@ -42,6 +42,7 @@
     "nunjucks": "^3.2.3",
     "nunjucks-html-loader": "^1.1.0",
     "sass": "^1.55.0",
+    "svg-sprite-loader": "^6.0.11",
     "typescript": "^4.8.4"
   }
 }

@@ -2,8 +2,8 @@ import React, { ReactNode, useCallback, useContext, useEffect, useMemo, useRef, 
 
 import { message } from 'antd'
 import { debounce } from 'lodash'
-import io from 'socket.io-client'
 import { useTranslation } from 'next-i18next'
+import io from 'socket.io-client'
 
 import { CatalogPair } from '../../service/responses'
 import AppContext from '../AppContext'
@@ -14,6 +14,8 @@ import SubtitleBox from './SubtitleBox'
 import { parseSubtitle, pickSubtitle } from './SubtitleBox/pickSubtitle'
 import TopBar from './TopBar'
 import { colorOnSwitch, SizeChangerType, SizeType, zoomIn, zoomInEnabled, zoomOut, zoomOutEnabled } from './zoomLimits'
+
+import styles from './index.module.scss'
 
 interface PlayerProps {
   record: CatalogPair
@@ -31,6 +33,8 @@ export interface PlayerStats {
   frameNumber: number
   fps: number
   bitrate: number
+  audioDrift: number
+  skippedFrames: number
   ping: number
 }
 
@@ -102,15 +106,21 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
     const stuckTimeout = 8000
     const minFrameInterval = 10
     const pingInterval = 2000
+    const statsInterval = 250
+    const audioDriftThreshold = 200
 
     let startTime = Date.now()
-    let lastUpdateStatsTime = startTime
+    let lastUpdateStatsTime = 0
     let playStartTime = 0
     let lastReqFrame = 0
     let currentFrame = 0
+    let ongoingFrameCount = 0
     let lastAifSetTime = 0
     let lastPingTime = 0
     let lastSetAudioTime = 0
+    let audioActiveTests = 0
+    let audioFollowingTests = 0
+    let audioDrift = 0
     let currentPing = 0
     let avgAnsTime = 0
     let avgRenderTime = 0
@@ -119,7 +129,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
     let firstFrame = 0
     let fps = 0
     let screenSize: SizeType | null = null
-    let maxScreenSize = { width: 180, height: 100 }
+    let maxScreenSize = { width: 160, height: 90 }
     let fpsReason = FpsReason.ORIGINAL
 
     const reqTime: Array<{ n: number, t: number }> = []
@@ -163,6 +173,13 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
       const thisReqTime = prevReqTimes[0]?.t
       if (thisReqTime != null && currentPing !== 0) {
         const responseTime = Date.now()
+        bitrate = (
+          bitrate === 0
+            ? buf.byteLength * 8 / ((responseTime - thisReqTime + 1) / 1000)
+            : bitrate * 0.2 + (
+              buf.byteLength * 8 / ((responseTime - thisReqTime + 1) / 1000)
+            ) * 0.8
+        )
         avgAnsTime = (
           avgAnsTime === 0
             ? responseTime - thisReqTime - currentPing
@@ -170,24 +187,21 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               responseTime - thisReqTime - currentPing
             ) * 0.8
         )
-        bitrate = (
-          bitrate === 0
-            ? buf.byteLength * 8 / ((responseTime - thisReqTime) / 1000)
-            : bitrate * 0.2 + (
-              buf.byteLength * 8 / ((responseTime - thisReqTime) / 1000)
-            ) * 0.8
-        )
       }
     }
 
     const playingHandler = async (p: boolean): Promise<void> => {
-      if (!p) {
+      const playing: boolean = await new Promise(resolve => {
+        setPlaying(val => { resolve(val); return val })
+      })
+
+      if (playing && !p) {
         setColorOnToggling(false)
         setSizeChanging(false)
         setPreparing(false)
         setPlaying(false)
         audio.current?.pause()
-      } else {
+      } else if (!playing && p) {
         const audioReady: boolean = await new Promise(resolve => {
           setAudioReady(val => { resolve(val); return val })
         })
@@ -242,268 +256,6 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
       }
     }
 
-    const requestCycle = async (): Promise<void> => {
-      const frameToRequest = Math.floor((Date.now() - startTime) / interframeTime + firstFrame)
-      let nextRequestInterval: number | null = null
-
-      if (frameToRequest <= lastReqFrame) {
-        nextRequestInterval = minFrameInterval
-      } else if (frameToRequest >= record.catalog.last_frame) {
-        await request(record.catalog.last_frame) // last request
-        if (playStartTime === 0) endPlay()
-      } else {
-        lastReqFrame = frameToRequest
-        await request(frameToRequest)
-
-        if (lastPingTime === 0 ||
-          (Date.now() - lastPingTime > pingInterval && currentPing !== 0)
-        ) {
-          currentPing = 0
-          lastPingTime = Date.now()
-          socket.timeout(stuckTimeout).emit('ping')
-        } else if (
-          currentPing === 0 &&
-          Date.now() - lastPingTime > stuckTimeout
-        ) {
-          netErrHandler()
-        }
-
-        nextRequestInterval = await getRequestInterval(colorOn)
-
-        if (playStartTime === 0 && avgAnsTime !== 0) {
-          const unmuted: boolean = await new Promise(resolve => {
-            setUnmuted(val => { resolve(val); return val })
-          })
-
-          playStartTime = Date.now()
-
-          if (audio.current != null) {
-            audio.current.currentTime = lastSetAudioTime = (
-              firstFrame * interframeTime / 1000
-            )
-            audio.current.muted = !unmuted
-          }
-
-          const feedStarter = (): void => {
-            if (
-              audio.current != null &&
-              Math.abs(audio.current.currentTime - lastSetAudioTime) < 1e-6
-            ) {
-              if (Date.now() - playStartTime > stuckTimeout) {
-                audioErrHandler()
-              } else {
-                setTimeout(feedStarter, minFrameInterval)
-              }
-            } else {
-              lastSetAudioTime = 0
-              setPreparing(false)
-              void feedCycle()
-            }
-          }
-          feedStarter()
-        }
-      }
-
-      if (nextRequestInterval != null) {
-        setTimeout(() => {
-          setPlaying(playing => {
-            if (playing) { void requestCycle() }
-            return playing
-          })
-        }, nextRequestInterval)
-      }
-    }
-
-    const beginPlay = (): void => {
-      startTime = Date.now()
-      playStartTime = 0
-      lastPingTime = 0
-      currentPing = 0
-      avgAnsTime = 0
-      lastAifSetTime = 0
-      lastReqFrame = 0
-      avgRenderTime = 0
-      bitrate = 0
-      screenSize = null
-      reqTime.splice(0, Infinity)
-      frameQueue.splice(0, Infinity)
-
-      setPreparing(true)
-      setPlaying(true)
-      if (audio.current != null) {
-        audio.current.muted = true
-        audio.current.play().catch(() => setUnmuted(false))
-      }
-
-      void requestCycle()
-    }
-
-    setPreparing(true)
-    const socket = io({
-      path: '/ax/saam/api/channel-s',
-      query: { videoId: record.id }
-    })
-    socket.on('r', onResponsed)
-    socket.on('pingback', () => {
-      currentPing = 1 + Date.now() - lastPingTime
-    })
-    beginPlay()
-
-    const endPlay = (): void => {
-      firstFrame = 0
-      setColorOnToggling(false)
-      setSizeChanging(false)
-      setPreparing(false)
-      setPlaying(false)
-      setPlayingHandler(null)
-      socket.disconnect()
-    }
-
-    const netErrHandler = debounce(async (): Promise<void> => {
-      errorHandler('Network error, playback has been suspended.')
-      await playingHandler(false)
-    }, 200, { leading: true, trailing: false })
-
-    const audioErrHandler = debounce(async (): Promise<void> => {
-      if (audio.current == null) return
-      await playingHandler(false)
-      audio.current.pause()
-      audio.current.currentTime = lastSetAudioTime
-      errorHandler(
-        'Audio loading can not keep up, please wait a bit and try again.',
-        audio.current.currentTime, lastSetAudioTime
-      )
-    }, 200, { leading: true, trailing: false })
-
-    const syncAudio = async (): Promise<void> => {
-      const audioReady: boolean = await new Promise(resolve => {
-        setAudioReady(val => { resolve(val); return val })
-      })
-
-      const diffThreshold = 0.4
-      const virtualStartTime = playStartTime - interframeTime * firstFrame
-
-      if (audioReady && audio.current != null) {
-        if (
-          Math.abs(
-            audio.current.currentTime - (Date.now() - virtualStartTime) / 1000
-          ) > diffThreshold
-        ) {
-          let err = false
-
-          if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
-            let i = 0
-            for (; i < 2; i++) {
-              lastSetAudioTime = (
-                lastSetAudioTime === 0
-                  ? (Date.now() - virtualStartTime) / 1000
-                  : 1.5 * (Date.now() - virtualStartTime) / 1000 - lastSetAudioTime / 2
-              )
-
-              audio.current.currentTime = lastSetAudioTime
-              if (Math.abs(audio.current.currentTime - lastSetAudioTime) < diffThreshold) break
-            }
-            if (i === 2) err = true
-          } else {
-            err = (
-              (Date.now() - virtualStartTime) / 1000 - lastSetAudioTime > stuckTimeout
-            )
-          }
-
-          if (err) {
-            audioErrHandler()
-          }
-        } else {
-          if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
-            lastSetAudioTime = 0
-          }
-        }
-      }
-    }
-
-    const feedCycle = (): void => {
-      const frameToPresent = (
-        Math.floor((Date.now() - playStartTime) / interframeTime + firstFrame)
-      )
-      const newAifIndex = (
-        frameToPresent >= record.catalog.last_frame
-          ? frameQueue.length > 0 ? 0 : -1
-          : frameQueue.findIndex(it => it.n <= frameToPresent)
-      )
-      let nextFeedInterval: number | null = null
-
-      if (newAifIndex !== -1) {
-        currentFrame = frameQueue[newAifIndex].n
-        const newAif = frameQueue[newAifIndex].aif
-
-        if (newAif.height > 0 && newAif.width > 0) { // ignore transmission fault
-          lastAifSetTime = performance.now()
-          setAif(newAif)
-          setColorOn(colorOn => {
-            setColorOnToggling(colorOn !== !newAif.isMonochrome)
-            return colorOn
-          })
-          if (currentFrame >= sizeChangingFrame) {
-            if (sizeChangingFrame !== 0) {
-              setSizeChanging(false)
-              sizeChangingFrame = 0
-            }
-            screenSize = { width: newAif.width, height: newAif.height }
-          }
-        }
-
-        let dropIndex = frameQueue.length - 1
-        for (; dropIndex >= newAifIndex; dropIndex--) {
-          if (frameQueue[dropIndex].referredBy.length !== 0) break
-        }
-        dropIndex += 1
-        frameQueue.splice(dropIndex, Infinity)
-
-        if (subtitleArray != null) {
-          setCurrentSubtitle(pickSubtitle(
-            (currentFrame * interframeTime) / 1000, subtitleArray
-          ))
-        }
-
-        void syncAudio()
-
-        if (frameQueue.length > 0) {
-          nextFeedInterval = (
-            (frameQueue[frameQueue.length - 1].n - firstFrame) * interframeTime -
-            (Date.now() - playStartTime)
-          )
-        } else {
-          nextFeedInterval = minFrameInterval
-        }
-      } else {
-        if (
-          playStartTime !== 0 &&
-          frameToPresent >= record.catalog.last_frame
-        ) {
-          endPlay()
-        } else {
-          nextFeedInterval = minFrameInterval
-        }
-      }
-
-      if (nextFeedInterval != null) {
-        setTimeout(() => {
-          setPlaying(playing => {
-            if (playing) { void feedCycle() }
-            return playing
-          })
-        }, nextFeedInterval)
-      }
-
-      if (Date.now() - lastUpdateStatsTime > 125 || nextFeedInterval == null) {
-        setStats({
-          frameNumber: currentFrame, fps, bitrate, ping: currentPing
-        })
-        setFpsReason(fpsReason)
-        lastUpdateStatsTime = Date.now()
-      }
-    }
-
     const getRequestInterval = async (colorOn: boolean): Promise<number> => {
       const cellCount = screenSize != null
         ? screenSize.width * screenSize.height
@@ -515,7 +267,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
       let ans: number
       const candidates: number[] = [
-        avgAnsTime * 0.8,
+        avgAnsTime,
         interframeTime,
         restrictedSize,
         avgRenderTime
@@ -545,13 +297,385 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
       }
 
       fps = 1000 / ans
-      return ans
+      return ans * 0.9
+    }
+
+    const requestCycle = async (): Promise<void> => {
+      const frameToRequest = (
+        Math.floor((Date.now() - startTime) / interframeTime + firstFrame)
+      )
+      let nextRequestInterval: number | null = null
+
+      if (frameToRequest <= lastReqFrame) {
+        nextRequestInterval = minFrameInterval
+      } else if (frameToRequest >= record.catalog.last_frame) {
+        await request(record.catalog.last_frame) // last request
+        if (playStartTime === 0) endPlay()
+      } else {
+        if (frameToRequest - lastReqFrame < 3) {
+          for (let i = lastReqFrame + 1; i <= frameToRequest; i++) {
+            void request(i)
+          }
+        } else {
+          void request(lastReqFrame)
+        }
+        lastReqFrame = frameToRequest
+
+        if (lastPingTime === 0 ||
+          (Date.now() - lastPingTime > pingInterval && currentPing !== 0)
+        ) {
+          currentPing = 0
+          lastPingTime = Date.now()
+          socket.timeout(stuckTimeout).emit('ping')
+        } else if (
+          currentPing === 0 &&
+          Date.now() - lastPingTime > stuckTimeout
+        ) {
+          netErrHandler()
+        }
+
+        nextRequestInterval = await getRequestInterval(colorOn)
+
+        if (playStartTime === 0 && avgAnsTime !== 0) {
+          void feedStart()
+        }
+      }
+
+      if (nextRequestInterval != null) {
+        const playing: boolean = await new Promise(resolve => {
+          setPlaying(val => { resolve(val); return val })
+        })
+        if (playing) {
+          setTimeout(() => {
+            void requestCycle()
+          }, nextRequestInterval)
+        }
+      }
+    }
+
+    const beginPlay = (): void => {
+      startTime = Date.now()
+      playStartTime = 0
+      lastPingTime = 0
+      currentPing = 0
+      avgAnsTime = 0
+      lastAifSetTime = 0
+      lastReqFrame = 0
+      avgRenderTime = 0
+      ongoingFrameCount = 0
+      lastUpdateStatsTime = 0
+      bitrate = 0
+      screenSize = null
+      reqTime.splice(0, Infinity)
+      frameQueue.splice(0, Infinity)
+
+      setPreparing(true)
+      setPlaying(true)
+      if (audio.current != null) {
+        audio.current.muted = true
+        audio.current.play().catch(() => setUnmuted(false))
+        audio.current.currentTime = lastSetAudioTime = (
+          firstFrame * interframeTime / 1000
+        )
+        firstFrame = (
+          audio.current.currentTime * 1000 / interframeTime
+        )
+      }
+
+      void requestCycle()
+    }
+
+    setPreparing(true)
+    const socket = io(
+      'srv.strear.cc',
+      {
+        path: '/ax/saam/api/channel-s',
+        query: { videoId: record.id }
+      }
+    )
+    socket.on('r', onResponsed)
+    socket.on('pingback', () => {
+      currentPing = 1 + Date.now() - lastPingTime
+    })
+    beginPlay()
+
+    const endPlay = (): void => {
+      firstFrame = 0
+      setColorOnToggling(false)
+      setSizeChanging(false)
+      setPreparing(false)
+      setPlaying(false)
+      setPlayingHandler(null)
+      socket.disconnect()
+    }
+
+    const netErrHandler = debounce(async (): Promise<void> => {
+      errorHandler('Network error, playback has been suspended.')
+      await playingHandler(false)
+    }, 200, { leading: true, trailing: false })
+
+    const audioErrHandler = debounce(async (): Promise<void> => {
+      if (audio.current == null) return
+      await playingHandler(false)
+      audio.current.pause()
+      errorHandler(
+        'Audio loading can not keep up, please wait a bit and try again.',
+        audio.current.currentTime, lastSetAudioTime,
+        (Date.now() - (playStartTime - interframeTime * firstFrame)) / 1000
+      )
+
+      audio.current.currentTime = lastSetAudioTime
+    }, 200, { leading: true, trailing: false })
+
+    const syncAudio = async (): Promise<void> => {
+      const audioReady: boolean = await new Promise(resolve => {
+        setAudioReady(val => { resolve(val); return val })
+      })
+
+      const virtualStartTime = playStartTime - interframeTime * firstFrame
+
+      if (audioReady && audio.current != null) {
+        const assumingTime = (): number => (Date.now() - virtualStartTime) / 1000
+        audioDrift = audio.current.currentTime - assumingTime()
+
+        if (audioActiveTests < 12) {
+          if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
+            playStartTime = (
+              Date.now() - (
+                audio.current.currentTime - interframeTime * firstFrame / 1000
+              ) * 1000
+            )
+            lastSetAudioTime = audio.current.currentTime
+            audioActiveTests++
+          } else {
+            if (
+              (
+                assumingTime() - audio.current.currentTime >
+                2 * audioDriftThreshold / 1000
+              ) || (
+                assumingTime() - lastSetAudioTime >
+                2 * audioDriftThreshold / 1000
+              )
+            ) {
+              audioErrHandler()
+            }
+          }
+        } else {
+          let err = false
+
+          if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
+            if (
+              Math.abs(audioDrift) > audioDriftThreshold / 1000 &&
+              !(
+                audioFollowingTests !== 0 &&
+                audio.current.currentTime < lastSetAudioTime + 0.5 &&
+                audioDrift > 0
+              )
+            ) {
+              let i = 0
+
+              for (; i < 2; i++) {
+                audio.current.currentTime = lastSetAudioTime = (
+                  audioFollowingTests === 0 || audio.current.currentTime > lastSetAudioTime + 0.5
+                    ? assumingTime()
+                    : assumingTime() + Math.max(
+                      0, 0.618 * (assumingTime() - lastSetAudioTime)
+                    )
+                )
+
+                if (
+                  Math.abs(
+                    audio.current.currentTime - lastSetAudioTime
+                  ) < audioDriftThreshold / 1000
+                ) {
+                  audioFollowingTests = 1
+                  break
+                }
+              }
+
+              if (i === 2) err = true
+            } else {
+              if (audioFollowingTests !== 0) {
+                if (audioFollowingTests > 20) {
+                  audioFollowingTests = 0
+                  playStartTime = (
+                    Date.now() - (
+                      audio.current.currentTime - interframeTime * firstFrame / 1000
+                    ) * 1000
+                  )
+                } else {
+                  audioFollowingTests++
+                }
+              }
+            }
+          } else {
+            err = (
+              assumingTime() - lastSetAudioTime > stuckTimeout
+            )
+          }
+
+          if (err) {
+            audioErrHandler()
+          }
+        }
+      }
+    }
+
+    const feedStart = async (): Promise<void> => {
+      if (audio.current != null) {
+        const unmuted: boolean = await new Promise(resolve => {
+          setUnmuted(val => { resolve(val); return val })
+        })
+        audio.current.currentTime = lastSetAudioTime = (
+          firstFrame * interframeTime / 1000
+        )
+        audio.current.muted = !unmuted
+      }
+
+      playStartTime = Date.now()
+
+      const followAudioStart = (): void => {
+        if (
+          audio.current !== null &&
+          Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6
+        ) {
+          audioFollowingTests = 0
+          lastSetAudioTime = audio.current?.currentTime ?? 0
+          audioActiveTests++
+
+          if (audioActiveTests > 1) {
+            currentFrame = firstFrame
+            setPreparing(false)
+            void feedCycle()
+            return
+          }
+        } else if (Date.now() - playStartTime > stuckTimeout) {
+          audioErrHandler()
+          return
+        }
+
+        setTimeout(followAudioStart, 1)
+      }
+
+      audioActiveTests = 0
+      lastSetAudioTime = audio.current?.currentTime ?? 0
+      followAudioStart()
+    }
+
+    const feedCycle = async (): Promise<void> => {
+      const frameToPresent = (
+        Math.floor((Date.now() - playStartTime) / interframeTime + firstFrame)
+      )
+      let nextFeedInterval: number | null = null
+
+      const newAifIndex = (
+        frameToPresent >= record.catalog.last_frame
+          ? frameQueue.length > 0 ? 0 : -1
+          : frameQueue.findIndex(it => it.n <= frameToPresent)
+      )
+      if (newAifIndex !== -1) {
+        const newFrame = frameQueue[newAifIndex].n
+        const newAif = frameQueue[newAifIndex].aif
+
+        if (
+          newFrame > currentFrame &&
+          newAif.height > 0 && newAif.width > 0 // ignore transmission fault
+        ) {
+          lastAifSetTime = performance.now()
+          setAif(newAif)
+          setColorOn(colorOn => {
+            setColorOnToggling(colorOn !== !newAif.isMonochrome)
+            return colorOn
+          })
+          currentFrame = newFrame
+          ongoingFrameCount++
+
+          if (currentFrame >= sizeChangingFrame) {
+            if (sizeChangingFrame !== 0) {
+              setSizeChanging(false)
+              sizeChangingFrame = 0
+              screenSize = { width: newAif.width, height: newAif.height }
+            }
+          }
+        }
+
+        let dropIndex = frameQueue.length - 1
+        for (; dropIndex >= newAifIndex; dropIndex--) {
+          if (
+            frameQueue[dropIndex].referredBy.length !== 0 &&
+            frameQueue[dropIndex].referredBy.findIndex(n => n > currentFrame) !== -1
+          ) {
+            break
+          }
+        }
+        dropIndex += 1
+        frameQueue.splice(dropIndex, Infinity)
+
+        if (subtitleArray != null) {
+          setCurrentSubtitle(pickSubtitle(
+            (currentFrame * interframeTime) / 1000, subtitleArray
+          ))
+        }
+
+        void syncAudio()
+
+        if (frameQueue.length > 0) {
+          nextFeedInterval = Math.max(
+            minFrameInterval,
+            (frameQueue[frameQueue.length - 1].n - firstFrame) * interframeTime -
+            (Date.now() - playStartTime)
+          )
+        } else {
+          nextFeedInterval = minFrameInterval
+        }
+      } else {
+        if (
+          playStartTime !== 0 &&
+          frameToPresent >= record.catalog.last_frame
+        ) {
+          endPlay()
+        } else {
+          nextFeedInterval = minFrameInterval
+        }
+      }
+
+      if (nextFeedInterval != null) {
+        const playing: boolean = await new Promise(resolve => {
+          setPlaying(val => { resolve(val); return val })
+        })
+        if (playing) {
+          setTimeout(() => {
+            void feedCycle()
+          }, nextFeedInterval)
+        }
+      }
+
+      if (
+        Date.now() - lastUpdateStatsTime > statsInterval ||
+        nextFeedInterval == null
+      ) {
+        setStats({
+          frameNumber: currentFrame,
+          fps,
+          bitrate,
+          audioDrift,
+          skippedFrames: currentFrame - firstFrame - ongoingFrameCount,
+          ping: currentPing
+        })
+        setFpsReason(fpsReason)
+        lastUpdateStatsTime = Date.now()
+      }
     }
   }, [record, subtitleArray])
 
   function blankPlayingHandler (play: boolean): void {
     if (play) {
-      void playerWorker()
+      setPlaying(playing => {
+        if (!playing) {
+          void playerWorker()
+        }
+        return playing
+      })
     }
   }
 
@@ -573,6 +697,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
         onWaiting={() => { setAudioReady(false) }}
         onPlay={() => { if (!preparing) (playingHandler ?? blankPlayingHandler)(true) }}
         onPause={() => { if (!preparing) (playingHandler ?? blankPlayingHandler)(false) }}
+        className={styles.hiddenAudio}
         ref={audio}
       >
         <source
@@ -617,6 +742,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
             }}
           />
         }
+        topBarContentClass={styles.topBarContent}
         imageFrameProps={{
           aifData: aif,
           renderTimer: () => {
@@ -632,8 +758,15 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
           },
           onResize: setCanvasSizes
         }}
+        aifClass={crtEffectOn ? styles.aifCrt : undefined}
         aifWrapper={(aifNode: ReactNode): ReactNode => (
-          <>
+          <div
+            className={
+              crtEffectOn
+                ? styles.aifBoundary + ' ' + styles.aifBoundaryCrt
+                : styles.aifBoundary
+            }
+          >
             {aifNode}
             {(canvasSizes != null) && (
               <SubtitleBox
@@ -643,7 +776,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
                 {currentSubtitle}
               </SubtitleBox>
             )}
-          </>
+          </div>
         )}
       />
     </>

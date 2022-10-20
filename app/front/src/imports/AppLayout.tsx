@@ -23,7 +23,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   if (ac == null) {
     throw new Error('missing AppContext')
   }
-  const { 0: context } = ac
+  const [context] = ac
 
   const { pathname, query } = useRouter()
   const { t, i18n } = useTranslation('common')

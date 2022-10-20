@@ -25,5 +25,10 @@ module.exports = {
   rules: {
     semi: ['error', 'never'],
     quotes: [2, 'single']
+  },
+  settings: {
+    react: {
+      version: 'detect'
+    }
   }
 }

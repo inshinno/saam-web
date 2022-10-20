@@ -5,10 +5,10 @@ interface AppContextProps {
   topBarHeight: number
 }
 
-const AppContext = React.createContext<{
-  0: AppContextProps
-  1: Dispatch<SetStateAction<AppContextProps>>
-} | null>(null)
+const AppContext = React.createContext<[
+  AppContextProps,
+  Dispatch<SetStateAction<AppContextProps>>
+] | null>(null)
 
 export const EMPTY_APP_CONTEXT: AppContextProps = {
   title: undefined,

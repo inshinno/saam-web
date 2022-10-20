@@ -30,7 +30,7 @@ const ImageViewLayout: React.FC<ImageViewLayoutProps> = ({
     throw new Error('missing AppContext')
   }
 
-  const { 0: context, 1: setContext } = ac
+  const [context, setContext] = ac
 
   const topBarRef = useRef<HTMLDivElement>(null)
 
@@ -40,9 +40,9 @@ const ImageViewLayout: React.FC<ImageViewLayoutProps> = ({
       setContext({
         ...context,
         topBarHeight: (
-          Array.isArray(entry.contentBoxSize)
-            ? entry.contentBoxSize[0]
-            : entry.contentBoxSize
+          Array.isArray(entry.borderBoxSize)
+            ? entry.borderBoxSize[0]
+            : entry.borderBoxSize
         ).blockSize as number
       })
     }

@@ -1,21 +1,21 @@
 import React from 'react'
 
 import styles from './index.module.scss'
-import './icons/niconico.svg'
-import './icons/bilibili.svg'
-import './icons/netease-music.svg'
-import './icons/youtube.svg'
-import './icons/link-one.svg'
+import NiconicoIcon from './icons/niconico.svg'
+import BilibiliIcon from './icons/bilibili.svg'
+import NeteaseMusicIcon from './icons/netease-music.svg'
+import YoutubeIcon from './icons/youtube.svg'
+import LineOneIcon from './icons/link-one.svg'
 
 interface RepostLinksProps {
   urlList: string[]
 }
 
-const urlIcons: Array<{ 0: RegExp, 1: string }> = [
-  [/nicovideo.jp/, 'niconico'],
-  [/bilibili.com/, 'bilibili'],
-  [/youtube.com/, 'youtube'],
-  [/music.163.com/, 'netease-music']
+const urlIcons: Array<[RegExp, string]> = [
+  [/nicovideo.jp/, NiconicoIcon.id],
+  [/bilibili.com/, BilibiliIcon.id],
+  [/youtube.com/, YoutubeIcon.id],
+  [/music.163.com/, NeteaseMusicIcon.id]
 ]
 
 const RepostLinks: React.FC<RepostLinksProps> = ({ urlList }) => (
@@ -23,7 +23,7 @@ const RepostLinks: React.FC<RepostLinksProps> = ({ urlList }) => (
     {
       urlList.map(url => {
         const iconPair = urlIcons.find(pair => pair[0].test(url))
-        const iconUrl = iconPair?.[1] ?? 'link-one'
+        const iconUrl: string = iconPair?.[1] ?? LineOneIcon.id
 
         return (
           <li key={url}>

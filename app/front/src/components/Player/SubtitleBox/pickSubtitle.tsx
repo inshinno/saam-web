@@ -40,10 +40,18 @@ const parseSubtitle = (srt?: string): SubtitleCues | null => {
 
 const pickSubtitle = (
   seconds: number, subtitles: SubtitleCues
-): string | undefined => (
-  subtitles.find(({ startSeconds, endSeconds }) => (
-    seconds >= startSeconds && seconds <= endSeconds
-  ))?.text
-)
+): string | undefined => {
+  const foundIndex = (
+    subtitles.findIndex(({ startSeconds, endSeconds }) => (
+      seconds >= startSeconds && seconds <= endSeconds
+    ))
+  )
+  const ans = subtitles[foundIndex]?.text
+  if (foundIndex > 10) {
+    subtitles.push(...subtitles.splice(0, foundIndex))
+  }
+
+  return ans
+}
 
 export { parseSubtitle, pickSubtitle }

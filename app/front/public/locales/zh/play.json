@@ -1,5 +1,5 @@
 {
-  "Uploaded by {{uploader}} on {{date}}": "{{uploader}} 上传于 {{date, datetime}}",
+  "Uploaded by <1>{{uploader}}</1> on {{date}}": "<1>{{uploader}}</1> 上传于 {{date, datetime}}",
   "View video info": "查看视频信息",
   "Delete": "删除",
   "Are you sure to delete this video?": "确定要删除这个视频吗？",

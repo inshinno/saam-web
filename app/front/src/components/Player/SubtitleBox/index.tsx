@@ -28,7 +28,7 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
 
     const textHeight = (
       Math.round(Math.max(
-        Math.min(viewportWidth / 14, viewportHeight / 16), 24
+        Math.min(viewportWidth / 14, viewportHeight / 18), 24
       ) / realFontHeight) * realFontHeight
     )
     const bottomMargin = (

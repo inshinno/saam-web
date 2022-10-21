@@ -157,7 +157,6 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               referredBy: []
             })
           }
-          referree.referredBy.splice(referree.referredBy.indexOf(n), 1)
         }
       } else {
         frameQueue.unshift({
@@ -169,8 +168,12 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
       frameQueue.sort((a, b) => b.n - a.n)
 
-      const prevReqTimes = reqTime.splice(reqTime.findIndex(it => it.n <= n), Infinity)
-      const thisReqTime = prevReqTimes[0]?.t
+      const prevReqTimeIndex = reqTime.findIndex(it => it.n <= n)
+      const thisReqTime = reqTime[prevReqTimeIndex]?.t
+      if (prevReqTimeIndex !== -1) {
+        reqTime.length = prevReqTimeIndex
+      }
+
       if (thisReqTime != null && currentPing !== 0) {
         const responseTime = Date.now()
         bitrate = (
@@ -200,7 +203,12 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
         setSizeChanging(false)
         setPreparing(false)
         setPlaying(false)
-        audio.current?.pause()
+        if (audio.current != null) {
+          audio.current.pause()
+          audio.current.currentTime = lastSetAudioTime = (
+            currentFrame * interframeTime / 1000
+          )
+        }
       } else if (!playing && p) {
         const audioReady: boolean = await new Promise(resolve => {
           setAudioReady(val => { resolve(val); return val })
@@ -366,8 +374,8 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
       lastUpdateStatsTime = 0
       bitrate = 0
       screenSize = null
-      reqTime.splice(0, Infinity)
-      frameQueue.splice(0, Infinity)
+      reqTime.length = 0
+      frameQueue.length = 0
 
       setPreparing(true)
       setPlaying(true)
@@ -386,11 +394,16 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
     }
 
     setPreparing(true)
+    void fetch(
+      'https://srv.strear.cc/ax/saam/api/channel-s',
+      { mode: 'no-cors' }
+    )
     const socket = io(
       'srv.strear.cc',
       {
         path: '/ax/saam/api/channel-s',
-        query: { videoId: record.id }
+        query: { videoId: record.id },
+        transports: ['websocket']
       }
     )
     socket.on('r', onResponsed)
@@ -400,7 +413,6 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
     beginPlay()
 
     const endPlay = (): void => {
-      firstFrame = 0
       setColorOnToggling(false)
       setSizeChanging(false)
       setPreparing(false)
@@ -436,10 +448,19 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
       if (audioReady && audio.current != null) {
         const assumingTime = (): number => (Date.now() - virtualStartTime) / 1000
+        let err = false
         audioDrift = audio.current.currentTime - assumingTime()
 
-        if (audioActiveTests < 12) {
-          if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
+        // console.log(
+        //   [audio.current.currentTime, lastSetAudioTime, assumingTime(), playStartTime]
+        //     .map(n => n.toFixed(6)).join(' '),
+        //   audioFollowingTests, audioActiveTests, firstFrame
+        // )
+
+        if (audioActiveTests < 15) {
+          if (audio.current.currentTime - assumingTime() > audioDriftThreshold / 1000) {
+            err = true
+          } else if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
             playStartTime = (
               Date.now() - (
                 audio.current.currentTime - interframeTime * firstFrame / 1000
@@ -447,22 +468,18 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
             )
             lastSetAudioTime = audio.current.currentTime
             audioActiveTests++
-          } else {
-            if (
-              (
-                assumingTime() - audio.current.currentTime >
-                2 * audioDriftThreshold / 1000
-              ) || (
-                assumingTime() - lastSetAudioTime >
-                2 * audioDriftThreshold / 1000
-              )
-            ) {
-              audioErrHandler()
-            }
+          } else if (
+            (
+              assumingTime() - audio.current.currentTime >
+              2 * audioDriftThreshold / 1000
+            ) || (
+              assumingTime() - lastSetAudioTime >
+              2 * audioDriftThreshold / 1000
+            )
+          ) {
+            err = true
           }
         } else {
-          let err = false
-
           if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
             if (
               Math.abs(audioDrift) > audioDriftThreshold / 1000 &&
@@ -496,7 +513,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               if (i === 2) err = true
             } else {
               if (audioFollowingTests !== 0) {
-                if (audioFollowingTests > 20) {
+                if (audioFollowingTests > 36) {
                   audioFollowingTests = 0
                   playStartTime = (
                     Date.now() - (
@@ -513,10 +530,10 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               assumingTime() - lastSetAudioTime > stuckTimeout
             )
           }
+        }
 
-          if (err) {
-            audioErrHandler()
-          }
+        if (err) {
+          audioErrHandler()
         }
       }
     }
@@ -609,15 +626,13 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
           }
         }
         dropIndex += 1
-        frameQueue.splice(dropIndex, Infinity)
+        frameQueue.length = dropIndex
 
         if (subtitleArray != null) {
           setCurrentSubtitle(pickSubtitle(
             (currentFrame * interframeTime) / 1000, subtitleArray
           ))
         }
-
-        void syncAudio()
 
         if (frameQueue.length > 0) {
           nextFeedInterval = Math.max(
@@ -638,6 +653,8 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
           nextFeedInterval = minFrameInterval
         }
       }
+
+      void syncAudio()
 
       if (nextFeedInterval != null) {
         const playing: boolean = await new Promise(resolve => {

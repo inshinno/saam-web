@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-import { Button, Card, Divider, message, Popconfirm, Spin, Typography } from 'antd'
+import { Button, Card, Divider, message, Popconfirm, Spin, Tooltip, Typography } from 'antd'
 import Image from 'next/image'
 import { Trans, useTranslation } from 'next-i18next'
 
@@ -91,11 +91,15 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
                   className={styles.deleteBtn}
                 />
               </Popconfirm>
-              <Trans ns="play">Uploaded by {{
-                uploader: catalog.uploader ?? catalog.ip
-              }} on {{
-                date: new Date(catalog.date)
-              }}</Trans>
+              <Trans ns="play">
+                Uploaded by {
+                  catalog.uploader != null
+                    ? <Tooltip title={catalog.ip}>{{ uploader: catalog.uploader } as any}</Tooltip>
+                    : <>{{ uploader: catalog.ip }}</>
+                } on {{
+                  date: new Date(catalog.date)
+                }}
+              </Trans>
             </Text>
           </>
         }

@@ -5,7 +5,7 @@ import Script from 'next/script'
 const CommonCodes: React.FC = () => (
   <>
     <Script id="tip-of-saving">
-      {'console.info(\'To download the current image frame, simply run "saveAif()".\')'}
+      {'console.info(\'Run "saveAif()" to download the current image frame.\')'}
     </Script>
     <a
       href="/ax/saam/_next/static/weblabels.htm"

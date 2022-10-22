@@ -35,7 +35,7 @@ const Intro: React.FC = () => {
       aifClass={styles.aif}
       aifWrapper={(aifNode) => (
         <>
-          {aifNode}
+          {aifNode()}
           <Spotlight />
         </>
       )}

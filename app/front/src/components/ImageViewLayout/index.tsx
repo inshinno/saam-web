@@ -3,8 +3,7 @@ import React, { ReactNode, useContext, useRef } from 'react'
 import useResizeObserver from '@react-hook/resize-observer'
 
 import AppContext from '../AppContext'
-import ImageFrame, { ImageFrameSizes } from '../ImageFrame'
-import { AIF } from '../ImageFrame/aif'
+import ImageFrame, { ImageFrameProps } from '../ImageFrame'
 
 import styles from './index.module.scss'
 
@@ -12,14 +11,11 @@ interface ImageViewLayoutProps {
   topBar: ReactNode
   topBarWrapperClass?: string
   topBarContentClass?: string
-  imageFrameProps: {
-    aifData: AIF | null
-    fitCover?: boolean
-    renderTimer?: (ms: number) => void
-    onResize?: (s: ImageFrameSizes) => void
-  }
+  imageFrameProps: ImageFrameProps
   aifClass?: string
-  aifWrapper?: (aifNode: ReactNode) => ReactNode
+  aifWrapper?: (
+    aifNode: (ref?: React.RefObject<HTMLCanvasElement>) => ReactNode
+  ) => ReactNode
 }
 
 const ImageViewLayout: React.FC<ImageViewLayoutProps> = ({
@@ -59,11 +55,14 @@ const ImageViewLayout: React.FC<ImageViewLayoutProps> = ({
         </div>
       </div>
       <div className={styles.aifBound}>
-        {(aifWrapper ?? (n => n))(
-          <ImageFrame
-            className={[styles.aif, aifClass].join(' ').trim()}
-            {...imageFrameProps}
-          />
+        {(aifWrapper ?? (n => n()))(
+          ref => (
+            <ImageFrame
+              className={[styles.aif, aifClass].join(' ').trim()}
+              ref={ref}
+              {...imageFrameProps}
+            />
+          )
         )}
       </div>
     </div>

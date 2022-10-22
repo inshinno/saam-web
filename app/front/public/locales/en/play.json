@@ -1,3 +1,3 @@
 {
-  "Uploaded by {{uploader}} on {{date}}": "Uploaded by {{uploader}} on {{date, datetime}}"
+  "Uploaded by <1>{{uploader}}</1> on {{date}}": "Uploaded by <1>{{uploader}}</1> on {{date, datetime}}"
 }

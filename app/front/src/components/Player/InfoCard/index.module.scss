@@ -26,6 +26,7 @@
   bottom: 24px;
   width: min-content !important;
   display: flex !important;
+  direction: ltr;
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
@@ -47,7 +48,6 @@
 }
 
 :where([data-theme="dark"]) {
-
   .like,
   .dislike {
     border: none !important;

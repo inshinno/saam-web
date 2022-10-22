@@ -3,7 +3,7 @@ import { BG_COLOR, FONT } from './constant'
 import { VERTEX_SHADER_SOURCE, FRAGMENT_SHADER_SOURCE } from './glsl'
 
 export interface GlContext {
-  gl: WebGLRenderingContext
+  gl: WebGL2RenderingContext
   program: WebGLProgram
 
   positionAttribLocation: number
@@ -169,6 +169,10 @@ const reallocGlBuffer = (g: GlContext, columns: number, lines: number): void => 
   }
 }
 
+const checkGlSizeChanged = (g: GlContext, columns: number, lines: number): boolean => (
+  g.array?.columns !== columns || g.array.lines !== lines
+)
+
 const setGlBounds = (g: GlContext, renderBounds: RenderBounds): void => {
   if (g.array == null) {
     throw new Error('setGlBounds on null GlContext.array')
@@ -253,7 +257,7 @@ const setGlContextChar = (g: GlContext, charCode: number, color: number, index: 
   } catch {}
 }
 
-const renderGlContext = (g: GlContext): void => {
+const renderGlContext = (g: GlContext, onBuffer: WebGLBuffer | null): void => {
   if (g.array == null) {
     throw new Error('renderGlContext on null GlContext.array')
   }
@@ -269,7 +273,7 @@ const renderGlContext = (g: GlContext): void => {
   gl.clearDepth(1.0)
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, onBuffer)
   gl.viewport(0, 0, g.pixelSize.width, g.pixelSize.height)
 
   const cellCount = g.array.columns * g.array.lines
@@ -351,6 +355,8 @@ const renderGlContext = (g: GlContext): void => {
 
 export {
   initGlContext,
+  buildShader,
+  checkGlSizeChanged,
   setGlBounds,
   reallocGlBuffer,
   setGlContextChar,

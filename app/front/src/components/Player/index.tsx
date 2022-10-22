@@ -72,6 +72,8 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
   const [errorMessage, setErrorMessage] = useState<string>()
 
+  const aifRef = useRef<HTMLCanvasElement>(null)
+
   const ac = useContext(AppContext)
   if (ac == null) {
     throw new Error('missing AppContext')
@@ -93,7 +95,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
   useEffect(() => {
     if (errorMessage != null) {
-      void message.error(t(errorMessage, { ns: 'play.err' }))
+      void message.warning(t(errorMessage, { ns: 'play.err' }))
     }
     setErrorMessage(undefined)
   }, [errorMessage])
@@ -137,7 +139,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
     const errorHandler = (msg: string, ...data: Array<string | number>): void => {
       setErrorMessage(msg)
-      console.error(msg, ...data)
+      console.warn(msg, ...data)
     }
 
     const onResponsed = (n: number, refer: number, buf: ArrayBuffer): void => {
@@ -726,6 +728,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
         topBar={
           <TopBar
             {...{
+              aifRef,
               record,
               playing,
               setPlaying: playingHandler ?? blankPlayingHandler,
@@ -773,10 +776,11 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               )
             )
           },
-          onResize: setCanvasSizes
+          onResize: setCanvasSizes,
+          crtEffect: crtEffectOn
         }}
         aifClass={crtEffectOn ? styles.aifCrt : undefined}
-        aifWrapper={(aifNode: ReactNode): ReactNode => (
+        aifWrapper={(aifNode): ReactNode => (
           <div
             className={
               crtEffectOn
@@ -784,7 +788,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
                 : styles.aifBoundary
             }
           >
-            {aifNode}
+            {aifNode(aifRef)}
             {(canvasSizes != null) && (
               <SubtitleBox
                 visible={subtitlesOn}

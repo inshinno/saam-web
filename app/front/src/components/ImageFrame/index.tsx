@@ -17,108 +17,125 @@ export interface ImageFrameSizes {
   lines: number
 }
 
-interface ImageFrameProps {
+export interface ImageFrameProps {
   aifData: AIF | null
   className?: string
   fitCover?: boolean
+  crtEffect?: boolean
   renderTimer?: (ms: number) => void
   onResize?: (s: ImageFrameSizes) => void
 }
 
-const ImageFrame: React.FC<ImageFrameProps> = ({
-  aifData, className, fitCover = false, renderTimer, onResize
-}) => {
-  const [workerData, setWorkerData] = useState<WorkerData>(EMPTY_WORKER_DATA)
+const ImageFrame =
+  React.forwardRef<HTMLCanvasElement, ImageFrameProps>(({
+    aifData, className, fitCover = false,
+    crtEffect = false, renderTimer, onResize
+  }, passRef) => {
+    const [workerData, setWorkerData] = useState<WorkerData>(EMPTY_WORKER_DATA)
 
-  const evokeWorker = useCallback(
-    (d: React.SetStateAction<WorkerData>): void => {
-      setWorkerData(d)
-      requestAnimationFrame(() => {
+    const evokeWorker = useCallback(
+      (d: React.SetStateAction<WorkerData>): void => {
+        setWorkerData(d)
         requestAnimationFrame(() => {
-          try {
-            setWorkerData(d => worker(d))
-          } catch { } // no state update when unmounted
-        })
-      })
-    }, []
-  )
-
-  const canvasRef = useCallback((node: HTMLCanvasElement | null) => {
-    if (node != null) {
-      const resizeObserver = new ResizeObserver(() => {
-        evokeWorker(d => d)
-      })
-      resizeObserver.observe(node)
-
-      evokeWorker({
-        ...workerData,
-        canvas: {
-          node,
-          resizeObserver,
-          glContext: initGlContext(node, () => {
-            evokeWorker(d => ({ ...d, coordChanged: true }))
+          requestAnimationFrame(() => {
+            try {
+              setWorkerData(d => worker(d))
+            } catch { } // no state update when unmounted
           })
-        },
-        coordChanged: true
-      })
-    } else {
-      if (workerData.canvas != null) {
-        workerData.canvas.resizeObserver.disconnect()
-        setWorkerData({ ...workerData, canvas: null })
+        })
+      }, []
+    )
+
+    const canvasRef = useCallback((node: HTMLCanvasElement | null) => {
+      if (passRef != null) {
+        if (typeof passRef === 'function') {
+          passRef(node)
+        } else {
+          passRef.current = node
+        }
       }
-    }
-  }, [])
 
-  useEffect(() => {
-    const newAif = aifData ?? aifFallback
-    const { onScreenAif } = workerData
+      if (node != null) {
+        const resizeObserver = new ResizeObserver(() => {
+          evokeWorker(d => d)
+        })
+        resizeObserver.observe(node)
 
-    if (onScreenAif !== newAif) {
-      const { width: oldWidth, height: oldHeight } = onScreenAif
-      const { width: newWidth, height: newHeight } = newAif
+        evokeWorker({
+          ...workerData,
+          canvas: {
+            node,
+            resizeObserver,
+            glContext: initGlContext(node, () => {
+              evokeWorker(d => ({ ...d, coordChanged: true }))
+            }),
+            crtContext: null
+          }
+        })
+      } else {
+        if (workerData.canvas != null) {
+          workerData.canvas.resizeObserver.disconnect()
+          setWorkerData({ ...workerData, canvas: null })
+        }
+      }
+    }, [])
 
-      evokeWorker({
-        ...workerData,
-        onScreenAif: newAif,
-        coordChanged: (
-          oldWidth !== newWidth || oldHeight !== newHeight
-        )
+    useEffect(() => {
+      const newAif = aifData ?? aifFallback
+      const { onScreenAif } = workerData
+
+      if (onScreenAif !== newAif) {
+        evokeWorker({
+          ...workerData,
+          onScreenAif: newAif
+        })
+      }
+    }, [aifData, workerData])
+
+    useEffect(() => {
+      if (fitCover !== workerData.onScreenFitCover) {
+        evokeWorker({
+          ...workerData,
+          onScreenFitCover: fitCover,
+          needNewBounds: true
+        })
+      }
+    }, [fitCover, workerData])
+
+    useEffect(() => {
+      if (crtEffect !== workerData.onScreenCrtOn) {
+        evokeWorker({
+          ...workerData,
+          onScreenCrtOn: crtEffect,
+          needNewBounds: true
+        })
+      }
+    }, [crtEffect, workerData])
+
+    useEffect(() => {
+      setWorkerData(workerData => {
+        return { ...workerData, renderTimer }
       })
-    }
-  }, [aifData, workerData])
+    }, [renderTimer])
 
-  useEffect(() => {
-    if (fitCover !== workerData.onScreenFitCover) {
-      evokeWorker({
-        ...workerData,
-        onScreenFitCover: fitCover,
-        coordChanged: true
+    useEffect(() => {
+      setWorkerData(workerData => {
+        return { ...workerData, onResize }
       })
-    }
-  }, [fitCover, workerData])
+    }, [onResize])
 
-  useEffect(() => {
-    setWorkerData(workerData => {
-      return { ...workerData, renderTimer }
-    })
-  }, [renderTimer])
+    useEffect(
+      registerAifForSVGSaver(aifData ?? aifFallback), [aifData]
+    )
 
-  useEffect(() => {
-    setWorkerData(workerData => {
-      return { ...workerData, onResize }
-    })
-  }, [onResize])
+    return (
+      <canvas
+        className={[styles.imageFrameCanvas, className].join(' ').trim()}
+        ref={canvasRef}
+      />
+    )
+  })
 
-  useEffect(
-    registerAifForSVGSaver(aifData ?? aifFallback), [aifData]
-  )
-
-  return (
-    <canvas
-      className={[styles.imageFrameCanvas, className].join(' ').trim()}
-      ref={canvasRef}
-    />
-  )
-}
+ImageFrame.displayName = 'ImageFrame'
 
 export default ImageFrame

@@ -1,4 +1,4 @@
-import React, { ReactNode, useContext } from 'react'
+import React, { ReactNode, useContext, useEffect } from 'react'
 import parse, { domToReact, attributesToProps } from 'html-react-parser'
 import Link from 'next/link'
 import Head from 'next/head'
@@ -130,7 +130,9 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
     }
   }
 
-  message.config({ top: 75 })
+  useEffect(() => {
+    message.config({ top: 75 })
+  }, [])
 
   return (
     <React.StrictMode>

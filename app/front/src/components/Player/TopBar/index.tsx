@@ -251,7 +251,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 title={
                   crtEffectOn
                     ? <><Trans ns="play">CRT effects applied</Trans></>
-                    : <><Trans ns="play">CRT effects hidden</Trans></>
+                    : <><Trans ns="play">CRT effects off</Trans></>
                 }
               >
                 <Switch

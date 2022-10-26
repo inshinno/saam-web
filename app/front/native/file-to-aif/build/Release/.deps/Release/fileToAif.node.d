@@ -1,1 +1,0 @@
-cmd_Release/fileToAif.node := ln -f "Release/obj.target/fileToAif.node" "Release/fileToAif.node" 2>/dev/null || (rm -rf "Release/fileToAif.node" && cp -af "Release/obj.target/fileToAif.node" "Release/fileToAif.node")

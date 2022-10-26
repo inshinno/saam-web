@@ -143,7 +143,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
     }
 
     const onResponsed = (n: number, refer: number, buf: ArrayBuffer): void => {
-      if (refer != null && !isNaN(refer)) {
+      if (refer != null && !Number.isNaN(refer)) {
         const referree = frameQueue.find(it => it.n === Math.abs(refer))
         if (referree != null) { // else: ignore frame
           if (refer > 0) {

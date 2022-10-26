@@ -142,7 +142,7 @@ const TopBar: React.FC<TopBarProps> = ({
             >
               <Tooltip
                 placement="bottom"
-                title={<Trans ns="play">View video info</Trans>}
+                title={<Trans ns="play">Video info...</Trans>}
               >
                 <Button
                   icon={<MovieBoard />}
@@ -208,7 +208,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 placement="bottom"
                 title={
                   audioReady && unmuted
-                    ? <><Trans ns="play">Audio enabled</Trans></>
+                    ? <><Trans ns="play">Audio on</Trans></>
                     : <><Trans ns="play">Muted</Trans></>
                 }
               >
@@ -229,7 +229,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 placement="bottom"
                 title={
                   colorOn
-                    ? <><Trans ns="play">Show colors</Trans></>
+                    ? <><Trans ns="play">Showing colors</Trans></>
                     : <><Trans ns="play">Monochrome</Trans></>
                 }
               >

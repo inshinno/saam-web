@@ -49,10 +49,10 @@ const makeGetFileFn =
         let start = parseInt(startStr, 10)
         let end = parseInt(endStr, 10)
 
-        if (!isNaN(start) && isNaN(end)) {
+        if (!Number.isNaN(start) && Number.isNaN(end)) {
           end = stats.size - 1
         }
-        if (isNaN(start) && !isNaN(end)) {
+        if (Number.isNaN(start) && !Number.isNaN(end)) {
           start = stats.size - end
           end = stats.size - 1
         }

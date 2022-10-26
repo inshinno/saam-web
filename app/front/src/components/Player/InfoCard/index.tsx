@@ -34,6 +34,14 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
       .finally(() => setDeleting(false))
   }
 
+  const onPreviewLoaded = (img: HTMLImageElement): void => {
+    if (img.complete && img.currentSrc.startsWith('http')) {
+      setPreviewHeight(Math.min(
+        999, img.naturalHeight / img.naturalWidth * 300
+      ))
+    }
+  }
+
   return (
     <Card
       className={styles.controls}
@@ -47,12 +55,8 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               width={300}
               height={previewHeight ?? 168.75}
               layout="intrinsic"
-              onLoadingComplete={
-                res => {
-                  setPreviewHeight(Math.min(
-                    999, res.naturalHeight / res.naturalWidth * 300
-                  ))
-                }
+              onLoad={
+                e => onPreviewLoaded(e.currentTarget)
               }
             />
           </Spin>
@@ -78,6 +82,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
                 key="delete"
                 placement="topLeft"
                 title={<Trans ns="play">Are you sure to delete this video?</Trans>}
+                okText={<Trans ns="play">Delete</Trans>}
                 onConfirm={submitDelete}
                 arrowPointAtCenter
               >

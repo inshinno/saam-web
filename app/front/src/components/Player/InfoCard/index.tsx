@@ -54,10 +54,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               src={`/ax/saam/api/preview/${encodeURIComponent(id)}`}
               width={300}
               height={previewHeight ?? 168.75}
-              layout="intrinsic"
-              onLoad={
-                e => onPreviewLoaded(e.currentTarget)
-              }
+              onLoadingComplete={onPreviewLoaded}
             />
           </Spin>
           <LikesGroup record={record} />

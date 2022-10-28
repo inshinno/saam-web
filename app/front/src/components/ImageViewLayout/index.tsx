@@ -33,14 +33,14 @@ const ImageViewLayout: React.FC<ImageViewLayoutProps> = ({
   useResizeObserver(topBarRef, entry => {
     const parent = entry.target.parentElement
     if (parent != null) {
-      setContext({
+      setContext(context => ({
         ...context,
         topBarHeight: (
           Array.isArray(entry.borderBoxSize)
             ? entry.borderBoxSize[0]
             : entry.borderBoxSize
         ).blockSize as number
-      })
+      }))
     }
   })
 

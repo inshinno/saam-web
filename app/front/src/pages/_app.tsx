@@ -6,8 +6,8 @@ import { useRouter } from 'next/router'
 import { Spin } from 'antd'
 
 import AppLayout from '../imports/AppLayout'
-import AppContext, { EMPTY_APP_CONTEXT } from '../components/AppContext'
 import CommonCodes from '../components/AppContext/CommonCodes'
+import AppContext, { EMPTY_APP_CONTEXT } from '../components/AppContext'
 
 import '@icon-park/react/styles/index.css'
 import '../imports/antd_theme/themed.css'
@@ -19,7 +19,13 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const handleStart = (): void => setLoading(true)
+    const handleStart = (): void => {
+      setLoading(true)
+      setContext(context => ({
+        ...context,
+        title: undefined
+      }))
+    }
     const handleComplete = (): void => setLoading(false)
 
     router.events.on('routeChangeStart', handleStart)

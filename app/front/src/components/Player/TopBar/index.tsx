@@ -174,8 +174,8 @@ const TopBar: React.FC<TopBarProps> = ({
             </Tooltip>
           ), [playing, preparing, setPlaying])}
 
-          <ButtonGroup>
-            {useMemo(() => (
+          {useMemo(() => (
+            <ButtonGroup>
               <Tooltip
                 placement="bottom"
                 title={<Trans ns="play">Decrease text size</Trans>}
@@ -186,9 +186,7 @@ const TopBar: React.FC<TopBarProps> = ({
                   loading={sizeChanging} onClick={zoomIn}
                 />
               </Tooltip>
-            ), [playing, preparing, zoomInEnabled, sizeChanging, zoomIn])}
 
-            {useMemo(() => (
               <Tooltip
                 placement="bottom"
                 title={<Trans ns="play">Increase text size</Trans>}
@@ -199,8 +197,8 @@ const TopBar: React.FC<TopBarProps> = ({
                   loading={sizeChanging} onClick={zoomOut}
                 />
               </Tooltip>
-            ), [playing, preparing, zoomOutEnabled, sizeChanging, zoomOut])}
-          </ButtonGroup>
+            </ButtonGroup>
+          ), [playing, preparing, zoomOutEnabled, sizeChanging, zoomIn, zoomOut])}
 
           <div className={styles.switches}>
             {useMemo(() => (

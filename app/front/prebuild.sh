@@ -3,7 +3,7 @@
 yarn
 PATH=$(realpath node_modules/.bin):$PATH
 
-dpkg -l libsdl2-image-dev || (
+(dpkg -l libsdl2-image-dev > /dev/null) || (
   apt update
   apt install -y libsdl2-dev libsdl2-image-dev
 )

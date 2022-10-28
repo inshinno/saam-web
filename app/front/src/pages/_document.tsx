@@ -1,8 +1,8 @@
 import React from 'react'
 
 import { Html, Head, Main, NextScript } from 'next/document'
-
 import parse, { domToReact, attributesToProps } from 'html-react-parser'
+
 import ccHtml from '../imports/ccHtml'
 
 const Document: React.FC = () => {
@@ -50,12 +50,18 @@ const Document: React.FC = () => {
             for the JavaScript code in this page.
             */
           `}</script>
+
+          {domToReact(domNode.children, options)}
         </Head>
+      }
+
+      if (['title', 'meta'].includes(domNode.name)) {
+        return <></>
       }
     }
   }
 
-  return <>{parse(ccHtml, options)}</>
+  return <>{ parse(ccHtml, options) }</>
 }
 
 export default Document

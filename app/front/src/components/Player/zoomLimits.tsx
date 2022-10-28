@@ -1,5 +1,3 @@
-import { AIF } from '../ImageFrame/aif'
-
 const zoomLimits = [900, 240000]
 
 export interface SizeType {
@@ -9,16 +7,12 @@ export interface SizeType {
 
 export type SizeChangerType = (f: (oldScreenSize: SizeType) => SizeType) => void
 
-const zoomOutEnabled = (aif: AIF | null): boolean => (
-  aif == null
-    ? false
-    : (aif.width - 16) * (aif.height - 10) > zoomLimits[0]
+const zoomOutEnabled = (lines: number, columns: number): boolean => (
+  (lines - 16) * (columns - 5) > zoomLimits[0]
 )
 
-const zoomInEnabled = (aif: AIF | null, isMonochrome = (aif != null) ? aif.isMonochrome : false): boolean => (
-  aif == null
-    ? false
-    : (aif.width + 16) * (aif.height + 10) * (isMonochrome ? 1 : 4) < zoomLimits[1]
+const zoomInEnabled = (lines: number, columns: number, isMonochrome: boolean): boolean => (
+  (lines + 16) * (columns + 5) * (isMonochrome ? 1 : 4) < zoomLimits[1]
 )
 
 const zoomOut = (sizeChanger?: SizeChangerType): void => {
@@ -35,10 +29,11 @@ const zoomIn = (sizeChanger?: SizeChangerType): void => {
 
 const colorOnSwitch = (
   val: boolean, setColorOn: (val: boolean) => void,
-  aif: AIF | null, sizeChanger?: SizeChangerType
+  aifInfo: { width: number, height: number } | null,
+  sizeChanger?: SizeChangerType
 ): void => {
   setColorOn(val)
-  if (!zoomInEnabled(aif, val)) {
+  if (aifInfo != null && !zoomInEnabled(aifInfo.width, aifInfo.height, val)) {
     sizeChanger?.(
       ({ width: w, height: h }) => {
         const x = Math.sqrt(zoomLimits[1] / (w * h))

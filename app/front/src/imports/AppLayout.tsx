@@ -1,7 +1,6 @@
 import React, { ReactNode, useContext, useEffect } from 'react'
 import parse, { domToReact, attributesToProps } from 'html-react-parser'
 import Link from 'next/link'
-import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useTranslation } from 'next-i18next'
 
@@ -11,6 +10,7 @@ import antdZhCN from 'antd/lib/locale/zh_CN'
 
 import ccHtml from './ccHtml'
 import i18nConfig from '../../next-i18next.config'
+import Head from 'next/head'
 import AppContext from '../components/AppContext'
 
 const antdLocaleMap = {
@@ -19,14 +19,36 @@ const antdLocaleMap = {
 }
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { pathname, query } = useRouter()
+
   const ac = useContext(AppContext)
   if (ac == null) {
     throw new Error('missing AppContext')
   }
   const [context] = ac
 
-  const { pathname, query } = useRouter()
   const { t, i18n } = useTranslation('common')
+
+  const headOptions = {
+    trim: true,
+
+    replace: (domNode) => {
+      if (domNode.name === 'title') {
+        return (
+          <title>
+            {domNode.children[0].data.replace(
+              '%ASCII_Player%',
+              context.title ?? t('ASCII Player')
+            )}
+          </title>
+        )
+      }
+
+      if (!['title', 'meta'].includes(domNode.name)) {
+        return <></>
+      }
+    }
+  }
 
   const options = {
     trim: true,
@@ -43,19 +65,8 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (domNode.name === 'head') {
         return (
           <Head>
-            {domToReact(domNode.children, options)}
+            {domToReact(domNode.children, headOptions)}
           </Head>
-        )
-      }
-
-      if (domNode.name === 'title') {
-        return (
-          <title>
-            {domNode.children[0].data.replace(
-              '%ASCII_Player%',
-              context.title ?? t('ASCII Player')
-            )}
-          </title>
         )
       }
 
@@ -74,12 +85,8 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (domNode.attribs?.id === 'cc-nav-brand') {
         delete domNode.attribs.href
         return (
-          <Link shallow href="/">
-            {React.createElement(
-              domNode.name,
-              attributesToProps(domNode.attribs),
-              domToReact(domNode.children, options)
-            )}
+          <Link shallow href="/" {...attributesToProps(domNode.attribs)}>
+            {domToReact(domNode.children, options)}
           </Link>
         )
       }
@@ -106,10 +113,8 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
             attributesToProps(domNode.attribs),
             i18nConfig.i18n.locales.map(l => {
               return (
-                <Link locale={l} key={l} href={{ pathname, query }}>
-                  <a className="dropdown-item">{
-                    new Intl.DisplayNames([l], { type: 'language' }).of(l)
-                  }</a>
+                <Link locale={l} key={l} href={{ pathname, query }} className="dropdown-item">
+                  {new Intl.DisplayNames([l], { type: 'language' }).of(l)}
                 </Link>
               )
             })

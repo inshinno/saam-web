@@ -17,7 +17,7 @@ export interface ClosureStates {
 }
 
 export interface WorkerCalls {
-  renderTimer: () => void
+  renderTimer: (renderTime: number) => void
   sizeChanger: SizeChangerType
   playingHandler: (p: boolean) => void
   closureStatesHandler: (states: ClosureStates) => void
@@ -164,13 +164,15 @@ const getPlayerWorker = (
     }
 
     setWorkerCalls({
-      renderTimer: () => {
+      renderTimer: (renderTime: number) => {
+        // t: one WebGL cost + half React delay
+        const t = (renderTime + performance.now() - lastAifSetTime) / 2
         avgRenderTime = (
           lastAifSetTime === 0
             ? 0
             : avgRenderTime === 0
-              ? performance.now() - lastAifSetTime
-              : avgRenderTime * 0.2 + (performance.now() - lastAifSetTime) * 0.8
+              ? t
+              : avgRenderTime * 0.2 + t * 0.8
         )
       },
       sizeChanger: (f: (oldScreenSize: SizeType) => SizeType) => {

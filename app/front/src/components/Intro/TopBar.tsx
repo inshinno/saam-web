@@ -42,22 +42,21 @@ const TopBar: React.FC = () => {
   return (
     <>
       <Animate18 className={styles.animate18} />
-      <Link
-        shallow
-        href={{
-          pathname: '/display/[id]',
-          query: { id: 2 }
-        }}
-      >
-        test 5cm
-      </Link>
       <Typography className={styles.introTypography}>
         <Paragraph delete>
           <Trans ns="intro">Feel free to tinker with this ASCII video renderer. </Trans><br />
           {isSmall
-            ? <Trans ns="intro">A list of uploaded video clips is in the above drawer, ready for playback. </Trans>
-            : <Trans ns="intro">A list of uploaded video clips is in the right drawer, ready for playback. </Trans>
-          }undone
+            ? <Trans ns="intro">A list of all uploaded video clips is in the drawer below, ready for playback. </Trans>
+            : <Trans ns="intro">A list of all uploaded video clips is in the right drawer, ready for playback. </Trans>
+          }<span style={{ display: 'inline-block' }}>undone <Link
+            shallow
+            href={{
+              pathname: '/display/[id]',
+              query: { id: 2 }
+            }}
+          >
+            test 5cm
+          </Link></span>
         </Paragraph>
         <Paragraph>
           <Text type="secondary"><small>
@@ -67,10 +66,10 @@ const TopBar: React.FC = () => {
             <Divider type="vertical" />
             <Trans ns="intro">
               Cover image <a
-                href="https://pixiv.net/artworks/101546655"
+                href="https://pixiv.net/artworks/101931029"
                 rel="noreferer noreferrer"
                 target="_blank"
-              >by @saihate</a>
+              >by @mer_murmure</a>
             </Trans>
           </small></Text>
         </Paragraph>

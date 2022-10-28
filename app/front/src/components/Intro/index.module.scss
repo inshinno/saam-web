@@ -5,7 +5,13 @@
 
 [data-theme="dark"] .topBarWrapper {
   backdrop-filter: blur(12px);
-  background: hsl(220deg 13% 9% / 40%);
+  background: hsl(220deg 13% 9% / 70%);
+}
+
+@media (max-width: 768px) {
+  .topBarContent {
+    padding-inline: max(2.5em, 5%);
+  }
 }
 
 @media (min-width: 769px) {
@@ -31,7 +37,7 @@
   height: 100%;
   top: 0;
   left: 0;
-  background: url(/ax/saam/101546655_p0.min.png) center no-repeat fixed;
+  background: url(/ax/saam/101931029_p0.min.png) center no-repeat fixed;
   background-size: cover;
   transition: opacity .4s;
 }

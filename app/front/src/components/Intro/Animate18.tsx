@@ -11,9 +11,9 @@ const Animate18: React.FC<Animate18Props> = ({ className }) => {
 
   useEffect(() => {
     if (canvasNode.current != null) {
-      const animate18 = (t: number): void => {
-        const am = canvasNode.current?.getContext('2d')
+      const am = canvasNode.current?.getContext('2d')
 
+      const animate18 = (t: number): void => {
         if (am == null || canvasNode.current == null) {
           return
         }
@@ -23,7 +23,7 @@ const Animate18: React.FC<Animate18Props> = ({ className }) => {
 
         t /= 512
 
-        am.fillStyle = 'rgb(154 180 227 / 61.62%)'
+        am.fillStyle = 'rgb(154 180 227 / 26.18%)'
         am.clearRect(0, 0, amw / 19, amh)
 
         for (let n = 1; n <= 18; n++) {

@@ -11,5 +11,5 @@ PATH=$(realpath node_modules/.bin):$PATH
 sed -i "s/\['Top', 'bottom'\]\.includes/\/Top|bottom\/.test/g" `grep "\['Top', 'bottom'\]\.includes" -rl .`
 sed -i "s/\['right', 'Left'\]\.includes/\/right|Left\/.test/g" `grep "\['right', 'Left'\]\.includes" -rl .`
 
-(cd native/file-to-aif && make node-module clean)
+(cd native/file-to-aif && make node-module)
 (cd src/imports/antd_theme && sh make.sh)

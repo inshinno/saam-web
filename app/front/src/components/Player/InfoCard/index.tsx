@@ -55,6 +55,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               width={300}
               height={previewHeight ?? 168.75}
               onLoadingComplete={onPreviewLoaded}
+              style={{ display: 'block' }}
             />
           </Spin>
           <LikesGroup record={record} />

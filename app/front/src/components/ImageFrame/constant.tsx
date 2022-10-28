@@ -7,7 +7,7 @@ const FONT = {
 const FG_COLOR = 0xeeeeee00
 const BG_COLOR = 0x1f243000
 
-const RESIZE_THRESHOLD = 0.005
+const RESIZE_THRESHOLD = 0.001
 
 const aifFallback = {
   width: 21,

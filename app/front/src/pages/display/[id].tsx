@@ -9,11 +9,9 @@ import Player from '../../components/Player'
 import { catalog, getServerPath } from '../../service/catalog'
 
 const Home: React.FC<InferGetServerSidePropsType<typeof getServerSideProps>> =
-  ({ record, subtitle }) => {
-    return (
-      <Player record={record} subtitle={subtitle} />
-    )
-  }
+  ({ record, subtitle }) => (
+    <Player record={record} subtitle={subtitle} />
+  )
 
 export const getServerSideProps: GetServerSideProps =
   async ({ locale, query }) => {

@@ -1,0 +1,19 @@
+{
+  "Uploaded by <1>{{uploader}}</1> on {{date}}": "Hochgeladen von <1>{{uploader}}</1> am {{date, datetime}}",
+  "Video info...": "Video-Infos...",
+  "Delete": "Löschen",
+  "Are you sure to delete this video?": "Sind Sie sicher, dass Sie dieses Video löschen möchten?",
+  "The deletion will take effect when you leave this page.": "Die Löschung wird wirksam, wenn Sie diese Seite verlassen.",
+  "Play": "Spielen",
+  "Pause": "Pause",
+  "Increase text size": "Textgröße erhöhen",
+  "Decrease text size": "Textgröße verkleinern",
+  "Audio on": "Audio ein",
+  "Muted": "Stumm",
+  "Showing colors": "Farbmodus",
+  "Monochrome": "Monochrom",
+  "CRT effects applied": "CRT-Effekte angewendet",
+  "CRT effects off": "CRT-Effekte aus",
+  "Subtitles on": "Untertitel an",
+  "Subtitles off": "Untertitel aus"
+}

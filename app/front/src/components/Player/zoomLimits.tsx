@@ -29,7 +29,7 @@ const zoomIn = (sizeChanger?: SizeChangerType): void => {
 
 const colorOnSwitch = (
   val: boolean, setColorOn: (val: boolean) => void,
-  aifInfo: { width: number, height: number } | null,
+  aifInfo: { width: number, height: number } | undefined,
   sizeChanger?: SizeChangerType
 ): void => {
   setColorOn(val)

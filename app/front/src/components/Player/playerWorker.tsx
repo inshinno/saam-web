@@ -36,7 +36,7 @@ const getPlayerWorker = (
   setPlaying: ReactSet<boolean>,
   setUnmuted: ReactSet<boolean>,
   setWorkerCalls: ReactSet<WorkerCalls | undefined>,
-  setAif: ReactSet<AIF | null>,
+  setAif: ReactSet<AIF | undefined>,
   setCurrentSubtitle: ReactSet<string | undefined>,
   setStats: ReactSet<PlayerStats | undefined>
 ): (initialStates: ClosureStates) => void =>
@@ -71,7 +71,7 @@ const getPlayerWorker = (
     let firstFrame = 0
     let fps = 0
     let screenSize: SizeType | null = null
-    let maxScreenSize = { width: 160, height: 90 }
+    let maxScreenSize = { width: 160, height: 45 }
     let fpsReason = FpsReason.ORIGINAL
     let { playing, audioReady, colorOn, unmuted } = initialStates
 

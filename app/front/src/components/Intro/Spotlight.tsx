@@ -18,7 +18,7 @@ const Spotlight: React.FC = () => {
           `circle(20rem at ${e.clientX}px ${e.clientY}px`
         )
         mn.style.opacity = '1'
-        en.style.opacity = '0.3'
+        en.style.opacity = '0.6'
       }
       const leaveListener = (e: MouseEvent): void => {
         mn.style.opacity = en.style.opacity = '0'

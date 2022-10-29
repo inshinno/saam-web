@@ -43,7 +43,7 @@ interface TopBarProps {
   subtitleEnabled: boolean
   subtitlesOn: boolean
   setSubtitlesOn: (val: boolean) => void
-  aif: AIF | null
+  aif: AIF | undefined
   stats?: PlayerStats
   fpsReason: FpsReason
 }

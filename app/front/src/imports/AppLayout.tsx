@@ -5,8 +5,9 @@ import { useRouter } from 'next/router'
 import { useTranslation } from 'next-i18next'
 
 import { ConfigProvider as AntConfigProvider, message } from 'antd'
-import antdEnUS from 'antd/lib/locale/en_US'
-import antdZhCN from 'antd/lib/locale/zh_CN'
+import antdEn from 'antd/lib/locale/en_US'
+import antdZh from 'antd/lib/locale/zh_CN'
+import antdDe from 'antd/lib/locale/de_DE'
 
 import ccHtml from './ccHtml'
 import i18nConfig from '../../next-i18next.config'
@@ -14,8 +15,9 @@ import Head from 'next/head'
 import AppContext from '../components/AppContext'
 
 const antdLocaleMap = {
-  zh: antdZhCN,
-  en: antdEnUS
+  zh: antdZh,
+  en: antdEn,
+  de: antdDe
 }
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {

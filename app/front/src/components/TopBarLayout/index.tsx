@@ -3,23 +3,18 @@ import React, { ReactNode, useContext, useRef } from 'react'
 import useResizeObserver from '@react-hook/resize-observer'
 
 import AppContext from '../AppContext'
-import ImageFrame, { ImageFrameProps } from '../ImageFrame'
 
 import styles from './index.module.scss'
 
-interface ImageViewLayoutProps {
+interface TopBarLayoutProps {
   topBar: ReactNode
   topBarWrapperClass?: string
   topBarContentClass?: string
-  imageFrameProps: ImageFrameProps
-  aifClass?: string
-  aifWrapper?: (
-    aifNode: (ref?: React.RefObject<HTMLCanvasElement>) => ReactNode
-  ) => ReactNode
+  children: ReactNode
 }
 
-const ImageViewLayout: React.FC<ImageViewLayoutProps> = ({
-  topBar, topBarWrapperClass, topBarContentClass, imageFrameProps, aifClass, aifWrapper
+const TopBarLayout: React.FC<TopBarLayoutProps> = ({
+  topBar, topBarWrapperClass, topBarContentClass, children
 }) => {
   const ac = useContext(AppContext)
   if (ac == null) {
@@ -54,19 +49,11 @@ const ImageViewLayout: React.FC<ImageViewLayoutProps> = ({
           {topBar}
         </div>
       </div>
-      <div className={styles.aifBound}>
-        {(aifWrapper ?? (n => n()))(
-          ref => (
-            <ImageFrame
-              className={[styles.aif, aifClass].join(' ').trim()}
-              ref={ref}
-              {...imageFrameProps}
-            />
-          )
-        )}
+      <div className={styles.mainAreaBound}>
+        {children}
       </div>
     </div>
   )
 }
 
-export default ImageViewLayout
+export default TopBarLayout

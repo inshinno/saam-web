@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react'
 
 import { AIF } from './aif'
 import { aifFallback } from './constant'
-import { EMPTY_WORKER_DATA, worker, WorkerData } from './canvasWorker'
+import { EMPTY_WORKER_DATA, canvasWorker, WorkerData } from './canvasWorker'
 import { initGlContext } from './glContext'
 import { registerAifForSVGSaver } from '../ImageFrame/renderDOM'
 
@@ -18,7 +18,7 @@ export interface ImageFrameSizes {
 }
 
 export interface ImageFrameProps {
-  aifData: AIF | null
+  aifData?: AIF
   className?: string
   fitCover?: boolean
   crtEffect?: boolean
@@ -32,17 +32,22 @@ const ImageFrame =
     crtEffect = false, renderTimer, onResize
   }, passRef) => {
     const [workerData, setWorkerData] = useState<WorkerData>(EMPTY_WORKER_DATA)
+    const workerId: MutableRefObject<number | null> = useRef(null)
 
     const evokeWorker = useCallback(
-      (d: React.SetStateAction<WorkerData>): void => {
-        setWorkerData(d)
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            try {
-              setWorkerData(d => worker(d))
-            } catch { } // no state update when unmounted
+      (d: Partial<WorkerData>): void => {
+        setWorkerData(oldData => ({ ...oldData, ...d }))
+
+        if (workerId.current == null) {
+          workerId.current = requestAnimationFrame(() => {
+            workerId.current = requestAnimationFrame(() => {
+              try {
+                setWorkerData(d => canvasWorker(d))
+              } catch { } // no state update when unmounted
+              workerId.current = null
+            })
           })
-        })
+        }
       }, []
     )
 
@@ -57,60 +62,45 @@ const ImageFrame =
 
       if (node != null) {
         const resizeObserver = new ResizeObserver(() => {
-          evokeWorker(d => d)
+          evokeWorker({ resized: true })
         })
         resizeObserver.observe(node)
 
         evokeWorker({
-          ...workerData,
           canvas: {
             node,
             resizeObserver,
-            glContext: initGlContext(node, () => {
-              evokeWorker(d => ({ ...d, coordChanged: true }))
-            }),
+            glContext: initGlContext(node, () => evokeWorker({})),
             crtContext: null
           }
         })
       } else {
         if (workerData.canvas != null) {
           workerData.canvas.resizeObserver.disconnect()
-          setWorkerData({ ...workerData, canvas: null })
+          setWorkerData(workerData => ({ ...workerData, canvas: null }))
         }
       }
     }, [])
 
     useEffect(() => {
-      const newAif = aifData ?? aifFallback
-      const { onScreenAif } = workerData
-
-      if (onScreenAif !== newAif) {
-        evokeWorker({
-          ...workerData,
-          onScreenAif: newAif
-        })
-      }
-    }, [aifData, workerData])
+      evokeWorker({
+        onScreenAif: aifData ?? aifFallback
+      })
+    }, [aifData])
 
     useEffect(() => {
-      if (fitCover !== workerData.onScreenFitCover) {
-        evokeWorker({
-          ...workerData,
-          onScreenFitCover: fitCover,
-          needNewBounds: true
-        })
-      }
-    }, [fitCover, workerData])
+      evokeWorker({
+        onScreenFitCover: fitCover,
+        needNewBounds: true
+      })
+    }, [fitCover])
 
     useEffect(() => {
-      if (crtEffect !== workerData.onScreenCrtOn) {
-        evokeWorker({
-          ...workerData,
-          onScreenCrtOn: crtEffect,
-          needNewBounds: true
-        })
-      }
-    }, [crtEffect, workerData])
+      evokeWorker({
+        onScreenCrtOn: crtEffect,
+        needNewBounds: true
+      })
+    }, [crtEffect])
 
     useEffect(() => {
       setWorkerData(workerData => {

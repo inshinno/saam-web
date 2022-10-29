@@ -74,7 +74,7 @@ export interface WorkerData {
   onScreenFitCover: boolean
   onScreenCrtOn: boolean
   needNewBounds: boolean
-  checkedClientWidth: number
+  resized: boolean
   canvas: {
     node: HTMLCanvasElement
     resizeObserver: ResizeObserver
@@ -87,75 +87,57 @@ export interface WorkerData {
 
 const EMPTY_WORKER_DATA: WorkerData = {
   onScreenAif: aifFallback,
-  checkedClientWidth: 0,
   onScreenAspectRatio: 0,
   onScreenFitCover: false,
   onScreenCrtOn: false,
   needNewBounds: false,
+  resized: false,
   canvas: null
 }
 
-const worker = (workerData: WorkerData): WorkerData => {
+const canvasWorker = (workerData: WorkerData): WorkerData => {
   const {
-    onScreenAif: aif, canvas, checkedClientWidth: onScreenPixelWidth, onScreenAspectRatio
+    onScreenAif: aif, canvas, onScreenAspectRatio, needNewBounds, resized
   } = workerData
   if (canvas == null) return workerData
 
   const startTime = performance.now()
 
   const { node: c, glContext } = canvas
+  const { width: w, height: h } = aif
 
   if (workerData.onScreenCrtOn && canvas.crtContext == null) {
     canvas.crtContext = initCrtGlContext(glContext)
-    workerData.needNewBounds = true
   }
 
   const canvasAspectRatio = (
     c.getBoundingClientRect().width / c.getBoundingClientRect().height
   )
   const aspectRatioChanged = (
+    resized &&
     Math.abs(canvasAspectRatio - onScreenAspectRatio) > RESIZE_THRESHOLD
   )
+  const glSizeChanged = checkGlSizeChanged(glContext, w, h)
 
-  let renderBounds: RenderBounds | null = null
+  let renderBounds: RenderBounds | undefined
 
-  const { width: w, height: h } = aif
-
-  if (
-    workerData.needNewBounds || aspectRatioChanged ||
-    checkGlSizeChanged(glContext, w, h)
-  ) {
-    reallocGlBuffer(glContext, w, h)
-
-    renderBounds = calcRenderBounds(
-      w, h, FONT.width, FONT.height, canvasAspectRatio,
-      workerData.onScreenFitCover,
-      workerData.onScreenCrtOn ? CRT_PIXEL_SCALE : 1
-    );
-
-    [c.width, c.height] = [renderBounds.frameWidth, renderBounds.frameHeight]
-    setGlBounds(glContext, renderBounds)
-
-    if (canvas.crtContext != null) {
-      setCrtGlBounds(glContext, canvas.crtContext)
-    }
-
-    workerData.onResize?.({
-      xPadding: renderBounds.xOrigin / renderBounds.frameWidth * c.offsetWidth,
-      yPadding: renderBounds.yOrigin / renderBounds.frameHeight * c.offsetHeight,
-      viewportWidth: c.offsetWidth,
-      viewportHeight: c.offsetHeight,
-      columns: w,
-      lines: h
-    })
-  } else if (onScreenPixelWidth !== c.offsetWidth) {
-    const { width: w, height: h } = aif
-
+  if (resized || needNewBounds || glSizeChanged) {
     renderBounds = calcRenderBounds(
       w, h, FONT.width, FONT.height, canvasAspectRatio,
       workerData.onScreenFitCover,
       workerData.onScreenCrtOn ? CRT_PIXEL_SCALE : 1
     )
+
+    if (aspectRatioChanged || needNewBounds || glSizeChanged) {
+      reallocGlBuffer(glContext, w, h);
+
+      [c.width, c.height] = [renderBounds.frameWidth, renderBounds.frameHeight]
+      setGlBounds(glContext, renderBounds)
+
+      if (canvas.crtContext != null) {
+        setCrtGlBounds(glContext, canvas.crtContext)
+      }
+    }
 
     workerData.onResize?.({
       xPadding: renderBounds.xOrigin / renderBounds.frameWidth * c.offsetWidth,
@@ -188,9 +170,9 @@ const worker = (workerData: WorkerData): WorkerData => {
         ? { onScreenAspectRatio: renderBounds.frameWidth / renderBounds.frameHeight }
         : {}
     ),
-    checkedClientWidth: c.offsetWidth,
-    needNewBounds: false
+    needNewBounds: false,
+    resized: false
   }
 }
 
-export { EMPTY_WORKER_DATA, worker }
+export { EMPTY_WORKER_DATA, canvasWorker }

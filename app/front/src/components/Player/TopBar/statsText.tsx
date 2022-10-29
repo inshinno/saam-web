@@ -5,7 +5,7 @@ import { humanBitrate, secondsToTime } from './utils'
 const getStatsText = (
   frameNumber: number, fps: number, bitrate: number,
   audioDrift: number, skippedFrames: number, ping: number,
-  aif: AIF | null, catalog: CatalogItem
+  aif: AIF | undefined, catalog: CatalogItem
 ): { statsText: string, moreStatsText: string[] } => {
   const framerate = catalog.framerate[0] / catalog.framerate[1]
   const currentTime = secondsToTime(frameNumber / framerate)

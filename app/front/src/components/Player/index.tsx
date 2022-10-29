@@ -1,13 +1,13 @@
-import React, { ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 import { message } from 'antd'
 import { useTranslation } from 'next-i18next'
 
 import { CatalogPair } from '../../service/responses'
 import AppContext from '../AppContext'
-import { ImageFrameSizes } from '../ImageFrame'
+import ImageFrame, { ImageFrameSizes } from '../ImageFrame'
 import { AIF } from '../ImageFrame/aif'
-import ImageViewLayout from '../ImageViewLayout'
+import TopBarLayout from '../TopBarLayout'
 import SubtitleBox from './SubtitleBox'
 import { parseSubtitle } from './SubtitleBox/pickSubtitle'
 import TopBar from './TopBar'
@@ -47,7 +47,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   const [crtEffectOn, setCrtEffectOn] = useState(false)
   const [subtitlesOn, setSubtitlesOn] = useState(true)
 
-  const [aif, setAif] = useState<AIF | null>(null)
+  const [aif, setAif] = useState<AIF>()
 
   const [workerCalls, setWorkerCalls] = useState<WorkerCalls>()
 
@@ -140,7 +140,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
           type="audio/mpeg"
         />
       </audio>
-      <ImageViewLayout
+      <TopBarLayout
         topBar={
           <TopBar
             {...{
@@ -191,33 +191,32 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
           />
         }
         topBarContentClass={styles.topBarContent}
-        imageFrameProps={{
-          aifData: aif,
-          renderTimer: workerCalls?.renderTimer,
-          onResize: setCanvasSizes,
-          crtEffect: crtEffectOn
-        }}
-        aifClass={crtEffectOn ? styles.aifCrt : undefined}
-        aifWrapper={(aifNode): ReactNode => (
-          <div
-            className={
-              crtEffectOn
-                ? styles.aifBoundary + ' ' + styles.aifBoundaryCrt
-                : styles.aifBoundary
-            }
-          >
-            {aifNode(aifRef)}
-            {(canvasSizes != null) && (
-              <SubtitleBox
-                visible={subtitlesOn}
-                canvasSizes={canvasSizes}
-              >
-                {currentSubtitle}
-              </SubtitleBox>
-            )}
-          </div>
-        )}
-      />
+      >
+        <div
+          className={
+            crtEffectOn
+              ? styles.aifBoundary + ' ' + styles.aifBoundaryCrt
+              : styles.aifBoundary
+          }
+        >
+          <ImageFrame
+            className={crtEffectOn ? styles.aifCrt : styles.aif}
+            ref={aifRef}
+            aifData={aif}
+            renderTimer={workerCalls?.renderTimer}
+            onResize={setCanvasSizes}
+            crtEffect={crtEffectOn}
+          />
+          {(canvasSizes != null) && (
+            <SubtitleBox
+              visible={subtitlesOn}
+              canvasSizes={canvasSizes}
+            >
+              {currentSubtitle}
+            </SubtitleBox>
+          )}
+        </div>
+      </TopBarLayout>
     </>
   )
 }

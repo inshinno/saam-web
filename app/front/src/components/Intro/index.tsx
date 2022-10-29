@@ -1,45 +1,45 @@
 import React, { useEffect, useState } from 'react'
 
-import ImageViewLayout from '../ImageViewLayout'
+import TopBarLayout from '../TopBarLayout'
+import ImageFrame from '../ImageFrame'
 import { AIF, aifFromRawData } from '../ImageFrame/aif'
-
 import TopBar from './TopBar'
 import Spotlight from './Spotlight'
 
 import styles from './index.module.scss'
 
 const Intro: React.FC = () => {
-  const [coverAif, setCoverAif] = useState<AIF | null>(null)
+  const [coverAif, setCoverAif] = useState<AIF>()
 
   useEffect(() => {
     if (coverAif == null) {
       void fetch('/ax/saam/cover.aif')
         .then(async res => await res.arrayBuffer())
         .then(aif => {
-          setCoverAif(aifFromRawData(aif))
+          setCoverAif(oldAif => (oldAif != null) ? oldAif : aifFromRawData(aif))
         })
     }
-  }, [coverAif])
+  }, [])
 
   return (
-    <ImageViewLayout
+    <TopBarLayout
       topBar={
         <TopBar />
       }
       topBarWrapperClass={styles.topBarWrapper}
       topBarContentClass={styles.topBarContent}
-      imageFrameProps={{
-        aifData: coverAif,
-        fitCover: coverAif != null
-      }}
-      aifClass={styles.aif}
-      aifWrapper={(aifNode) => (
-        <>
-          {aifNode()}
-          <Spotlight />
-        </>
-      )}
-    />
+    >
+      <>
+        {coverAif != null && (
+          <ImageFrame
+            className={styles.aif}
+            aifData={coverAif}
+            fitCover
+          />
+        )}
+        <Spotlight />
+      </>
+    </TopBarLayout>
   )
 }
 

@@ -15,6 +15,7 @@ import { colorOnSwitch, zoomIn, zoomInEnabled, zoomOut, zoomOutEnabled } from '.
 import getPlayerWorker, { WorkerCalls } from './playerWorker'
 
 import styles from './index.module.scss'
+import { listenersHook } from './eventListeners'
 
 interface PlayerProps {
   record: CatalogPair
@@ -27,6 +28,10 @@ export enum FpsReason {
   RENDER = 'render',
   RESTRICTED = 'restricted'
 }
+
+export type PlayerErrorHandlerType = (
+  (msg: string, ...data: Array<string | number>) => void
+)
 
 export interface PlayerStats {
   frameNumber: number
@@ -76,53 +81,10 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
   const { t } = useTranslation()
 
-  useEffect(() => {
-    setContext(context => ({
-      ...context,
-      title: record.catalog.name
-    }))
-
-    const toggleFullscreen = (): void => {
-      if (document.fullscreenElement != null) {
-        void document.exitFullscreen()
-      } else {
-        const aifBoundary = document.getElementById('aifBoundary')
-        void aifBoundary?.requestFullscreen()
-      }
-    }
-
-    const keyListener = (e: KeyboardEvent): void => {
-      switch (e.key) {
-        case ' ':
-          if (document.activeElement === document.body) {
-            e.preventDefault()
-            document.getElementById('playButton')?.click()
-          }
-          break
-
-        case 'F11':
-          e.preventDefault()
-          toggleFullscreen()
-          break
-      }
-    }
-
-    const aifNode = aifRef.current
-    const aifMouseListener = (e: MouseEvent): void => {
-      if (e.detail >= 2) {
-        e.preventDefault()
-        toggleFullscreen()
-      }
-    }
-
-    document.addEventListener('keydown', keyListener)
-    aifNode?.addEventListener('mousedown', aifMouseListener)
-
-    return () => {
-      document.removeEventListener('keydown', keyListener)
-      aifNode?.removeEventListener('mousedown', aifMouseListener)
-    }
-  }, [])
+  const errorHandler: PlayerErrorHandlerType = (msg, ...data) => {
+    setErrorMessage(msg)
+    console.warn(msg, ...data)
+  }
 
   useEffect(() => {
     if (errorMessage != null) {
@@ -135,9 +97,18 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
     workerCalls?.closureStatesHandler({ playing, audioReady, colorOn, unmuted })
   }, [playing, audioReady, colorOn, unmuted])
 
+  useEffect(() => {
+    setContext(context => ({
+      ...context,
+      title: record.catalog.name
+    }))
+  }, [])
+
+  useEffect(listenersHook(aifRef), [])
+
   const playerWorker = getPlayerWorker(
     record, subtitleArray, audio,
-    setErrorMessage, setColorOnToggling, setSizeChanging, setPreparing, setPlaying,
+    errorHandler, setColorOnToggling, setSizeChanging, setPreparing, setPlaying,
     setUnmuted, setWorkerCalls,
     setAif, setCurrentSubtitle, setStats
   )

@@ -23,23 +23,19 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
     const { yPadding, viewportWidth, viewportHeight, lines } = canvasSizes
 
     const realFontHeight = (viewportHeight - 2 * yPadding) / lines
-    const cellAlignDiff = (
-      Math.ceil(yPadding / realFontHeight) * realFontHeight - yPadding +
-      (crtEffectOn ? 8 : 0)
-    )
 
     const textHeight = (
       Math.round(Math.max(
-        Math.min(viewportWidth / 14, viewportHeight / 18), 24
+        Math.min(viewportWidth / 14, viewportHeight / 18, 40), 24
       ) / realFontHeight) * realFontHeight
     )
     const bottomMargin = (
       Math.max(0, Math.floor(
-        (viewportHeight / 9 - textHeight * (lineWrap ? 2 : 1) / 2) / realFontHeight
+        (viewportHeight / 8 - textHeight * (lineWrap ? 2 : 1) / 2) / realFontHeight
       ) * realFontHeight)
     )
     const textBoxBottomOffset = (
-      cellAlignDiff + bottomMargin
+      bottomMargin + (crtEffectOn ? 8 : 0)
     )
 
     return [textHeight, textBoxBottomOffset]

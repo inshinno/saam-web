@@ -11,6 +11,8 @@
   li {
     white-space: nowrap;
     overflow: hidden;
+    margin-inline-start: -1px;
+    padding-inline-start: 1px;
     text-overflow: ellipsis;
   }
 
@@ -40,17 +42,32 @@
 }
 
 .like {
-  color: #f54a45 !important;
+  color: #f5222d;
+}
+
+.like:focus, .like:hover {
+  color: #ff4d4f;
+}
+
+.like:active {
+  color: #ff7875;
 }
 
 .dislike {
-  color: #ffc60a !important;
+  color: #fa8c16;
+}
+
+.dislike:focus, .dislike:hover {
+  color: #ffa940;
+}
+
+.dislike:active {
+  color: #ffc069;
 }
 
 :where([data-theme="dark"]) {
   .like,
   .dislike {
-    border: none !important;
     background: #000000aa !important;
   }
 }

@@ -6,7 +6,7 @@ import io from 'socket.io-client'
 import { AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
 import { pickSubtitle, SubtitleCues } from './SubtitleBox/pickSubtitle'
 import { SizeChangerType, SizeType } from './zoomLimits'
-import { FpsReason, PlayerStats } from '.'
+import { PlayerErrorHandlerType, FpsReason, PlayerStats } from '.'
 import { CatalogPair } from '../../service/responses'
 
 export interface ClosureStates {
@@ -29,7 +29,7 @@ const getPlayerWorker = (
   record: CatalogPair,
   subtitleArray: SubtitleCues | null,
   audio: React.RefObject<HTMLAudioElement>,
-  setErrorMessage: ReactSet<string | undefined>,
+  errorHandler: PlayerErrorHandlerType,
   setColorOnToggling: ReactSet<boolean>,
   setSizeChanging: ReactSet<boolean>,
   setPreparing: ReactSet<boolean>,
@@ -77,11 +77,6 @@ const getPlayerWorker = (
 
     const reqTime: Array<{ n: number, t: number }> = []
     const frameQueue: Array<{ n: number, aif: AIF, referredBy: number[] }> = []
-
-    const errorHandler = (msg: string, ...data: Array<string | number>): void => {
-      setErrorMessage(msg)
-      console.warn(msg, ...data)
-    }
 
     const onResponsed = (n: number, refer: number, buf: ArrayBuffer): void => {
       if (refer != null && !Number.isNaN(refer)) {
@@ -486,7 +481,6 @@ const getPlayerWorker = (
 
           if (audioActiveTests > 1) {
             currentFrame = firstFrame
-            setPreparing(false)
             feedCycle()
             return
           }
@@ -522,6 +516,7 @@ const getPlayerWorker = (
           newAif.height > 0 && newAif.width > 0 // ignore transmission fault
         ) {
           lastAifSetTime = performance.now()
+          setPreparing(false)
           setAif(newAif)
           setColorOnToggling(colorOn !== !newAif.isMonochrome)
           currentFrame = newFrame

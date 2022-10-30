@@ -8,7 +8,7 @@ import { Trans } from 'next-i18next'
 import styles from './index.module.scss'
 import Animate18 from './Animate18'
 
-const { Paragraph, Text } = Typography
+const { Title, Paragraph, Text } = Typography
 
 const TopBar: React.FC = () => {
   const AntDesignLink: React.FC<{ children: ReactNode }> = ({ children }) => (
@@ -43,20 +43,22 @@ const TopBar: React.FC = () => {
     <>
       <Animate18 className={styles.animate18} />
       <Typography className={styles.introTypography}>
-        <Paragraph delete>
-          <Trans ns="intro">Feel free to tinker with this ASCII video renderer. </Trans><br />
+        <Title className={styles.introTitle}>
+          <Trans ns="intro"><Text strong>Digital</Text> Imagination📺</Trans>
+        </Title>
+        <Paragraph>
           {isSmall
             ? <Trans ns="intro">A list of all uploaded video clips is in the drawer below, ready for playback. </Trans>
             : <Trans ns="intro">A list of all uploaded video clips is in the right drawer, ready for playback. </Trans>
-          }<span style={{ display: 'inline-block' }}>undone <Link
+          }<Text mark onClick={(e) => e != null && (e.currentTarget.style.display = 'none')}><br />{'// UNDER CONSTRUCTION'} <Link
             shallow
             href={{
               pathname: '/display/[id]',
-              query: { id: 2 }
+              query: { id: 3 }
             }}
           >
-            test 5cm
-          </Link></span>
+            test🥮
+          </Link></Text>
         </Paragraph>
         <Paragraph>
           <Text type="secondary"><small>

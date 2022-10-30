@@ -1,3 +1,15 @@
+@font-face {
+  font-family: 'Gill Sans';
+  src: local('Gill Sans'),
+    url('/ax/saam/fonts/Gill-Sans-2.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'LXGW WenKai';
+  src: local('LXGW WenKai'),
+    url('/ax/saam/fonts/LXGWWenKai-1.245.min.ttf') format('truetype');
+}
+
 .topBarWrapper {
   backdrop-filter: blur(8px);
   background: hsl(0deg 0% 100% / 85%);
@@ -10,7 +22,13 @@
 
 @media (max-width: 768px) {
   .topBarContent {
-    padding-inline: max(2.5em, 5%);
+    padding-inline: max(2.5em, 10%);
+  }
+
+  .animate18 {
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 }
 
@@ -18,31 +36,52 @@
   .topBarContent {
     padding-inline: calc(28px + 2rem + 3pt + 5vw);
   }
+
+  .animate18 {
+    float: right;
+    margin-bottom: -80pt;
+  }
 }
 
 .introTypography {
-  margin-block: 3em;
+  margin-block: 2.5rem;
+
+  .introTitle {
+    font-size: 28px;
+    font-weight: 500;
+    font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", "LXGW WenKai", sans-serif;
+    color: #8eaadb;
+
+    strong {
+      font-weight: 500;
+      color: #4472c4;
+    }
+  }
+
+  :global {
+    .ant-typography {
+      margin-bottom: 1.2rem;
+    }
+  }
 }
 
+[data-theme=dark] .introTypography .introTitle {
+  color: #6795e7;
+
+  strong {
+    color: #c2d8ff;
+  }
+}
+
+
+.aifTorch,
+.aifTorchEdge,
 .aif {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: -3;
   width: 100%;
   height: 100%;
-  background: #1f2430;
-}
-
-.aifTorch, .aifTorchEdge {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  background: url(/ax/saam/101931029_p0.min.png) center no-repeat fixed;
-  background-size: cover;
-  transition: opacity .4s;
 }
 
 .aifTorch {
@@ -53,6 +92,13 @@
   z-index: -2;
 }
 
-.animate18 {
-  float: right;
+.aif {
+  z-index: -3;
+}
+
+.aifTorch,
+.aifTorchEdge {
+  background: url(/ax/saam/101931029_p0.min.png) center no-repeat fixed;
+  background-size: cover;
+  transition: opacity .4s;
 }

@@ -57,6 +57,7 @@ const TopBar: React.FC<TopBarProps> = ({
   aif, stats, fpsReason
 }) => {
   const [sizeObserver, setSizeObserver] = useState<ResizeObserver>()
+  const [infoCardOpen, setInfoCardOpen] = useState(false)
   const [startMargin, setStartMargin] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -104,6 +105,8 @@ const TopBar: React.FC<TopBarProps> = ({
     }
   }, [crtEffectOn])
 
+  useEffect(() => { setInfoCardOpen(true) }, [])
+
   return (
     <>
       <div className={styles.topBarContent} ref={ref}>
@@ -132,13 +135,14 @@ const TopBar: React.FC<TopBarProps> = ({
         ), [statsText, fpsReason, moreStatsText])}
 
         <div className={styles.controls}>
-          {useMemo(() => sizeObserver != null && (
+          {useMemo(() => (
             <Popover
               content={<InfoCard record={record} />}
               placement="bottomLeft"
               overlayClassName={styles.popoverNoPadding}
               trigger={['click']}
-              defaultOpen
+              open={infoCardOpen}
+              onOpenChange={setInfoCardOpen}
             >
               <Tooltip
                 placement="bottom"
@@ -150,7 +154,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 />
               </Tooltip>
             </Popover>
-          ), [sizeObserver, startMargin, record])}
+          ), [infoCardOpen, startMargin, record])}
 
           {useMemo(() => (
             <Tooltip
@@ -168,6 +172,7 @@ const TopBar: React.FC<TopBarProps> = ({
                     ? <Pause theme="filled" />
                     : <PlayOne theme="filled" />
                 }
+                id="playButton"
                 onClick={() => setPlaying(!playing)}
                 loading={preparing}
               />

@@ -53,7 +53,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               alt="preview"
               src={`/ax/saam/api/preview/${encodeURIComponent(id)}`}
               width={300}
-              height={previewHeight ?? 168.75}
+              height={previewHeight ?? 169}
               onLoadingComplete={onPreviewLoaded}
               style={{ display: 'block' }}
             />

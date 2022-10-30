@@ -20,6 +20,10 @@
   background: var(--paint-highlight-washy-color);
 }
 
+.aifBoundaryCrt:fullscreen {
+  background: black;
+}
+
 @media (max-aspect-ratio: 1/1) {
   .aifBoundary {
     padding-bottom: 140px;

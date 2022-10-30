@@ -39,14 +39,12 @@ const ImageFrame =
         setWorkerData(oldData => ({ ...oldData, ...d }))
 
         if (workerId.current == null) {
-          workerId.current = requestAnimationFrame(() => {
-            workerId.current = requestAnimationFrame(() => {
-              try {
-                setWorkerData(d => canvasWorker(d))
-              } catch { } // no state update when unmounted
+          workerId.current = window.setTimeout(() => {
+            workerId.current = window.setTimeout(() => {
+              setWorkerData(d => canvasWorker(d))
               workerId.current = null
-            })
-          })
+            }, 0)
+          }, 0)
         }
       }, []
     )

@@ -122,44 +122,49 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
   let renderBounds: RenderBounds | undefined
 
   if (resized || needNewBounds || glSizeChanged) {
-    renderBounds = calcRenderBounds(
+    const r = calcRenderBounds(
       w, h, FONT.width, FONT.height, canvasAspectRatio,
       workerData.onScreenFitCover,
       workerData.onScreenCrtOn ? CRT_PIXEL_SCALE : 1
     )
+    renderBounds = r
 
     if (aspectRatioChanged || needNewBounds || glSizeChanged) {
       reallocGlBuffer(glContext, w, h);
 
-      [c.width, c.height] = [renderBounds.frameWidth, renderBounds.frameHeight]
-      setGlBounds(glContext, renderBounds)
+      [c.width, c.height] = [r.frameWidth, r.frameHeight]
+      setGlBounds(glContext, r)
 
       if (canvas.crtContext != null) {
         setCrtGlBounds(glContext, canvas.crtContext)
       }
     }
 
-    workerData.onResize?.({
-      xPadding: renderBounds.xOrigin / renderBounds.frameWidth * c.offsetWidth,
-      yPadding: renderBounds.yOrigin / renderBounds.frameHeight * c.offsetHeight,
-      viewportWidth: c.offsetWidth,
-      viewportHeight: c.offsetHeight,
-      columns: w,
-      lines: h
-    })
+    setTimeout(() => {
+      workerData.onResize?.({
+        xPadding: r.xOrigin / r.frameWidth * c.offsetWidth,
+        yPadding: r.yOrigin / r.frameHeight * c.offsetHeight,
+        viewportWidth: c.offsetWidth,
+        viewportHeight: c.offsetHeight,
+        columns: w,
+        lines: h
+      })
+    }, 0)
   }
 
-  aifFlushAll(glContext, aif)
+  if (!(resized && !aspectRatioChanged)) {
+    aifFlushAll(glContext, aif)
 
-  if (workerData.onScreenCrtOn) {
-    if (canvas.crtContext == null) {
-      throw new Error('renderGlContext on null CrtEffectContext')
+    if (workerData.onScreenCrtOn) {
+      if (canvas.crtContext == null) {
+        throw new Error('renderGlContext on null CrtEffectContext')
+      }
+
+      renderGlContext(glContext, getCrtRenderBuffer(canvas.crtContext))
+      renderCrtGlContext(canvas.glContext, canvas.crtContext)
+    } else {
+      renderGlContext(glContext, null)
     }
-
-    renderGlContext(glContext, getCrtRenderBuffer(canvas.crtContext))
-    renderCrtGlContext(canvas.glContext, canvas.crtContext)
-  } else {
-    renderGlContext(glContext, null)
   }
 
   workerData.renderTimer?.(performance.now() - startTime)

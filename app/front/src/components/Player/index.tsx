@@ -81,6 +81,47 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
       ...context,
       title: record.catalog.name
     }))
+
+    const toggleFullscreen = (): void => {
+      if (document.fullscreenElement != null) {
+        void document.exitFullscreen()
+      } else {
+        const aifBoundary = document.getElementById('aifBoundary')
+        void aifBoundary?.requestFullscreen()
+      }
+    }
+
+    const keyListener = (e: KeyboardEvent): void => {
+      switch (e.key) {
+        case ' ':
+          if (document.activeElement === document.body) {
+            e.preventDefault()
+            document.getElementById('playButton')?.click()
+          }
+          break
+
+        case 'F11':
+          e.preventDefault()
+          toggleFullscreen()
+          break
+      }
+    }
+
+    const aifNode = aifRef.current
+    const aifMouseListener = (e: MouseEvent): void => {
+      if (e.detail >= 2) {
+        e.preventDefault()
+        toggleFullscreen()
+      }
+    }
+
+    document.addEventListener('keydown', keyListener)
+    aifNode?.addEventListener('mousedown', aifMouseListener)
+
+    return () => {
+      document.removeEventListener('keydown', keyListener)
+      aifNode?.removeEventListener('mousedown', aifMouseListener)
+    }
   }, [])
 
   useEffect(() => {
@@ -193,6 +234,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
         topBarContentClass={styles.topBarContent}
       >
         <div
+          id="aifBoundary"
           className={
             crtEffectOn
               ? styles.aifBoundary + ' ' + styles.aifBoundaryCrt
@@ -204,13 +246,18 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
             ref={aifRef}
             aifData={aif}
             renderTimer={workerCalls?.renderTimer}
-            onResize={setCanvasSizes}
+            onResize={(newSize) => {
+              if (Object.keys(newSize).some(key => newSize[key] !== canvasSizes?.[key])) {
+                setCanvasSizes(newSize)
+              }
+            }}
             crtEffect={crtEffectOn}
           />
           {(canvasSizes != null) && (
             <SubtitleBox
               visible={subtitlesOn}
               canvasSizes={canvasSizes}
+              crtEffectOn={crtEffectOn}
             >
               {currentSubtitle}
             </SubtitleBox>

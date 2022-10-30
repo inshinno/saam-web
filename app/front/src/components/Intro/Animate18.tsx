@@ -23,7 +23,7 @@ const Animate18: React.FC<Animate18Props> = ({ className }) => {
 
         t /= 512
 
-        am.fillStyle = 'rgb(154 180 227 / 26.18%)'
+        am.fillStyle = 'rgb(154 180 227 / 12%)'
         am.clearRect(0, 0, amw / 19, amh)
 
         for (let n = 1; n <= 18; n++) {

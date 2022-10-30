@@ -369,7 +369,7 @@ const getPlayerWorker = (
       playingHandler(false)
       audio.current.pause()
       errorHandler(
-        'Audio loading can not keep up, please wait a bit and try again.',
+        'Audio loading can not keep up. Please wait a bit and try again.',
         audio.current.currentTime, lastSetAudioTime,
         (Date.now() - (playStartTime - interframeTime * firstFrame)) / 1000
       )

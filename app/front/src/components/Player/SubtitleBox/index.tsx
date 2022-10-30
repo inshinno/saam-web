@@ -7,11 +7,12 @@ import styles from './index.module.scss'
 interface SubtitleBoxProps {
   visible: boolean
   canvasSizes: ImageFrameSizes
+  crtEffectOn: boolean
   children: string | undefined
 }
 
 const SubtitleBox: React.FC<SubtitleBoxProps> = ({
-  visible, canvasSizes, children
+  visible, canvasSizes, crtEffectOn, children
 }) => {
   if (children == null) return <></>
   children = children.trim()
@@ -23,7 +24,8 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
 
     const realFontHeight = (viewportHeight - 2 * yPadding) / lines
     const cellAlignDiff = (
-      Math.ceil(yPadding / realFontHeight) * realFontHeight - yPadding
+      Math.ceil(yPadding / realFontHeight) * realFontHeight - yPadding +
+      (crtEffectOn ? 8 : 0)
     )
 
     const textHeight = (
@@ -41,7 +43,7 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
     )
 
     return [textHeight, textBoxBottomOffset]
-  }, [canvasSizes, lineWrap])
+  }, [canvasSizes, crtEffectOn, lineWrap])
 
   return (
     visible

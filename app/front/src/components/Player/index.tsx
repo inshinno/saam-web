@@ -77,7 +77,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   if (ac == null) {
     throw new Error('missing AppContext')
   }
-  const { 1: setContext } = ac
+  const [, setContext] = ac
 
   const { t } = useTranslation()
 

@@ -8,6 +8,7 @@ import fileToAif from '../../../native/file-to-aif'
 import aifDiff from '../../service/aifDiff'
 import { catalog, getServerPath } from '../../service/catalog'
 import withExceptionFilter from '../../service/handle500'
+import { ServerFirstFrame } from '../../service/responses'
 
 type SocketServerWithId = SocketServer & { ioID: string }
 
@@ -82,7 +83,7 @@ const channelFn = (
         } else {
           const aif = fileToAif(
             w, h, getServerPath(
-              videoId, `${Math.max(1, Math.min(lastFrame | 0, f))}.jpg`
+              videoId, `${Math.max(ServerFirstFrame, Math.min(lastFrame | 0, f))}.jpg`
             ), m
           )
           aifCache.unshift({ w, h, f, m, a: aif })

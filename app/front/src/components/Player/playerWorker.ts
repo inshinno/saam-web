@@ -530,17 +530,17 @@ const getPlayerWorker = (
           }
         }
 
-        let dropIndex = frameQueue.length - 1
-        for (; dropIndex >= newAifIndex; dropIndex--) {
+        let frameIndexToDrop = frameQueue.length - 1
+        for (; frameIndexToDrop >= newAifIndex; frameIndexToDrop--) {
           if (
-            frameQueue[dropIndex].referredBy.length !== 0 &&
-            frameQueue[dropIndex].referredBy.findIndex(n => n > currentFrame) !== -1
+            frameQueue[frameIndexToDrop].referredBy.length !== 0 &&
+            frameQueue[frameIndexToDrop].referredBy.findIndex(n => n > currentFrame) !== -1
           ) {
             break
           }
         }
-        dropIndex += 1
-        frameQueue.length = dropIndex
+        frameIndexToDrop += 1
+        frameQueue.length = frameIndexToDrop
 
         if (subtitleArray != null) {
           const subtitleTime = ((currentFrame - ServerFirstFrame) * interframeTime) / 1000

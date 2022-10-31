@@ -1,8 +1,12 @@
 import { ImageFrameSizes } from '.'
 import { AIF, aifGetBuf } from './aif'
-import { aifFallback, FG_COLOR, FONT, RESIZE_THRESHOLD } from './constant'
+import { AifFallback, AifForeground, AifFont, ResizeThreshold } from './constant'
 import { CRT_PIXEL_SCALE } from './crt/constant'
-import { CRTEffectContext, getCrtRenderBuffer, initCrtGlContext, renderCrtGlContext, setCrtGlBounds } from './crt/glContext'
+import {
+  CRTEffectContext, getCrtRenderBuffer,
+  initCrtGlContext, renderCrtGlContext,
+  setCrtGlBounds
+} from './crt/glContext'
 import {
   checkGlSizeChanged, GlContext,
   reallocGlBuffer, renderGlContext,
@@ -55,7 +59,7 @@ const aifFlushAll = (g: GlContext, aif: AIF): void => {
 
   if (aif.isMonochrome) {
     buf.forEach((value: number, index: number) => {
-      setGlContextChar(g, value & 0xff, FG_COLOR, index)
+      setGlContextChar(g, value & 0xff, AifForeground, index)
     })
   } else {
     buf.forEach((value: number, index: number) => {
@@ -69,12 +73,14 @@ const aifFlushAll = (g: GlContext, aif: AIF): void => {
 }
 
 export interface WorkerData {
+  processed: boolean
   onScreenAif: AIF
   onScreenAspectRatio: number
   onScreenFitCover: boolean
   onScreenCrtOn: boolean
   needNewBounds: boolean
   resized: boolean
+  aifUpdated: boolean
   canvas: {
     node: HTMLCanvasElement
     resizeObserver: ResizeObserver
@@ -86,18 +92,21 @@ export interface WorkerData {
 }
 
 const EMPTY_WORKER_DATA: WorkerData = {
-  onScreenAif: aifFallback,
+  processed: true,
+  onScreenAif: AifFallback,
   onScreenAspectRatio: 0,
   onScreenFitCover: false,
   onScreenCrtOn: false,
   needNewBounds: false,
   resized: false,
+  aifUpdated: false,
   canvas: null
 }
 
 const canvasWorker = (workerData: WorkerData): WorkerData => {
   const {
-    onScreenAif: aif, canvas, onScreenAspectRatio, needNewBounds, resized
+    onScreenAif: aif, canvas, onScreenAspectRatio,
+    needNewBounds, aifUpdated, resized
   } = workerData
   if (canvas == null) return workerData
 
@@ -115,7 +124,7 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
   )
   const aspectRatioChanged = (
     resized &&
-    Math.abs(canvasAspectRatio - onScreenAspectRatio) > RESIZE_THRESHOLD
+    Math.abs(canvasAspectRatio - onScreenAspectRatio) > ResizeThreshold
   )
   const glSizeChanged = checkGlSizeChanged(glContext, w, h)
 
@@ -123,7 +132,7 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
 
   if (resized || needNewBounds || glSizeChanged) {
     const r = calcRenderBounds(
-      w, h, FONT.width, FONT.height, canvasAspectRatio,
+      w, h, AifFont.width, AifFont.height, canvasAspectRatio,
       workerData.onScreenFitCover,
       workerData.onScreenCrtOn ? CRT_PIXEL_SCALE : 1
     )
@@ -152,7 +161,7 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
     }, 0)
   }
 
-  if (!(resized && !aspectRatioChanged)) {
+  if (!(resized && !aspectRatioChanged && !aifUpdated && !needNewBounds && !glSizeChanged)) {
     aifFlushAll(glContext, aif)
 
     if (workerData.onScreenCrtOn) {
@@ -175,6 +184,7 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
         ? { onScreenAspectRatio: renderBounds.frameWidth / renderBounds.frameHeight }
         : {}
     ),
+    processed: true,
     needNewBounds: false,
     resized: false
   }

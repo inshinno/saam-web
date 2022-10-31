@@ -4,7 +4,7 @@ import { Badge, Button, message } from 'antd'
 import { DislikeTwo, Like } from '@icon-park/react'
 
 import { CatalogPair } from '../../../service/responses'
-import saamApi from '../../../service/fetch'
+import clientCallApi from '../../../service/fetch'
 
 import styles from './index.module.scss'
 
@@ -18,7 +18,7 @@ const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog } }) => {
 
   const submitLikes = (n: number): void => {
     setLoading(true)
-    saamApi('rate', id, { dr: (n - sessionLikes).toString() })
+    clientCallApi('rate', id, { dr: (n - sessionLikes).toString() })
       .then(res => {
         catalog.likes = res.newLikes
         setSessionLikes(n)

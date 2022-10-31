@@ -35,6 +35,8 @@ const parseSubtitle = (srt?: string): SubtitleCues | null => {
     })
   }
 
+  items.sort((a, b) => a.startSeconds - b.startSeconds)
+
   return items.length > 0 ? items : null
 }
 

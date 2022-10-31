@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react'
 
-import TopBarLayout from '../TopBarLayout'
+import Head from 'next/head'
+
 import ImageFrame from '../ImageFrame'
 import { AIF, aifFromRawData } from '../ImageFrame/aif'
-import TopBar from './TopBar'
+import TopBarLayout from '../TopBarLayout'
 import Spotlight from './Spotlight'
+import TopBar from './TopBar'
 
 import styles from './index.module.scss'
-import Head from 'next/head'
 
 const Intro: React.FC = () => {
   const [coverAif, setCoverAif] = useState<AIF>()

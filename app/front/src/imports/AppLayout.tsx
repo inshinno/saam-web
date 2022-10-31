@@ -1,18 +1,19 @@
 import React, { ReactNode, useContext, useEffect } from 'react'
-import parse, { domToReact, attributesToProps } from 'html-react-parser'
+
+import parse, { attributesToProps, domToReact } from 'html-react-parser'
+import { useTranslation } from 'next-i18next'
+import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useTranslation } from 'next-i18next'
 
 import { ConfigProvider as AntConfigProvider, message } from 'antd'
+import antdDe from 'antd/lib/locale/de_DE'
 import antdEn from 'antd/lib/locale/en_US'
 import antdZh from 'antd/lib/locale/zh_CN'
-import antdDe from 'antd/lib/locale/de_DE'
 
-import ccHtml from './ccHtml'
 import i18nConfig from '../../next-i18next.config'
-import Head from 'next/head'
 import AppContext from '../components/AppContext'
+import ccHtml from './cc_template'
 
 const antdLocaleMap = {
   zh: antdZh,

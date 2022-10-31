@@ -1,15 +1,12 @@
-import { NextApiRequest, NextApiResponse } from 'next'
 import fs from 'fs'
+import { NextApiRequest, NextApiResponse } from 'next'
+
 import { getServerPath } from './catalog'
 import withExceptionFilter from './handle500'
 
-type GetFileFnType = (req: NextApiRequest, res: NextApiResponse) => void
-
-const makeGetFileFn =
-  (mime: string, fileName: string): GetFileFnType => withExceptionFilter(
-    async (
-      req: NextApiRequest, res: NextApiResponse
-    ): Promise<void> => {
+const makeServeFileFn =
+  (mime: string, fileName: string): ((req: NextApiRequest, res: NextApiResponse) => void) => (
+    withExceptionFilter(async (req: NextApiRequest, res: NextApiResponse): Promise<void> => {
       const id = Array.isArray(req.query.id) ? req.query.id[0] : req.query.id
       if (id == null) {
         return res.status(404).send({ msg: 'not exist' })
@@ -79,7 +76,7 @@ const makeGetFileFn =
           downloadStream.on('end', resolve)
         })
       }
-    }
+    })
   )
 
-export default makeGetFileFn
+export default makeServeFileFn

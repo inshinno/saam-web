@@ -1,4 +1,4 @@
-import { NextApiRequest, NextApiResponse, NextApiHandler } from 'next'
+import { NextApiHandler, NextApiRequest, NextApiResponse } from 'next'
 
 const withExceptionFilter = (
   handler: NextApiHandler
@@ -8,7 +8,6 @@ const withExceptionFilter = (
     res: NextApiResponse
   ) {
     try {
-      // impl
       return handler(req, res)
     } catch (e) {
       return res

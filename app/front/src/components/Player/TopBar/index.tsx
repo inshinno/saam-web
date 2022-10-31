@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Button, Popover, Switch, Tooltip, Typography } from 'antd'
+import { Button, Popover, Tooltip, Typography } from 'antd'
 import ButtonGroup from 'antd/lib/button/button-group'
 
 import {
-  AlignmentVerticalRight, AlignTextBottomOne, BackgroundColor,
-  Contrast, FullScreenTwo, Loading, MovieBoard, Music, OffScreenTwo, Pause, PlayOne, SettingComputer,
-  TvOne, VolumeMute
+  FullScreenTwo, Loading, MovieBoard, OffScreenTwo, Pause, PlayOne
 } from '@icon-park/react'
 
 import { Trans } from 'react-i18next'
@@ -18,6 +16,7 @@ import InfoCard from '../InfoCard'
 import { getStatsText } from './statsText'
 
 import styles from './index.module.scss'
+import Settings from './Settings'
 
 const { Text } = Typography
 
@@ -110,30 +109,6 @@ const TopBar: React.FC<TopBarProps> = ({
   return (
     <>
       <div className={styles.topBarContent} ref={ref}>
-        {useMemo(() => (
-          <Text code>
-            <Tooltip
-              placement="bottomLeft"
-              arrowPointAtCenter
-              title={
-                moreStatsText.map(
-                  (it, index) => <span key={index}>{it}<br /></span>
-                )
-              }
-              overlayStyle={{
-                maxWidth: 'unset'
-              }}
-              overlayInnerStyle={{
-                whiteSpace: 'nowrap'
-              }}
-            >
-              <Loading />
-            </Tooltip>{' '}
-            {statsText}
-            [<Trans ns="play.fps" i18nKey={`${fpsReason}`} />]
-          </Text>
-        ), [statsText, fpsReason, moreStatsText])}
-
         <div className={styles.controls}>
           {useMemo(() => (
             <Popover
@@ -205,89 +180,54 @@ const TopBar: React.FC<TopBarProps> = ({
             </ButtonGroup>
           ), [playing, preparing, zoomOutEnabled, sizeChanging, zoomIn, zoomOut])}
 
-          <div className={styles.switches}>
-            {useMemo(() => (
-              <Tooltip
-                placement="bottom"
-                title={
-                  audioReady && unmuted
-                    ? <><Trans ns="play">Audio on</Trans></>
-                    : <><Trans ns="play">Muted</Trans></>
-                }
-              >
-                <Switch
-                  checkedChildren={<Music />}
-                  unCheckedChildren={<VolumeMute />}
-                  checked={unmuted}
-                  loading={!audioReady}
-                  onChange={(checked) => setUnmuted(checked)}
-                  size="small"
-                  disabled={preparing}
-                />
-              </Tooltip>
-            ), [unmuted, audioReady, setUnmuted, preparing])}
+          {useMemo(() => (
+            <Settings
+              {...{
+                unmuted,
+                audioReady,
+                setUnmuted,
+                colorOn,
+                colorOnToggling,
+                setColorOn,
+                crtEffectOn,
+                setCrtEffectOn,
+                subtitlesOn,
+                setSubtitlesOn,
+                subtitleEnabled,
+                preparing
+              }}
+            />
+          ), [
+            unmuted, audioReady, setUnmuted,
+            colorOn, colorOnToggling, setColorOn,
+            crtEffectOn, setCrtEffectOn,
+            subtitlesOn, setSubtitlesOn, subtitleEnabled,
+            preparing
+          ])}
 
-            {useMemo(() => (
+          {useMemo(() => (
+            <Text code className={styles.statsBar}>
               <Tooltip
-                placement="bottom"
+                placement="bottomLeft"
+                arrowPointAtCenter
                 title={
-                  colorOn
-                    ? <><Trans ns="play">Showing colors</Trans></>
-                    : <><Trans ns="play">Monochrome</Trans></>
+                  moreStatsText.map(
+                    (it, index) => <span key={index}>{it}<br /></span>
+                  )
                 }
+                overlayStyle={{
+                  maxWidth: 'unset'
+                }}
+                overlayInnerStyle={{
+                  whiteSpace: 'nowrap'
+                }}
               >
-                <Switch
-                  checkedChildren={<BackgroundColor />}
-                  unCheckedChildren={<Contrast />}
-                  checked={colorOn}
-                  onChange={(checked) => setColorOn(checked)}
-                  size="small"
-                  disabled={preparing}
-                  loading={colorOnToggling}
-                />
-              </Tooltip>
-            ), [colorOn, colorOnToggling, setColorOn, preparing])}
-
-            {useMemo(() => (
-              <Tooltip
-                placement="bottom"
-                title={
-                  crtEffectOn
-                    ? <><Trans ns="play">CRT effects applied</Trans></>
-                    : <><Trans ns="play">CRT effects off</Trans></>
-                }
-              >
-                <Switch
-                  checkedChildren={<TvOne />}
-                  unCheckedChildren={<SettingComputer />}
-                  checked={crtEffectOn}
-                  onChange={(checked) => setCrtEffectOn(checked)}
-                  size="small"
-                  disabled={preparing}
-                />
-              </Tooltip>
-            ), [crtEffectOn, setCrtEffectOn, preparing])}
-
-            {useMemo(() => (
-              <Tooltip
-                placement="bottom"
-                title={
-                  subtitlesOn && subtitleEnabled
-                    ? <><Trans ns="play">Subtitles on</Trans></>
-                    : <><Trans ns="play">Subtitles off</Trans></>
-                }
-              >
-                <Switch
-                  checkedChildren={<AlignTextBottomOne />}
-                  unCheckedChildren={<AlignmentVerticalRight />}
-                  checked={subtitlesOn && subtitleEnabled}
-                  onChange={(checked) => setSubtitlesOn(checked)}
-                  size="small"
-                  disabled={preparing || !subtitleEnabled}
-                />
-              </Tooltip>
-            ), [subtitlesOn, setSubtitlesOn, subtitleEnabled, preparing])}
-          </div>
+                <Loading />
+              </Tooltip>{' '}
+              {statsText}
+              [<Trans ns="play.fps" i18nKey={`${fpsReason}`} />]
+            </Text>
+          ), [statsText, fpsReason, moreStatsText])}
         </div>
       </div>
     </>

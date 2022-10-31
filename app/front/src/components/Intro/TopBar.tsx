@@ -1,12 +1,12 @@
 import React, { ReactNode, useEffect, useState } from 'react'
 
 import { Divider, Tooltip, Typography } from 'antd'
-
-import Link from 'next/link'
 import { Trans } from 'next-i18next'
+import Link from 'next/link'
+
+import Animate18 from './Animate18'
 
 import styles from './index.module.scss'
-import Animate18 from './Animate18'
 
 const { Title, Paragraph, Text } = Typography
 

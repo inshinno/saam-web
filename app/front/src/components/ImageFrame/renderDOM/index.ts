@@ -47,9 +47,19 @@ import { AIF } from '../aif'
 
 const svgNS = 'http://www.w3.org/2000/svg'
 
-const colorAifAsSVG = (aif: AIF, svg: HTMLElement, doc: XMLDocument): void => {
+const monochromeAifAsTxt = (aif: AIF): string => {
+  if (!aif.isMonochrome) return ''
+
+  return String.fromCharCode
+    .apply(null, new Uint8Array(aif.data))
+    .match(new RegExp(`(.{1,${aif.width}})`, 'g'))
+    .join('\n')
+}
+
+const colorAifToSVG = (aif: AIF, svg: HTMLElement): void => {
   if (aif.isMonochrome) return
 
+  const doc = svg.ownerDocument
   const text = doc.createElementNS(svgNS, 'text')
 
   const { width, height, data } = aif
@@ -111,51 +121,47 @@ const colorAifAsSVG = (aif: AIF, svg: HTMLElement, doc: XMLDocument): void => {
   if (lastSpan != null) lastSpan.textContent = lastText
 }
 
-const monochromeAifAsTxt = (aif: AIF): string => {
-  if (!aif.isMonochrome) return ''
-
-  return String.fromCharCode
-    .apply(null, new Uint8Array(aif.data))
-    .match(new RegExp(`(.{1,${aif.width}})`, 'g'))
-    .join('\n')
+const colorAifAsSVGDocument = (aif: AIF): XMLDocument => {
+  const svgDocument = document.implementation.createDocument(svgNS, 'svg')
+  colorAifToSVG(aif, svgDocument.documentElement)
+  return svgDocument
 }
 
 const registerAifForSVGSaver = (aif: AIF): () => void => {
   if (globalThis.window == null) return () => undefined
 
+  const makeSaver = (
+    blob: Blob, fileName: string
+  ) => () => {
+    const eleLink = document.createElement('a')
+    eleLink.download = fileName
+    eleLink.style.display = 'none'
+    eleLink.href = URL.createObjectURL(blob)
+
+    document.body.appendChild(eleLink)
+    eleLink.click()
+    document.body.removeChild(eleLink)
+  }
+
   if (aif.isMonochrome) {
-    (window as any).saveAif = () => {
-      const eleLink = document.createElement('a')
-      eleLink.download = 'animation-image-frame.txt'
-      eleLink.style.display = 'none'
-      eleLink.href = URL.createObjectURL(
-        new Blob([monochromeAifAsTxt(aif)])
-      )
-
-      document.body.appendChild(eleLink)
-      eleLink.click()
-      document.body.removeChild(eleLink)
-    }
-  } else {
-    (window as any).saveAif = () => {
-      const svgDocument = document.implementation.createDocument(svgNS, 'svg')
-
-      colorAifAsSVG(aif, svgDocument.documentElement, svgDocument)
-
-      const eleLink = document.createElement('a')
-      eleLink.download = 'animation-image-frame.svg'
-      eleLink.style.display = 'none'
-      eleLink.href = URL.createObjectURL(
-        new Blob([new XMLSerializer().serializeToString(svgDocument)])
-      )
-
-      document.body.appendChild(eleLink)
-      eleLink.click()
-      document.body.removeChild(eleLink)
-    }
+    (window as any).saveAif = (
+      aif.isMonochrome
+        ? makeSaver(
+          new Blob([monochromeAifAsTxt(aif)]),
+          'animation-image-frame.txt'
+        )
+        : makeSaver(
+          new Blob([
+            new XMLSerializer().serializeToString(
+              colorAifAsSVGDocument(aif)
+            )
+          ]),
+          'animation-image-frame.svg'
+        )
+    )
   }
 
   return () => { (window as any).saveAif = undefined }
 }
 
-export { colorAifAsSVG, monochromeAifAsTxt, registerAifForSVGSaver }
+export { monochromeAifAsTxt, colorAifToSVG, registerAifForSVGSaver }

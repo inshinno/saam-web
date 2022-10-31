@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react'
 
+import { Spin } from 'antd'
 import { appWithTranslation } from 'next-i18next'
 import { AppProps } from 'next/app'
 import { useRouter } from 'next/router'
-import { Spin } from 'antd'
 
-import AppLayout from '../imports/AppLayout'
-import CommonCodes from '../components/AppContext/CommonCodes'
 import AppContext, { EMPTY_APP_CONTEXT } from '../components/AppContext'
+import CommonCodes from '../components/AppContext/CommonCodes'
+import AppLayout from '../imports/AppLayout'
 
 import '@icon-park/react/styles/index.css'
 import '../imports/antd_theme/themed.css'

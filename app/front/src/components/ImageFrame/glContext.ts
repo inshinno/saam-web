@@ -1,6 +1,6 @@
 import { RenderBounds } from './canvasWorker'
-import { BG_COLOR, FONT } from './constant'
-import { VERTEX_SHADER_SOURCE, FRAGMENT_SHADER_SOURCE } from './glsl'
+import { AifBackground, AifFont } from './constant'
+import { FRAGMENT_SHADER_SOURCE, VERTEX_SHADER_SOURCE } from './glsl'
 
 export interface GlContext {
   gl: WebGL2RenderingContext
@@ -123,7 +123,7 @@ const initGlContext = (canvas: HTMLCanvasElement, onTextureUpdate: () => void): 
   const foregroundBuffer = gl.createBuffer() as WebGLBuffer
   const backgroundBuffer = gl.createBuffer() as WebGLBuffer
 
-  const texture = loadTexture(gl, FONT.path, onTextureUpdate)
+  const texture = loadTexture(gl, AifFont.path, onTextureUpdate)
 
   return {
     gl,
@@ -251,7 +251,7 @@ const setGlContextChar = (g: GlContext, charCode: number, color: number, index: 
   try {
     for (let i = 0, colorArrayIndex = 16 * index; i < 4; i++) {
       g.array.foregroundDataView.setUint32(colorArrayIndex, color, false)
-      g.array.backgroundDataView.setUint32(colorArrayIndex, BG_COLOR, false)
+      g.array.backgroundDataView.setUint32(colorArrayIndex, AifBackground, false)
       colorArrayIndex += 4
     }
   } catch {}
@@ -267,8 +267,8 @@ const renderGlContext = (g: GlContext, onBuffer: WebGLBuffer | null): void => {
 
   const { gl } = g
   gl.clearColor(
-    (BG_COLOR >>> 24 & 0xff) / 255 * 2 - 1, (BG_COLOR >>> 16 & 0xff) / 255 * 2 - 1,
-    (BG_COLOR >>> 8 & 0xff) / 255 * 2 - 1, (BG_COLOR >>> 0 & 0xff) / 255 * 2 - 1
+    (AifBackground >>> 24 & 0xff) / 255 * 2 - 1, (AifBackground >>> 16 & 0xff) / 255 * 2 - 1,
+    (AifBackground >>> 8 & 0xff) / 255 * 2 - 1, (AifBackground >>> 0 & 0xff) / 255 * 2 - 1
   )
   gl.clearDepth(1.0)
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)

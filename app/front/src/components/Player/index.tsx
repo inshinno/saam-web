@@ -8,14 +8,14 @@ import AppContext from '../AppContext'
 import ImageFrame, { ImageFrameSizes } from '../ImageFrame'
 import { AIF } from '../ImageFrame/aif'
 import TopBarLayout from '../TopBarLayout'
+import { listenersHook } from './eventListeners'
+import getPlayerWorker, { WorkerCalls } from './playerWorker'
 import SubtitleBox from './SubtitleBox'
 import { parseSubtitle } from './SubtitleBox/pickSubtitle'
 import TopBar from './TopBar'
 import { colorOnSwitch, zoomIn, zoomInEnabled, zoomOut, zoomOutEnabled } from './zoomLimits'
-import getPlayerWorker, { WorkerCalls } from './playerWorker'
 
 import styles from './index.module.scss'
-import { listenersHook } from './eventListeners'
 
 interface PlayerProps {
   record: CatalogPair
@@ -106,25 +106,31 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
   useEffect(listenersHook(aifRef), [])
 
-  const playerWorker = getPlayerWorker(
-    record, subtitleArray, audio,
-    errorHandler, setColorOnToggling, setSizeChanging, setPreparing, setPlaying,
-    setUnmuted, setWorkerCalls,
-    setAif, setCurrentSubtitle, setStats
+  const playerWorker = useCallback(
+    getPlayerWorker(
+      record, subtitleArray, audio,
+      errorHandler, setColorOnToggling, setSizeChanging, setPreparing, setPlaying,
+      setUnmuted, setWorkerCalls,
+      setAif, setCurrentSubtitle, setStats
+    ),
+    [record, subtitleArray]
   )
 
-  const playingHandler = useCallback((play: boolean): void => {
-    setPlaying(play)
-    if (workerCalls != null) {
-      workerCalls.playingHandler(play)
-    } else if (play) {
-      void playerWorker({ playing: play, audioReady, colorOn, unmuted })
-    }
-  }, [workerCalls, playerWorker])
+  const playingHandler = useCallback(
+    (play: boolean): void => {
+      setPlaying(play)
+      if (workerCalls != null) {
+        workerCalls.playingHandler(play)
+      } else if (play) {
+        void playerWorker({ playing: play, audioReady, colorOn, unmuted })
+      }
+    },
+    [workerCalls, playerWorker]
+  )
 
   useEffect(() => {
-    setAudioReady((audio.current?.readyState ?? 0) >= 3) // HAVE_FUTURE_DATA
     const a = audio.current
+    setAudioReady((a?.readyState ?? 0) >= 3) // HAVE_FUTURE_DATA
     return () => {
       if (a != null) a.srcObject = null
     }

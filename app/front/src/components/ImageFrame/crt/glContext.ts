@@ -1,6 +1,6 @@
 import { buildShader, GlContext } from '../glContext'
 import { CRT_OPTIONS } from './constant'
-import { CRT_VERTEX_SHADER_SOURCE, CRT_FRAGMENT_SHADER_SOURCE } from './glsl'
+import { CRT_FRAGMENT_SHADER_SOURCE, CRT_VERTEX_SHADER_SOURCE } from './glsl'
 
 export interface CRTEffectContext {
   crtProgram: WebGLProgram

@@ -1,10 +1,10 @@
-import React, { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 
-import { AIF } from './aif'
-import { aifFallback } from './constant'
-import { EMPTY_WORKER_DATA, canvasWorker, WorkerData } from './canvasWorker'
-import { initGlContext } from './glContext'
 import { registerAifForSVGSaver } from '../ImageFrame/renderDOM'
+import { AIF } from './aif'
+import { canvasWorker, EMPTY_WORKER_DATA, WorkerData } from './canvasWorker'
+import { AifFallback } from './constant'
+import { initGlContext } from './glContext'
 
 import styles from './index.module.scss'
 
@@ -32,20 +32,25 @@ const ImageFrame =
     crtEffect = false, renderTimer, onResize
   }, passRef) => {
     const [workerData, setWorkerData] = useState<WorkerData>(EMPTY_WORKER_DATA)
-    const workerId: MutableRefObject<number | null> = useRef(null)
+
+    useEffect(() => {
+      setWorkerData(d => d.processed ? d : canvasWorker(d))
+    }, [workerData])
 
     const evokeWorker = useCallback(
-      (d: Partial<WorkerData>): void => {
-        setWorkerData(oldData => ({ ...oldData, ...d }))
+      (mutation: Partial<WorkerData>, moreInfo: Partial<WorkerData> = {}): void => {
+        setWorkerData(oldData => {
+          const needUpdate = (
+            Object.keys(mutation).some(key => mutation[key] !== oldData[key]) ||
+            Object.keys(mutation).length === 0
+          )
 
-        if (workerId.current == null) {
-          workerId.current = window.setTimeout(() => {
-            workerId.current = window.setTimeout(() => {
-              setWorkerData(d => canvasWorker(d))
-              workerId.current = null
-            }, 0)
-          }, 0)
-        }
+          return (
+            !needUpdate
+              ? oldData
+              : { ...oldData, ...mutation, ...moreInfo, processed: false }
+          )
+        })
       }, []
     )
 
@@ -81,23 +86,24 @@ const ImageFrame =
     }, [])
 
     useEffect(() => {
-      evokeWorker({
-        onScreenAif: aifData ?? aifFallback
-      })
+      evokeWorker(
+        { onScreenAif: aifData ?? AifFallback },
+        { aifUpdated: true }
+      )
     }, [aifData])
 
     useEffect(() => {
-      evokeWorker({
-        onScreenFitCover: fitCover,
-        needNewBounds: true
-      })
+      evokeWorker(
+        { onScreenFitCover: fitCover },
+        { needNewBounds: true }
+      )
     }, [fitCover])
 
     useEffect(() => {
-      evokeWorker({
-        onScreenCrtOn: crtEffect,
-        needNewBounds: true
-      })
+      evokeWorker(
+        { onScreenCrtOn: crtEffect },
+        { needNewBounds: true }
+      )
     }, [crtEffect])
 
     useEffect(() => {
@@ -113,7 +119,7 @@ const ImageFrame =
     }, [onResize])
 
     useEffect(
-      registerAifForSVGSaver(aifData ?? aifFallback), [aifData]
+      registerAifForSVGSaver(aifData ?? AifFallback), [aifData]
     )
 
     return (

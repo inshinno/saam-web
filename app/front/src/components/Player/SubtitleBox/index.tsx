@@ -26,16 +26,19 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
 
     const textHeight = (
       Math.round(Math.max(
-        Math.min(viewportWidth / 14, viewportHeight / 18, 40), 24
+        Math.min(viewportWidth / 14, (viewportHeight - 2 * yPadding) / 18, 40), 24
       ) / realFontHeight) * realFontHeight
     )
-    const bottomMargin = (
-      Math.max(0, Math.floor(
-        (viewportHeight / 8 - textHeight * (lineWrap ? 2 : 1) / 2) / realFontHeight
-      ) * realFontHeight)
+
+    const cellDiff = (
+      yPadding - Math.floor(yPadding / realFontHeight) * realFontHeight
     )
+
     const textBoxBottomOffset = (
-      bottomMargin + (crtEffectOn ? 8 : 0)
+      Math.max(0, Math.floor((
+        viewportHeight / 8 - cellDiff - textHeight * (lineWrap ? 2 : 1) / 2
+      ) / realFontHeight) * realFontHeight) +
+      cellDiff + (crtEffectOn ? 8 : 0)
     )
 
     return [textHeight, textBoxBottomOffset]
@@ -44,26 +47,26 @@ const SubtitleBox: React.FC<SubtitleBoxProps> = ({
   return (
     visible
       ? (<div
-          className={styles.subtitle}
-          style={{
-            bottom: textBoxBottomOffset,
-            height: textHeight * (lineWrap ? 2 : 1),
-            fontSize: `${textHeight * 0.66}px`,
-            lineHeight: `${textHeight}px`
-          }}
-        >
-          {
-            lineWrap
-              ? (
-                <>
-                  {children.substring(0, children.indexOf('\n'))}
-                  <br />
-                  {children.substring(children.indexOf('\n') + 1)}
-                </>
-                )
-              : children
-          }
-        </div>)
+        className={styles.subtitle}
+        style={{
+          bottom: textBoxBottomOffset,
+          height: textHeight * (lineWrap ? 2 : 1),
+          fontSize: `${textHeight * 0.66}px`,
+          lineHeight: `${textHeight}px`
+        }}
+      >
+        {
+          lineWrap
+            ? (
+              <>
+                {children.substring(0, children.indexOf('\n'))}
+                <br />
+                {children.substring(children.indexOf('\n') + 1)}
+              </>
+              )
+            : children
+        }
+      </div>)
       : <></>
   )
 }

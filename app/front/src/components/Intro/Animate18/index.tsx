@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 
-import styles from './Animate18.module.scss'
+import styles from './index.module.scss'
 
 interface Animate18Props {
   className?: string

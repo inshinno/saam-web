@@ -1,36 +1,53 @@
 import { NextApiRequest, NextApiResponse } from 'next'
-import { Server } from 'socket.io'
+import { Server as SocketServer } from 'socket.io'
+
+import http from 'http'
+import net from 'net'
 
 import fileToAif from '../../../native/file-to-aif'
 import aifDiff from '../../service/aifDiff'
 import { catalog, getServerPath } from '../../service/catalog'
 import withExceptionFilter from '../../service/handle500'
 
+type SocketServerWithId = SocketServer & { ioID: string }
+
+type HttpSocketWithServer = (
+  net.Socket & {
+    server: http.Server & { io?: SocketServerWithId }
+  }
+)
+
 const channelFn = (
-  req: NextApiRequest, res: NextApiResponse
+  _req: NextApiRequest, res: NextApiResponse
 ): void => {
-  if ((res.socket as any).server.io != null) {
-    console.log(new Date().toISOString() + ' Socket is already running')
+  const httpSocket: HttpSocketWithServer = res.socket as any
+
+  const log = (ioID: string, msg: string): void => {
+    console.log(new Date().toISOString() + ' ' + ioID, msg)
+  }
+
+  if (httpSocket.server.io != null) {
+    log(httpSocket.server.io.ioID, 'Socket server is already running')
   } else {
-    const io = new Server((res.socket as any).server, {
-      path: '/ax/saam/api/channel-s',
-      cors: {
-        origin: 'https://strear.cc'
-      }
-    })
-    const socketId = (Math.random() * 0xffffffff | 0).toString(16)
-    console.log(
-      new Date().toISOString() + ' ' + socketId + ' Socket initialized'
-    )
+    httpSocket.server.io = (
+      new SocketServer(httpSocket.server, {
+        path: '/ax/saam/api/channel-s',
+        cors: {
+          origin: 'https://strear.cc'
+        }
+      })
+    ) as SocketServerWithId
+    httpSocket.server.io.ioID = (Math.random() * 0x7fffffff | 0).toString(16)
+
+    const io = httpSocket.server.io
+
+    log(io.ioID, 'Socket server initialized')
 
     io.on('connection', async (socket) => {
-      console.log(
-        new Date().toISOString() + ' ' + socketId +
-        ' Socket connected ' + socket.id
-      )
+      log(io.ioID, 'Websocket connected ' + socket.id)
 
-      const queryId = socket.handshake.query.videoId
-      const videoId = Array.isArray(queryId) ? queryId[0] : queryId
+      const queryVideoId = socket.handshake.query.videoId
+      const videoId = Array.isArray(queryVideoId) ? queryVideoId[0] : queryVideoId
       const lastFrame = catalog(videoId)?.last_frame
 
       if (videoId == null) {
@@ -64,10 +81,12 @@ const channelFn = (
           return aifFromCache
         } else {
           const aif = fileToAif(
-            w, h, getServerPath(videoId, `${Math.max(1, Math.min(lastFrame | 0, f))}.jpg`), m
+            w, h, getServerPath(
+              videoId, `${Math.max(1, Math.min(lastFrame | 0, f))}.jpg`
+            ), m
           )
           aifCache.unshift({ w, h, f, m, a: aif })
-          aifCache.slice(20, Infinity)
+          if (aifCache.length > 20) aifCache.length = 20
           return aif
         }
       }
@@ -109,15 +128,13 @@ const channelFn = (
       })
 
       socket.on('disconnect', (reason) => {
-        console.log(
-          new Date().toISOString() + ' ' + socketId +
-          ' Socket closed    ' + socket.id +
-          ', sent ' + bytesOut.toLocaleString() + ' bytes: ' + reason
+        log(
+          io.ioID,
+          `Websocket closed    ${socket.id}, ` +
+          `sent ${bytesOut.toLocaleString()} bytes: ${reason}`
         )
       })
-    });
-
-    (res.socket as any).server.io = io
+    })
   }
   res.end()
 }

@@ -13,6 +13,8 @@ export interface CatalogItem {
   'recycled'?: boolean
 }
 
+export const ServerFirstFrame = 1
+
 export interface CatalogPair {
   id: string
   catalog: CatalogItem

@@ -1,16 +1,14 @@
 .switches {
-  padding: 0 2px;
   white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 15px;
 
   :global {
     .ant-switch {
+      display: block;
       line-height: 0;
-      transform: rotate(135deg);
-      margin: 0 -2px;
-
-      .i-icon {
-        transform: rotate(225deg);
-      }
     }
   }
 }
@@ -43,9 +41,8 @@
 .topBarContent {
   display: flex;
   flex-direction: row-reverse;
-  flex-wrap: wrap;
   gap: 8px;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
   padding-block: 8px;
 }
@@ -58,5 +55,19 @@
 
   button {
     transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1), margin 0s;
+  }
+}
+
+.statsBar {
+  white-space: nowrap;
+
+  code {
+    margin: 0;
+  }
+}
+
+@media(max-width: 320px) {
+  .statsBar {
+    margin-inline-end: -48px;
   }
 }

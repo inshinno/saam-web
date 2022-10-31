@@ -6,7 +6,7 @@ import { Trans, useTranslation } from 'next-i18next'
 
 import RepostLinks from './RepostLinks'
 import LikesGroup from './LikesGroup'
-import saamApi from '../../../service/fetch'
+import clientCallApi from '../../../service/fetch'
 import { CatalogPair } from '../../../service/responses'
 
 import styles from './index.module.scss'
@@ -26,7 +26,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
 
   const submitDelete = (): void => {
     setDeleting(true)
-    saamApi('del', id)
+    clientCallApi('del', id)
       .then(() => (
         message.success(t('The deletion will take effect when you leave this page.', { ns: 'play' }))
       ))
@@ -55,6 +55,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               width={300}
               height={previewHeight ?? 169}
               onLoadingComplete={onPreviewLoaded}
+              priority
               style={{ display: 'block' }}
             />
           </Spin>

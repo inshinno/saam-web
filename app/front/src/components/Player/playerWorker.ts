@@ -1,13 +1,11 @@
-import { useCallback } from 'react'
-
 import { debounce } from 'lodash'
 import io from 'socket.io-client'
 
+import { FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
+import { CatalogPair, ServerFirstFrame } from '../../service/responses'
 import { AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
 import { pickSubtitle, SubtitleCues } from './SubtitleBox/pickSubtitle'
 import { SizeChangerType, SizeType } from './zoomLimits'
-import { PlayerErrorHandlerType, FpsReason, PlayerStats } from '.'
-import { CatalogPair } from '../../service/responses'
 
 export interface ClosureStates {
   playing: boolean
@@ -40,23 +38,24 @@ const getPlayerWorker = (
   setCurrentSubtitle: ReactSet<string | undefined>,
   setStats: ReactSet<PlayerStats | undefined>
 ): (initialStates: ClosureStates) => void =>
-  useCallback((initialStates: ClosureStates): void => {
+  (initialStates: ClosureStates): void => {
+    const MaxByteRate = 1250000 / 1000 // bytes per second
+    const StuckTimeout = 8000
+    const MinFrameInterval = 10
+    const PingInterval = 2000
+    const StatsUpdateInterval = 250
+    const AudioDriftThreshold = 200
+
     const interframeTime = (
       1000 / (record.catalog.framerate[0] / record.catalog.framerate[1])
     )
-    const maxByteRate = 1250000 / 1000 // bytes per second
-    const stuckTimeout = 8000
-    const minFrameInterval = 10
-    const pingInterval = 2000
-    const statsInterval = 250
-    const audioDriftThreshold = 200
 
     let startTime = Date.now()
     let lastUpdateStatsTime = 0
     let playStartTime = 0
     let lastReqFrame = 0
-    let currentFrame = 0
-    let ongoingFrameCount = 0
+    let currentFrame = ServerFirstFrame
+    let pastFrameCount = 0
     let lastAifSetTime = 0
     let lastPingTime = 0
     let lastSetAudioTime = 0
@@ -68,7 +67,7 @@ const getPlayerWorker = (
     let avgRenderTime = 0
     let bitrate = 0
     let sizeChangingFrame = 0
-    let firstFrame = 0
+    let firstFrame = ServerFirstFrame
     let fps = 0
     let screenSize: SizeType | null = null
     let maxScreenSize = { width: 160, height: 45 }
@@ -150,7 +149,7 @@ const getPlayerWorker = (
       } else {
         firstFrame = (
           audioReady && audio.current != null
-            ? audio.current.currentTime * 1000 / interframeTime
+            ? audio.current.currentTime * 1000 / interframeTime + ServerFirstFrame
             : currentFrame
         )
 
@@ -200,9 +199,9 @@ const getPlayerWorker = (
         frameQueue[0].aif.width === width && frameQueue[0].aif.height === height &&
         frameQueue[0].aif.isMonochrome === !colorOn) {
         frameQueue[0].referredBy.unshift(n)
-        socket.timeout(stuckTimeout).emit('fr', width, height, n, frameQueue[0].n, !colorOn)
+        socket.timeout(StuckTimeout).emit('fr', width, height, n, frameQueue[0].n, !colorOn)
       } else {
-        socket.timeout(stuckTimeout).emit('f', width, height, n, !colorOn)
+        socket.timeout(StuckTimeout).emit('f', width, height, n, !colorOn)
       }
     }
 
@@ -211,8 +210,8 @@ const getPlayerWorker = (
         ? screenSize.width * screenSize.height
         : 0
       const restrictedSize = Math.max(
-        minFrameInterval,
-        ((colorOn ? 4 : 1) * cellCount) / maxByteRate
+        MinFrameInterval,
+        ((colorOn ? 4 : 1) * cellCount) / MaxByteRate
       )
 
       let ans: number
@@ -253,7 +252,7 @@ const getPlayerWorker = (
       let nextRequestInterval: number | null = null
 
       if (frameToRequest <= lastReqFrame) {
-        nextRequestInterval = minFrameInterval
+        nextRequestInterval = MinFrameInterval
       } else if (frameToRequest >= record.catalog.last_frame) {
         request(record.catalog.last_frame) // last request
         if (playStartTime === 0) { endPlay() }
@@ -268,12 +267,12 @@ const getPlayerWorker = (
         lastReqFrame = frameToRequest
 
         if (lastPingTime === 0 ||
-          (Date.now() - lastPingTime > pingInterval && currentPing !== 0)) {
+          (Date.now() - lastPingTime > PingInterval && currentPing !== 0)) {
           currentPing = 0
           lastPingTime = Date.now()
-          socket.timeout(stuckTimeout).emit('ping')
+          socket.timeout(StuckTimeout).emit('ping')
         } else if (currentPing === 0 &&
-          Date.now() - lastPingTime > stuckTimeout) {
+          Date.now() - lastPingTime > StuckTimeout) {
           netErrHandler()
         }
 
@@ -302,7 +301,7 @@ const getPlayerWorker = (
       lastAifSetTime = 0
       lastReqFrame = 0
       avgRenderTime = 0
-      ongoingFrameCount = 0
+      pastFrameCount = 0
       lastUpdateStatsTime = 0
       bitrate = 0
       screenSize = null
@@ -318,7 +317,7 @@ const getPlayerWorker = (
           firstFrame * interframeTime / 1000
         )
         firstFrame = (
-          audio.current.currentTime * 1000 / interframeTime
+          audio.current.currentTime * 1000 / interframeTime + ServerFirstFrame
         )
       }
 
@@ -386,7 +385,7 @@ const getPlayerWorker = (
         //   audioFollowingTests, audioActiveTests, firstFrame
         // )
         if (audioActiveTests < 15) {
-          if (audio.current.currentTime - assumingTime() > audioDriftThreshold / 1000) {
+          if (audio.current.currentTime - assumingTime() > AudioDriftThreshold / 1000) {
             err = true
           } else if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
             playStartTime = (
@@ -399,17 +398,17 @@ const getPlayerWorker = (
           } else if (
             (
               assumingTime() - audio.current.currentTime >
-              2 * audioDriftThreshold / 1000
+              2 * AudioDriftThreshold / 1000
             ) || (
               assumingTime() - lastSetAudioTime >
-              2 * audioDriftThreshold / 1000
+              2 * AudioDriftThreshold / 1000
             )
           ) {
             err = true
           }
         } else {
           if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
-            if (Math.abs(audioDrift) > audioDriftThreshold / 1000 &&
+            if (Math.abs(audioDrift) > AudioDriftThreshold / 1000 &&
               !(
                 audioFollowingTests !== 0 &&
                 audio.current.currentTime < lastSetAudioTime + 0.5 &&
@@ -428,7 +427,7 @@ const getPlayerWorker = (
 
                 if (Math.abs(
                   audio.current.currentTime - lastSetAudioTime
-                ) < audioDriftThreshold / 1000) {
+                ) < AudioDriftThreshold / 1000) {
                   audioFollowingTests = 1
                   break
                 }
@@ -451,7 +450,7 @@ const getPlayerWorker = (
             }
           } else {
             err = (
-              assumingTime() - lastSetAudioTime > stuckTimeout
+              assumingTime() - lastSetAudioTime > StuckTimeout
             )
           }
         }
@@ -484,7 +483,7 @@ const getPlayerWorker = (
             feedCycle()
             return
           }
-        } else if (Date.now() - playStartTime > stuckTimeout) {
+        } else if (Date.now() - playStartTime > StuckTimeout) {
           audioErrHandler()
           return
         }
@@ -520,7 +519,7 @@ const getPlayerWorker = (
           setAif(newAif)
           setColorOnToggling(colorOn !== !newAif.isMonochrome)
           currentFrame = newFrame
-          ongoingFrameCount++
+          pastFrameCount++
 
           if (currentFrame >= sizeChangingFrame) {
             if (sizeChangingFrame !== 0) {
@@ -544,26 +543,25 @@ const getPlayerWorker = (
         frameQueue.length = dropIndex
 
         if (subtitleArray != null) {
-          setCurrentSubtitle(pickSubtitle(
-            (currentFrame * interframeTime) / 1000, subtitleArray
-          ))
+          const subtitleTime = ((currentFrame - ServerFirstFrame) * interframeTime) / 1000
+          setCurrentSubtitle(pickSubtitle(subtitleTime, subtitleArray))
         }
 
         if (frameQueue.length > 0) {
           nextFeedInterval = Math.max(
-            minFrameInterval,
+            MinFrameInterval,
             (frameQueue[frameQueue.length - 1].n - firstFrame) * interframeTime -
             (Date.now() - playStartTime)
           )
         } else {
-          nextFeedInterval = minFrameInterval
+          nextFeedInterval = MinFrameInterval
         }
       } else {
         if (playStartTime !== 0 &&
           frameToPresent >= record.catalog.last_frame) {
           endPlay()
         } else {
-          nextFeedInterval = minFrameInterval
+          nextFeedInterval = MinFrameInterval
         }
       }
 
@@ -578,7 +576,7 @@ const getPlayerWorker = (
       syncAudio()
 
       if (
-        Date.now() - lastUpdateStatsTime > statsInterval ||
+        Date.now() - lastUpdateStatsTime > StatsUpdateInterval ||
         nextFeedInterval == null
       ) {
         setStats({
@@ -587,12 +585,12 @@ const getPlayerWorker = (
           fpsReason,
           bitrate,
           audioDrift,
-          skippedFrames: currentFrame - firstFrame - ongoingFrameCount,
+          skippedFrames: currentFrame - firstFrame + 1 - pastFrameCount,
           ping: currentPing
         })
         lastUpdateStatsTime = Date.now()
       }
     }
-  }, [record, subtitleArray])
+  }
 
 export default getPlayerWorker

@@ -1,18 +1,32 @@
-import React, { Dispatch, SetStateAction } from 'react'
+import React, { useContext } from 'react'
+
+import { ConsolePromptRoutes } from './CommonCodes'
 
 interface AppContextProps {
   title: string | undefined
   topBarHeight: number
+  sentConsoleMsgLanguages: Partial<Record<keyof typeof ConsolePromptRoutes, string[]>>
 }
 
-const AppContext = React.createContext<[
-  AppContextProps,
-  Dispatch<SetStateAction<AppContextProps>>
-] | null>(null)
+interface AppContextValType {
+  context: AppContextProps
+  updateContext: (c: Partial<AppContextProps>) => void
+}
+
+const AppContext = React.createContext<AppContextValType | null>(null)
 
 export const EMPTY_APP_CONTEXT: AppContextProps = {
   title: undefined,
-  topBarHeight: 0
+  topBarHeight: 0,
+  sentConsoleMsgLanguages: {}
+}
+
+export const useAppContext = (): AppContextValType => {
+  const ac = useContext(AppContext)
+  if (ac == null) {
+    throw new Error('missing AppContext')
+  }
+  return ac
 }
 
 export default AppContext

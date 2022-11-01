@@ -13,31 +13,25 @@ const AifBackground = 0x1f243000
 const ResizeThreshold = 0.001
 
 const AifFallback = {
-  width: 21,
-  height: 21,
+  width: 40,
+  height: 15,
   isMonochrome: true,
   data: new Uint8Array((
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '       |>            ' +
-    '                     ' +
-    '                     ' +
-    '   ^ ^            |> ' +
-    '  ( . .)             ' +
-    ' ~ ready ~           ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     ' +
-    '                     '
+    '                                        ' +
+    '                                        ' +
+    '                                        ' +
+    '                 |>                     ' +
+    '                                        ' +
+    '                                        ' +
+    '            ^ ^             |>          ' +
+    '           ( . .)                       ' +
+    '          ~ ready ~                     ' +
+    '                                        ' +
+    '                                        ' +
+    '                                        ' +
+    '                                        ' +
+    '                                        ' +
+    '                                        '
   ).split('').map(t => t.charCodeAt(0) & 255)).buffer
 }
 

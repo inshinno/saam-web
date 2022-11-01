@@ -48,7 +48,7 @@ const TopBar: React.FC = () => {
         </Title>
         <Paragraph>
           {isSmall
-            ? <Trans ns="intro">A list of all uploaded video clips is in the drawer below, ready for playback. </Trans>
+            ? <Trans ns="intro">A list of all uploaded video clips is in the drawer above, ready for playback. </Trans>
             : <Trans ns="intro">A list of all uploaded video clips is in the right drawer, ready for playback. </Trans>
           }<Text mark onClick={(e) => e != null && (e.currentTarget.style.display = 'none')}><br />{'// UNDER CONSTRUCTION'} <Link
             shallow

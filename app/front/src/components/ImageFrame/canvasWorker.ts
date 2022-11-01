@@ -186,7 +186,8 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
     ),
     processed: true,
     needNewBounds: false,
-    resized: false
+    resized: false,
+    aifUpdated: false
   }
 }
 

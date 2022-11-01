@@ -1,0 +1,19 @@
+{
+  "prompt": {
+    "saveAif": "Run `saveAif()` to download the current frame.",
+    "aifInitSize": "Define `aifInitSize = [number of columns, number of lines]` to set an initial size for screen characters.",
+    "audioControls": "Set `document.querySelector('audio').controls = true` to show an audio progress bar."
+  },
+  "details": {
+    "saveAif": [
+      "Colored frames are saved in SVG format, and monochrome frames are saved as plain text."
+    ],
+    "aifInitSize": [
+      "This setting is valid only before playback starts from the beginning.",
+      "The number of rows and columns should both be positive integers and not exceed the built-in maximum limit, otherwise the setting has no effect."
+    ],
+    "audioControls": [
+      "Note that manipulating the progress bar may disrupt normal playback."
+    ]
+  }
+}

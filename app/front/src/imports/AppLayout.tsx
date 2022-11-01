@@ -1,4 +1,4 @@
-import React, { ReactNode, useContext, useEffect } from 'react'
+import React, { ReactNode, useEffect } from 'react'
 
 import parse, { attributesToProps, domToReact } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
@@ -12,7 +12,7 @@ import antdEn from 'antd/lib/locale/en_US'
 import antdZh from 'antd/lib/locale/zh_CN'
 
 import i18nConfig from '../../next-i18next.config'
-import AppContext from '../components/AppContext'
+import { useAppContext } from '../components/AppContext'
 import ccHtml from './cc_template'
 
 const antdLocaleMap = {
@@ -24,11 +24,7 @@ const antdLocaleMap = {
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { pathname, query } = useRouter()
 
-  const ac = useContext(AppContext)
-  if (ac == null) {
-    throw new Error('missing AppContext')
-  }
-  const [context] = ac
+  const { context } = useAppContext()
 
   const { t, i18n } = useTranslation('common')
 
@@ -102,7 +98,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
             domNode.name,
             {
               ...attributesToProps(domNode.attribs),
-              onClick: () => (window as any).nightswitch()
+              onClick: () => globalThis.nightswitch()
             },
             domToReact(domNode.children, options)
           )}

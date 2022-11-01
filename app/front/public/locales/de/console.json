@@ -1,0 +1,19 @@
+{
+  "prompt": {
+    "saveAif": "Führen Sie `saveAif()` aus, um das aktuelle Einzelbild herunterzuladen.",
+    "aifInitSize": "Definieren Sie `aifInitSize = [Anzahl der Spalten, Anzahl der Zeilen]`, um eine Anfangsgröße für Bildschirmzeichen festzulegen.",
+    "audioControls": "Legen Sie `document.querySelector('audio').controls = true` fest, um eine Audio-Fortschrittsleiste anzuzeigen."
+  },
+  "details": {
+    "saveAif": [
+      "Farbige Rahmen werden im SVG-Format und einfarbige Rahmen als reiner Text gespeichert."
+    ],
+    "aifInitSize": [
+      "Diese Einstellung ist nur gültig, bevor die Wiedergabe von Anfang an beginnt.",
+      "Die Anzahl der Zeilen und Spalten sollte jeweils eine positive ganze Zahl sein und die eingebaute Höchstgrenze nicht überschreiten, andernfalls hat die Einstellung keine Wirkung."
+    ],
+    "audioControls": [
+      "Beachten Sie, dass die Bearbeitung des Fortschrittsbalkens die normale Wiedergabe unterbrechen kann."
+    ]
+  }
+}

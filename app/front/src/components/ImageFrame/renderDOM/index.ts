@@ -44,6 +44,7 @@
 // }
 
 import { AIF } from '../aif'
+import { makeSaver } from '../../../utils/browser'
 
 const svgNS = 'http://www.w3.org/2000/svg'
 
@@ -130,38 +131,23 @@ const colorAifAsSVGDocument = (aif: AIF): XMLDocument => {
 const registerAifForSVGSaver = (aif: AIF): () => void => {
   if (globalThis.window == null) return () => undefined
 
-  const makeSaver = (
-    blob: Blob, fileName: string
-  ) => () => {
-    const eleLink = document.createElement('a')
-    eleLink.download = fileName
-    eleLink.style.display = 'none'
-    eleLink.href = URL.createObjectURL(blob)
+  globalThis.saveAif = (
+    aif.isMonochrome
+      ? makeSaver(
+        () => new Blob([monochromeAifAsTxt(aif)]),
+        'animation-image-frame.txt'
+      )
+      : makeSaver(
+        () => new Blob([
+          new XMLSerializer().serializeToString(
+            colorAifAsSVGDocument(aif)
+          )
+        ]),
+        'animation-image-frame.svg'
+      )
+  )
 
-    document.body.appendChild(eleLink)
-    eleLink.click()
-    document.body.removeChild(eleLink)
-  }
-
-  if (aif.isMonochrome) {
-    (window as any).saveAif = (
-      aif.isMonochrome
-        ? makeSaver(
-          new Blob([monochromeAifAsTxt(aif)]),
-          'animation-image-frame.txt'
-        )
-        : makeSaver(
-          new Blob([
-            new XMLSerializer().serializeToString(
-              colorAifAsSVGDocument(aif)
-            )
-          ]),
-          'animation-image-frame.svg'
-        )
-    )
-  }
-
-  return () => { (window as any).saveAif = undefined }
+  return () => { globalThis.saveAif = undefined }
 }
 
 export { monochromeAifAsTxt, colorAifToSVG, registerAifForSVGSaver }

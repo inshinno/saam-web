@@ -1,8 +1,8 @@
-import React, { ReactNode, useContext, useRef } from 'react'
+import React, { ReactNode, useRef } from 'react'
 
 import useResizeObserver from '@react-hook/resize-observer'
 
-import AppContext from '../AppContext'
+import { useAppContext } from '../AppContext'
 
 import styles from './index.module.scss'
 
@@ -16,27 +16,15 @@ interface TopBarLayoutProps {
 const TopBarLayout: React.FC<TopBarLayoutProps> = ({
   topBar, topBarWrapperClass, topBarContentClass, children
 }) => {
-  const ac = useContext(AppContext)
-  if (ac == null) {
-    throw new Error('missing AppContext')
-  }
-
-  const [context, setContext] = ac
+  const { context, updateContext } = useAppContext()
 
   const topBarRef = useRef<HTMLDivElement>(null)
 
   useResizeObserver(topBarRef, entry => {
-    const parent = entry.target.parentElement
-    if (parent != null) {
-      setContext(context => ({
-        ...context,
-        topBarHeight: (
-          Array.isArray(entry.borderBoxSize)
-            ? entry.borderBoxSize[0]
-            : entry.borderBoxSize
-        ).blockSize as number
-      }))
-    }
+    const clientRect = entry.target.getBoundingClientRect()
+    updateContext({
+      topBarHeight: clientRect.height
+    })
   })
 
   return (

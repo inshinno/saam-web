@@ -12,7 +12,9 @@ const Home: React.FC = () => (
 export const getServerSideProps =
   async ({ locale }): Promise<{ props: SSRConfig }> => ({
     props: {
-      ...(await serverSideTranslations(locale, ['common', 'intro']))
+      ...(await serverSideTranslations(locale, [
+        'common', 'console', 'intro'
+      ]))
     }
   })
 

@@ -12,17 +12,17 @@
 
 .topBarWrapper {
   backdrop-filter: blur(8px);
-  background: hsl(0deg 0% 100% / 85%);
+  background: hsl(0deg 0% 100% / 90%);
 }
 
 [data-theme="dark"] .topBarWrapper {
   backdrop-filter: blur(12px);
-  background: hsl(220deg 13% 9% / 70%);
+  background: hsl(220deg 13% 9% / 85%);
 }
 
 @media (max-width: 768px) {
   .topBarContent {
-    padding-inline: max(2.5em, 10%);
+    padding-inline: max(1.4rem, 5vw);
   }
 
   .animate18 {
@@ -44,10 +44,17 @@
 }
 
 .introTypography {
-  margin-block: 3rem;
+  margin-block: 3.2rem 3.6rem;
+
+  :global {
+    .ant-typography {
+      margin-bottom: 0.5rem;
+    }
+  }
 
   .introTitle {
-    font-size: 28px;
+    margin-block: 1.8rem;
+    font-size: 25pt;
     font-weight: 500;
     font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", "LXGW WenKai", sans-serif;
     color: #8eaadb;
@@ -55,12 +62,6 @@
     strong {
       font-weight: 500;
       color: #4472c4;
-    }
-  }
-
-  :global {
-    .ant-typography {
-      margin-bottom: 1.2rem;
     }
   }
 }

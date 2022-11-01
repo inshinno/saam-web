@@ -5,7 +5,7 @@ import { FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
 import { CatalogPair, ServerFirstFrame } from '../../service/responses'
 import { AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
 import { pickSubtitle, SubtitleCues } from './SubtitleBox/pickSubtitle'
-import { SizeChangerType, SizeType } from './zoomLimits'
+import { SizeChangerType, SizeType, zoomInEnabled, zoomOutEnabled } from './zoomLimits'
 
 export interface ClosureStates {
   playing: boolean
@@ -324,7 +324,24 @@ const getPlayerWorker = (
       requestCycle()
     }
 
+    const firstPlayInject = (): void => {
+      const aifInitSize = globalThis.aifInitSize
+      if (
+        aifInitSize != null && Array.isArray(aifInitSize) &&
+        aifInitSize.length === 2 &&
+        Number.isInteger(aifInitSize[0]) && aifInitSize[0] > 0 &&
+        Number.isInteger(aifInitSize[1]) && aifInitSize[1] > 0 &&
+        zoomOutEnabled(aifInitSize[0], aifInitSize[1]) &&
+        zoomInEnabled(aifInitSize[0], aifInitSize[1], !colorOn)
+      ) {
+        maxScreenSize = {
+          width: aifInitSize[0], height: aifInitSize[1]
+        }
+      }
+    }
+
     setPreparing(true)
+    firstPlayInject()
     void fetch(
       'https://srv.strear.cc/ax/saam/api/channel-s',
       { mode: 'no-cors' }

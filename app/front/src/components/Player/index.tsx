@@ -1,10 +1,10 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { message } from 'antd'
 import { useTranslation } from 'next-i18next'
 
 import { CatalogPair } from '../../service/responses'
-import AppContext from '../AppContext'
+import { useAppContext } from '../AppContext'
 import ImageFrame, { ImageFrameSizes } from '../ImageFrame'
 import { AIF } from '../ImageFrame/aif'
 import TopBarLayout from '../TopBarLayout'
@@ -73,11 +73,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
 
   const aifRef = useRef<HTMLCanvasElement>(null)
 
-  const ac = useContext(AppContext)
-  if (ac == null) {
-    throw new Error('missing AppContext')
-  }
-  const [, setContext] = ac
+  const { updateContext } = useAppContext()
 
   const { t } = useTranslation()
 
@@ -98,10 +94,9 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   }, [playing, audioReady, colorOn, unmuted])
 
   useEffect(() => {
-    setContext(context => ({
-      ...context,
+    updateContext({
       title: record.catalog.name
-    }))
+    })
   }, [])
 
   useEffect(listenersHook(aifRef), [])

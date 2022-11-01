@@ -1,6 +1,6 @@
 import { CatalogItem } from '../../../service/responses'
 import { AIF } from '../../ImageFrame/aif'
-import { humanBitrate, secondsToTime } from './utils'
+import { humanBitrate, secondsToTime } from '../../../utils'
 
 const getStatsText = (
   frameNumber: number, fps: number, bitrate: number,

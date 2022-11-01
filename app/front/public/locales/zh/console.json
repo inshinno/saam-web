@@ -1,0 +1,19 @@
+{
+  "prompt": {
+    "saveAif": "运行 `saveAif()`，可以下载当前的一帧画面。",
+    "aifInitSize": "定义 `aifInitSize = [列数, 行数]`，可以设置屏幕字符的初始大小。",
+    "audioControls": "设置 `document.querySelector('audio').controls = true`，可以显示一个音频进度条。"
+  },
+  "details": {
+    "saveAif": [
+      "彩色帧以 SVG 格式保存，单色帧以纯文本格式保存。"
+    ],
+    "aifInitSize": [
+      "该设置仅在从头开始播放之前有效。",
+      "行数和列数都应该是正整数，并且不超过内置的最大限制，否则设置无效。"
+    ],
+    "audioControls": [
+      "注意，操作进度条可能会破坏正常播放。"
+    ]
+  }
+}

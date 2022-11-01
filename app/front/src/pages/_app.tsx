@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 
 import { Spin } from 'antd'
 import { appWithTranslation } from 'next-i18next'
@@ -18,13 +18,16 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
   const [context, setContext] = useState(EMPTY_APP_CONTEXT)
   const [loading, setLoading] = useState(false)
 
+  const updateContext = useCallback(
+    (c: Partial<typeof context>) => (
+      setContext(context => ({ ...context, ...c }))
+    ), [setContext]
+  )
+
   useEffect(() => {
     const handleStart = (): void => {
       setLoading(true)
-      setContext(context => ({
-        ...context,
-        title: undefined
-      }))
+      updateContext({ title: undefined })
     }
     const handleComplete = (): void => setLoading(false)
 
@@ -41,14 +44,14 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
 
   return (
     <>
-      <AppContext.Provider value={[context, setContext]}>
+      <AppContext.Provider value={{ context, updateContext }}>
         <AppLayout>
           <Spin spinning={loading} delay={500} size="large">
             <Component {...pageProps} />
           </Spin>
         </AppLayout >
+        <CommonCodes />
       </AppContext.Provider>
-      <CommonCodes />
     </>
   )
 }

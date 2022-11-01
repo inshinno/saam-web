@@ -161,7 +161,9 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
     }, 0)
   }
 
-  if (!(resized && !aspectRatioChanged && !aifUpdated && !needNewBounds && !glSizeChanged)) {
+  if (!(
+    resized && !aspectRatioChanged && !aifUpdated && !needNewBounds && !glSizeChanged
+  )) {
     aifFlushAll(glContext, aif)
 
     if (workerData.onScreenCrtOn) {

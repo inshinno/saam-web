@@ -1,8 +1,5 @@
-import fontData from './terminal14'
-
 const AifFont = {
-  path: fontData,
-  // path: '/ax/saam/terminal8x14_gs_ro.png',
+  path: '/ax/saam/terminal8x14_gs_ro.png',
   width: 14,
   height: 28
 }

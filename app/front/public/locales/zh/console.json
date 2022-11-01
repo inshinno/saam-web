@@ -1,8 +1,8 @@
 {
   "prompt": {
-    "saveAif": "运行 `saveAif()`，可以下载当前的一帧画面。",
-    "aifInitSize": "定义 `aifInitSize = [列数, 行数]`，可以设置屏幕字符的初始大小。",
-    "audioControls": "设置 `document.querySelector('audio').controls = true`，可以显示一个音频进度条。"
+    "saveAif": "运行 `saveAif()`，下载当前一帧画面的原始数据。",
+    "aifInitSize": "定义 `aifInitSize = [列数, 行数]`，设置屏幕字符的初始大小。",
+    "audioControls": "设置 `document.querySelector('audio').controls = true`，显示一个音频进度条。"
   },
   "details": {
     "saveAif": [

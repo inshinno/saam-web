@@ -4,6 +4,8 @@ import { useRouter } from 'next/router'
 import { useAppContext } from '.'
 import { useTranslation } from 'next-i18next'
 
+import { AifFont } from '../ImageFrame/constant'
+
 export const ConsolePromptRoutes = {
   saveAif: ['/', '/display/[id]'],
   aifInitSize: ['/display/[id]'],
@@ -78,13 +80,17 @@ const CommonCodes: React.FC = () => {
   printLatestPrompts() // try to prompt at every render
 
   return (
-    <a
-      href="/ax/saam/_next/static/weblabels.htm"
-      data-jslicense="1"
-      style={{ display: 'none' }}
-    >
-      Manifest file link for LibreJS
-    </a>
+    <div style={{ display: 'none' }}>
+      <picture>
+        <img src={AifFont.path} alt="aif texture" id="aifTexture" />
+      </picture>
+      <a
+        href="/ax/saam/_next/static/weblabels.htm"
+        data-jslicense="1"
+      >
+        Manifest file link for LibreJS
+      </a>
+    </div>
   )
 }
 

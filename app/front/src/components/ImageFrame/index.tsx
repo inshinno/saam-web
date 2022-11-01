@@ -33,16 +33,11 @@ const ImageFrame =
   }, passRef) => {
     const [workerData, setWorkerData] = useState<WorkerData>(EMPTY_WORKER_DATA)
 
-    useEffect(() => {
-      setWorkerData(d => d.processed ? d : canvasWorker(d))
-    }, [workerData])
-
     const evokeWorker = useCallback(
       (mutation: Partial<WorkerData>, moreInfo: Partial<WorkerData> = {}): void => {
         setWorkerData(oldData => {
           const needUpdate = (
-            Object.keys(mutation).some(key => mutation[key] !== oldData[key]) ||
-            Object.keys(mutation).length === 0
+            Object.keys(mutation).some(key => mutation[key] !== oldData[key])
           )
 
           return (
@@ -73,7 +68,12 @@ const ImageFrame =
           canvas: {
             node,
             resizeObserver,
-            glContext: initGlContext(node, () => evokeWorker({})),
+            glContext: initGlContext(
+              node,
+              () => evokeWorker({
+                aifUpdated: true
+              })
+            ),
             crtContext: null
           }
         })
@@ -121,6 +121,10 @@ const ImageFrame =
     useEffect(
       registerAifForSVGSaver(aifData ?? AifFallback), [aifData]
     )
+
+    useEffect(() => {
+      setWorkerData(d => d.processed ? d : canvasWorker(d))
+    }, [workerData])
 
     return (
       <canvas

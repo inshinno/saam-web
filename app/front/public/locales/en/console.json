@@ -1,6 +1,6 @@
 {
   "prompt": {
-    "saveAif": "Run `saveAif()` to download the current frame.",
+    "saveAif": "Run `saveAif()` to download the raw data of the current frame.",
     "aifInitSize": "Define `aifInitSize = [number of columns, number of lines]` to set an initial size for screen characters.",
     "audioControls": "Set `document.querySelector('audio').controls = true` to show an audio progress bar."
   },

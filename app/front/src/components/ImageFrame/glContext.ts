@@ -1,5 +1,5 @@
 import { RenderBounds } from './canvasWorker'
-import { AifBackground, AifFont } from './constant'
+import { AifBackground } from './constant'
 import { FRAGMENT_SHADER_SOURCE, VERTEX_SHADER_SOURCE } from './glsl'
 
 export interface GlContext {
@@ -62,27 +62,29 @@ const getAttribLocation = (gl: WebGLRenderingContext, program: WebGLProgram, nam
   return location
 }
 
-const loadTexture = (gl: WebGLRenderingContext, url: string, onTextureUpdate: () => void): WebGLTexture => {
+const loadTexture = (gl: WebGLRenderingContext, onTextureUpdate: () => void, url?: string): WebGLTexture => {
   const texture = gl.createTexture() as WebGLTexture
   gl.bindTexture(gl.TEXTURE_2D, texture)
 
-  // Because images have to be download over the internet
-  // they might take a moment until they are ready.
-  // Until then put a single pixel in the texture so we can
-  // use it immediately. When the image has finished downloading
-  // we'll update the texture with the contents of the image.
   const level = 0
   const internalFormat = gl.RGBA
-  const width = 1
-  const height = 1
-  const border = 0
   const srcFormat = gl.RGBA
   const srcType = gl.UNSIGNED_BYTE
-  const pixel = new Uint8Array([0, 0, 0, 255]) // opaque black
-  gl.texImage2D(gl.TEXTURE_2D, level, internalFormat, width, height, border, srcFormat, srcType, pixel)
 
-  const image = new Image()
-  image.onload = () => {
+  const bindPlaceholder = (): void => {
+    // Because images have to be download over the internet
+    // they might take a moment until they are ready.
+    // Until then put a single pixel in the texture so we can
+    // use it immediately. When the image has finished downloading
+    // we'll update the texture with the contents of the image.
+    const width = 1
+    const height = 1
+    const border = 0
+    const pixel = new Uint8Array([0, 0, 0, 255]) // opaque black
+    gl.texImage2D(gl.TEXTURE_2D, level, internalFormat, width, height, border, srcFormat, srcType, pixel)
+  }
+
+  const bindImage = (image: HTMLImageElement): void => {
     gl.bindTexture(gl.TEXTURE_2D, texture)
     gl.texImage2D(gl.TEXTURE_2D, level, internalFormat, srcFormat, srcType, image)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -91,7 +93,23 @@ const loadTexture = (gl: WebGLRenderingContext, url: string, onTextureUpdate: ()
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     onTextureUpdate()
   }
-  image.src = url
+
+  if (url == null) {
+    const image = document.getElementById('aifTexture') as HTMLImageElement
+
+    if (image.complete) {
+      bindImage(image)
+    } else {
+      bindPlaceholder()
+      image.onload = () => bindImage(image)
+    }
+  } else {
+    const image = new Image()
+
+    bindPlaceholder()
+    image.onload = () => bindImage(image)
+    image.src = url
+  }
 
   return texture
 }
@@ -123,7 +141,7 @@ const initGlContext = (canvas: HTMLCanvasElement, onTextureUpdate: () => void): 
   const foregroundBuffer = gl.createBuffer() as WebGLBuffer
   const backgroundBuffer = gl.createBuffer() as WebGLBuffer
 
-  const texture = loadTexture(gl, AifFont.path, onTextureUpdate)
+  const texture = loadTexture(gl, onTextureUpdate)
 
   return {
     gl,
@@ -254,7 +272,7 @@ const setGlContextChar = (g: GlContext, charCode: number, color: number, index: 
       g.array.backgroundDataView.setUint32(colorArrayIndex, AifBackground, false)
       colorArrayIndex += 4
     }
-  } catch {}
+  } catch { }
 }
 
 const renderGlContext = (g: GlContext, onBuffer: WebGLBuffer | null): void => {

@@ -5,8 +5,7 @@ import { Button, Popover, Space, Switch, Tooltip } from 'antd'
 import {
   AlignmentVerticalRight, AlignTextBottomOne, BackgroundColor,
   Contrast, Music, SettingComputer,
-  SettingTwo,
-  TvOne, VolumeMute
+  SettingTwo, TvOne, VolumeMute
 } from '@icon-park/react'
 
 import { Trans } from 'react-i18next'

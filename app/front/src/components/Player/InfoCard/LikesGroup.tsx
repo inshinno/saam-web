@@ -35,13 +35,19 @@ const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog } }) => {
       />
       <Button
         shape="circle" size="small"
-        icon={<Like theme={sessionLikes > 0 ? 'filled' : 'outline'} />} className={styles.like}
+        icon={
+          <Like theme={sessionLikes > 0 ? 'filled' : 'outline'} />
+        }
+        className={styles.like}
         loading={loading && { delay: 200 }}
         onClick={() => submitLikes(sessionLikes > 0 ? 0 : 1)}
       />
       <Button
         shape="circle" size="small"
-        icon={<DislikeTwo theme={sessionLikes < 0 ? 'filled' : 'outline'} />} className={styles.dislike}
+        icon={
+          <DislikeTwo theme={sessionLikes < 0 ? 'filled' : 'outline'} />
+        }
+        className={styles.dislike}
         loading={loading && { delay: 200 }}
         onClick={() => submitLikes(sessionLikes < 0 ? 0 : -1)}
       />

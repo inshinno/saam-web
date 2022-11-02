@@ -8,7 +8,7 @@ using namespace Saam;
 namespace {
 
 struct RuntimeConfig {
-    int density = 32;
+    int density;
     int coefficient = 603;
 };
 
@@ -58,15 +58,21 @@ void show(const int width, const int height, const char* path, bool monochrome,
 }
 
 void file_to_frame(
-    const int width, const int height, const char* path, const bool monochrome,
-    BufferCallback callback)
+    const int width, const int height, const char* path,
+    const bool monochrome, BufferCallback callback,
+    const int density = -1)
 {
     RuntimeConfig conf;
     TextFramebuffer buffer;
     PicLoader imread;
 
-    if (monochrome)
+    if (density != -1) {
+        conf.density = density;
+    } else if (monochrome) {
         conf.density = 25;
+    } else {
+        conf.density = 32;
+    }
 
     show(width, height, path, monochrome, conf, buffer, imread);
     buffer.flush(callback);

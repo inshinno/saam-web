@@ -36,14 +36,15 @@ void FileToFrame(const v8::FunctionCallbackInfo<v8::Value>& args)
     v8::String::Utf8Value path_v8(isolate, args[2]);
     bool monochrome = (bool)args[3].As<v8::Boolean>()->Value();
 
-    file_to_frame(width, height, *path_v8, monochrome, [&](size_t byte_length, int32_t signed_size, void* data) {
-        std::shared_ptr<v8::BackingStore> bs = v8::ArrayBuffer::NewBackingStore(isolate, byte_length + 4);
-        v8::Local<v8::ArrayBuffer> return_buffer = v8::ArrayBuffer::New(isolate, bs);
+    file_to_frame(width, height, *path_v8, monochrome,
+        [&](size_t byte_length, int32_t signed_size, void* data) {
+            std::shared_ptr<v8::BackingStore> bs = v8::ArrayBuffer::NewBackingStore(isolate, byte_length + 4);
+            v8::Local<v8::ArrayBuffer> return_buffer = v8::ArrayBuffer::New(isolate, bs);
 
-        ((int32_t*)bs->Data())[0] = signed_size;
-        memcpy(((int32_t*)bs->Data()) + 1, data, byte_length);
-        args.GetReturnValue().Set(return_buffer);
-    });
+            ((int32_t*)bs->Data())[0] = signed_size;
+            memcpy(((int32_t*)bs->Data()) + 1, data, byte_length);
+            args.GetReturnValue().Set(return_buffer);
+        });
 }
 
 void Init(v8::Local<v8::Object> exports, v8::Local<v8::Object> module)

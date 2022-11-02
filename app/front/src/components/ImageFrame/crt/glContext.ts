@@ -1,5 +1,5 @@
 import { buildShader, GlContext } from '../glContext'
-import { CRT_OPTIONS } from './constant'
+import { CRTOptions } from './constant'
 import { CRT_FRAGMENT_SHADER_SOURCE, CRT_VERTEX_SHADER_SOURCE } from './glsl'
 
 export interface CRTEffectContext {
@@ -105,12 +105,12 @@ const renderCrtGlContext = (mainContext: GlContext, g: CRTEffectContext): void =
   gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   gl.viewport(0, 0, pixelWidth, pixelHeight)
   gl.useProgram(g.crtProgram)
-  gl.uniform1f(g.crtBlurLocation, CRT_OPTIONS.blur)
-  gl.uniform1f(g.crtCurvatureLocation, CRT_OPTIONS.curvature)
-  gl.uniform1f(g.crtChromaLocation, CRT_OPTIONS.chroma)
-  gl.uniform1f(g.crtVignetteLocation, CRT_OPTIONS.vignette)
-  gl.uniform1f(g.crtScanlineWidthLocation, CRT_OPTIONS.scanlineWidth)
-  gl.uniform1f(g.crtScanlineIntensityLocation, CRT_OPTIONS.scanlineIntensity)
+  gl.uniform1f(g.crtBlurLocation, CRTOptions.blur)
+  gl.uniform1f(g.crtCurvatureLocation, CRTOptions.curvature)
+  gl.uniform1f(g.crtChromaLocation, CRTOptions.chroma)
+  gl.uniform1f(g.crtVignetteLocation, CRTOptions.vignette)
+  gl.uniform1f(g.crtScanlineWidthLocation, CRTOptions.scanlineWidth)
+  gl.uniform1f(g.crtScanlineIntensityLocation, CRTOptions.scanlineIntensity)
   gl.bindBuffer(gl.ARRAY_BUFFER, g.crtPositionBuffer)
   gl.vertexAttribPointer(g.crtPositionLocation, 2, gl.FLOAT, false, 0, 0)
   gl.bindBuffer(gl.ARRAY_BUFFER, g.crtTexCoordBuffer)

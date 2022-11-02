@@ -63,20 +63,23 @@ const colorAifToSVG = (aif: AIF, svg: HTMLElement): void => {
   const doc = svg.ownerDocument
   const text = doc.createElementNS(svgNS, 'text')
 
-  const { width, height, data } = aif
+  const { width: columns, height: lines, data } = aif
   const buf = new Uint8Array(data)
   const space = ' '.charCodeAt(0)
 
+  const fontWidth = 6
+  const fontHeight = 12
+
   svg.innerHTML = ''
   svg.setAttribute('version', '1.1')
-  svg.setAttribute('viewBox', `0 2 ${(6.54778 * width).toFixed(2)} ${12 * height + 2}`)
+  svg.setAttribute('viewBox', `0 2 ${(fontWidth * columns).toFixed(2)} ${fontHeight * lines + 2}`)
   svg.setAttribute('width', '100%')
   svg.setAttribute('height', '100%')
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
   svg.setAttribute('style', 'background-color:#1F2430')
   svg.appendChild(text)
   text.setAttribute('font-family', '"Nouveau IBM",monospace')
-  text.setAttribute('font-size', '12px')
+  text.setAttribute('font-size', `${fontHeight}px`)
   text.setAttribute('style', 'white-space:pre')
 
   let lastText: string = ''
@@ -99,11 +102,11 @@ const colorAifToSVG = (aif: AIF, svg: HTMLElement): void => {
     lastSpan?.setAttribute('y', y.toString())
   }
 
-  for (let wrap = 0, x = 0, y = 0; i < buf.length; i += 4, x += 6.54778) {
+  for (let wrap = 0, x = 0, y = 0; i < buf.length; i += 4, x += fontWidth) {
     if (i >= wrap) {
-      wrap += 4 * width
+      wrap += 4 * columns
       x = 0
-      y += 12
+      y += fontHeight
 
       if (lastSpan != null) lastSpan.textContent = lastText
       resetSpanWrap(i, y)

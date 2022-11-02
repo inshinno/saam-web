@@ -46,7 +46,7 @@ export const FRAGMENT_SHADER_SOURCE =
  'void main(void){' +
  'o=texture(s,e);' +
  // Using ASCII characters
- 'if(o.r<0.1) {' +
+ 'if(o.r<0.5) {' +
  // Black background, so use bgColor
  'o=g;' +
  '} else {' +

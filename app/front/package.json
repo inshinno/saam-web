@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "sh prebuild.sh && bash -c 'time next build' && sh postbuild.sh && next start -p 80"
+    "start": "bash -c 'time ./build.sh' && next start -p 80"
   },
   "dependencies": {
     "@icon-park/react": "^1.4.2",

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Button, Popover, Tooltip, Typography } from 'antd'
-import ButtonGroup from 'antd/lib/button/button-group'
+import { Button, Popover, Space, Tooltip, Typography } from 'antd'
 
 import {
   FullScreenTwo, Loading, MovieBoard, OffScreenTwo, Pause, PlayOne
@@ -155,7 +154,7 @@ const TopBar: React.FC<TopBarProps> = ({
           ), [playing, preparing, setPlaying])}
 
           {useMemo(() => (
-            <ButtonGroup>
+            <Space.Compact>
               <Tooltip
                 placement="bottom"
                 title={<Trans ns="play">Decrease text size</Trans>}
@@ -177,7 +176,7 @@ const TopBar: React.FC<TopBarProps> = ({
                   loading={sizeChanging} onClick={zoomOut}
                 />
               </Tooltip>
-            </ButtonGroup>
+            </Space.Compact>
           ), [playing, preparing, zoomOutEnabled, sizeChanging, zoomIn, zoomOut])}
 
           {useMemo(() => (

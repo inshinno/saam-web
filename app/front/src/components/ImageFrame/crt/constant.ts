@@ -1,4 +1,4 @@
-const CRT_OPTIONS = {
+const CRTOptions = {
   blur: 0.3,
   curvature: 0.1,
   chroma: 0.1,
@@ -7,6 +7,6 @@ const CRT_OPTIONS = {
   scanlineIntensity: 0.7
 }
 
-const CRT_PIXEL_SCALE = 2
+const CRTPixelScale = 2
 
-export { CRT_OPTIONS, CRT_PIXEL_SCALE }
+export { CRTOptions, CRTPixelScale }

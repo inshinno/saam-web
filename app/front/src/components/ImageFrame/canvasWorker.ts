@@ -1,7 +1,7 @@
 import { ImageFrameSizes } from '.'
 import { AIF, aifGetBuf } from './aif'
 import { AifFallback, AifForeground, AifFont, ResizeThreshold } from './constant'
-import { CRT_PIXEL_SCALE } from './crt/constant'
+import { CRTPixelScale } from './crt/constant'
 import {
   CRTEffectContext, getCrtRenderBuffer,
   initCrtGlContext, renderCrtGlContext,
@@ -23,10 +23,16 @@ export interface RenderBounds {
 const calcRenderBounds = (
   columns: number, lines: number,
   fontWidth: number, fontHeight: number,
-  viewportRatio: number, fitCover: boolean, pixelScale: number
+  viewportRatio: number, viewportWidth: number,
+  fitCover: boolean, pixelScale: number
 ): RenderBounds => {
+  const upScale = (
+    pixelScale *
+    Math.max(1, Math.floor(viewportWidth / (columns * fontWidth)))
+  )
+
   const [frameW, frameH] = [
-    columns * fontWidth * pixelScale, lines * fontHeight * pixelScale
+    columns * fontWidth * upScale, lines * fontHeight * upScale
   ]
   const frameRatio = frameW / frameH
 
@@ -132,9 +138,10 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
 
   if (resized || needNewBounds || glSizeChanged) {
     const r = calcRenderBounds(
-      w, h, AifFont.width, AifFont.height, canvasAspectRatio,
+      w, h, AifFont.width, AifFont.height,
+      canvasAspectRatio, c.getBoundingClientRect().width,
       workerData.onScreenFitCover,
-      workerData.onScreenCrtOn ? CRT_PIXEL_SCALE : 1
+      workerData.onScreenCrtOn ? CRTPixelScale : 1
     )
     renderBounds = r
 

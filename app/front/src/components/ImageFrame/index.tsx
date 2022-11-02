@@ -6,8 +6,6 @@ import { canvasWorker, EMPTY_WORKER_DATA, WorkerData } from './canvasWorker'
 import { AifFallback } from './constant'
 import { initGlContext } from './glContext'
 
-import styles from './index.module.scss'
-
 export interface ImageFrameSizes {
   xPadding: number
   yPadding: number
@@ -128,7 +126,7 @@ const ImageFrame =
 
     return (
       <canvas
-        className={[styles.imageFrameCanvas, className].join(' ').trim()}
+        className={className}
         ref={canvasRef}
       />
     )

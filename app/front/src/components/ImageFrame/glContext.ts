@@ -38,10 +38,6 @@ export interface GlContext {
   }
 }
 
-const interpolate = (i: number, max: number): number => {
-  return -1.0 + 2.0 * (i / max)
-}
-
 const buildShader = (gl: WebGLRenderingContext, type: number, source: string): WebGLShader => {
   const sh = gl.createShader(type)
   if (sh == null) {
@@ -191,7 +187,7 @@ const checkGlSizeChanged = (g: GlContext, columns: number, lines: number): boole
   g.array?.columns !== columns || g.array.lines !== lines
 )
 
-const setGlBounds = (g: GlContext, renderBounds: RenderBounds): void => {
+const setGlBounds = (g: GlContext, bounds: RenderBounds): void => {
   if (g.array == null) {
     throw new Error('setGlBounds on null GlContext.array')
   }
@@ -199,12 +195,16 @@ const setGlBounds = (g: GlContext, renderBounds: RenderBounds): void => {
   const { columns, lines } = g.array
 
   // Init the positions buffer
-  const fontWidth = Math.floor((renderBounds.frameWidth - 2 * renderBounds.xOrigin) / columns + 0.5)
-  const fontHeight = Math.floor((renderBounds.frameHeight - 2 * renderBounds.yOrigin) / lines + 0.5)
+  const fontWidth = Math.floor((bounds.frameWidth - 2 * bounds.xOrigin) / columns + 0.5)
+  const fontHeight = Math.floor((bounds.frameHeight - 2 * bounds.yOrigin) / lines + 0.5)
   const [dx, dy] = [
-    2 * fontWidth / renderBounds.frameWidth,
-    -2 * fontHeight / renderBounds.frameHeight
+    2 * fontWidth / bounds.frameWidth,
+    -2 * fontHeight / bounds.frameHeight
   ]
+
+  const interpolate = (i: number, max: number): number => {
+    return -1.0 + 2.0 * (i / max)
+  }
 
   let i = 0
   let j = 0
@@ -212,8 +212,8 @@ const setGlBounds = (g: GlContext, renderBounds: RenderBounds): void => {
   for (let y = 0; y < lines; y++) {
     for (let x = 0; x < columns; x++) {
       const [cx, cy] = [
-        interpolate((x * fontWidth + renderBounds.xOrigin), renderBounds.frameWidth),
-        -interpolate((y * fontHeight + renderBounds.yOrigin), renderBounds.frameHeight)
+        interpolate((x * fontWidth + bounds.xOrigin), bounds.frameWidth),
+        -interpolate((y * fontHeight + bounds.yOrigin), bounds.frameHeight)
       ]
 
       // Top-left
@@ -244,8 +244,8 @@ const setGlBounds = (g: GlContext, renderBounds: RenderBounds): void => {
   }
 
   g.pixelSize = {
-    width: renderBounds.frameWidth,
-    height: renderBounds.frameHeight
+    width: bounds.frameWidth,
+    height: bounds.frameHeight
   }
 }
 

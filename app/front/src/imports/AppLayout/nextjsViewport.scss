@@ -1,0 +1,17 @@
+#__next {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .ant-spin-nested-loading {
+    flex: 1 0 auto;
+  
+    .ant-spin-container {
+      height: 100%;
+  
+      > :only-child {
+        height: 100%;
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+@font-face {
+  font-family: 'Gill Sans';
+  src: local('Gill Sans'),
+    url('/ax/saam/fonts/Gill-Sans-2.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'LXGW WenKai';
+  src: local('LXGW WenKai'),
+    url('/ax/saam/fonts/LXGWWenKai-1.245.min.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Klee One';
+  font-weight: 600;
+  src: local('Klee One'),
+    url('/ax/saam/fonts/KleeOne-SemiBold.min.ttf') format('truetype');
+}
+
+
+.introTypography {
+  .introTitle {
+    font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  }
+
+  .introTitle:lang(zh) {
+    font-family: "LXGW WenKai", sans-serif;
+  }
+
+  .introTitle:lang(ja) {
+    font-family: "Klee One", serif;
+    font-weight: 600;
+  }
+}

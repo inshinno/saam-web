@@ -1,21 +1,4 @@
-@font-face {
-  font-family: 'Gill Sans';
-  src: local('Gill Sans'),
-    url('/ax/saam/fonts/Gill-Sans-2.ttf') format('truetype');
-}
-
-@font-face {
-  font-family: 'LXGW WenKai';
-  src: local('LXGW WenKai'),
-    url('/ax/saam/fonts/LXGWWenKai-1.245.min.ttf') format('truetype');
-}
-
-@font-face {
-  font-family: 'Klee One';
-  font-weight: 600;
-  src: local('Klee One'),
-    url('/ax/saam/fonts/KleeOne-SemiBold.min.ttf') format('truetype');
-}
+@import './fonts.module.scss';
 
 .topBarWrapper {
   backdrop-filter: blur(8px);
@@ -70,20 +53,6 @@
       color: #4472c4;
     }
   }
-
-  .introTitle:lang(en),
-  .introTitle:lang(de) {
-    font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
-  }
-
-  .introTitle:lang(zh) {
-    font-family: "LXGW WenKai", sans-serif;
-  }
-
-  .introTitle:lang(ja) {
-    font-family: "Klee One", sans-serif;
-    font-weight: 600;
-  }
 }
 
 [data-theme=dark] .introTypography .introTitle {
@@ -93,7 +62,6 @@
     color: #c2d8ff;
   }
 }
-
 
 .aifTorch,
 .aifTorchEdge,

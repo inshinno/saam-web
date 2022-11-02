@@ -47,10 +47,13 @@ void getRanks()
             glyph_shapes[i - 32][0], glyph_shapes[i - 32][1],
             glyph_shapes[i - 32][2], glyph_shapes[i - 32][3]);
 
-        if ((i + 1) % 4 == 0 || (i + 1) == 127) {
+        if ((i + 1) % 4 == 0) {
             fprintf(stderr, "|\n");
         }
     }
+
+    fprintf(stderr, "| █ | %2d %2d %2d %2d |\n",
+        glyph_coverage, glyph_coverage, glyph_coverage, glyph_coverage);
 }
 
 struct GlyphList {

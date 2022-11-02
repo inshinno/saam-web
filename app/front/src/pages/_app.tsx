@@ -11,6 +11,7 @@ import AppLayout from '../imports/AppLayout'
 
 import '@icon-park/react/styles/index.css'
 import '../imports/antd_theme/themed.css'
+import '../imports/AppLayout/nextjsViewport.scss'
 
 const App: React.FC = ({ Component, pageProps }: AppProps) => {
   const router = useRouter()
@@ -46,7 +47,9 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
     <>
       <AppContext.Provider value={{ context, updateContext }}>
         <AppLayout>
-          <Spin spinning={loading} delay={500} size="large">
+          <Spin
+            spinning={loading} delay={500} size="large"
+          >
             <Component {...pageProps} />
           </Spin>
         </AppLayout >

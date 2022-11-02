@@ -4,28 +4,17 @@ import {
   DEFAULT_ICON_CONFIGS as IconParkDefaults,
   IconProvider as IconParkProvider
 } from '@icon-park/react'
+import { ConfigProvider as AntConfigProvider, message } from 'antd'
 import parse, { attributesToProps, domToReact } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 
-import { ConfigProvider as AntConfigProvider, message } from 'antd'
-import antdDe from 'antd/lib/locale/de_DE'
-import antdEn from 'antd/lib/locale/en_US'
-import antdJa from 'antd/lib/locale/ja_JP'
-import antdZh from 'antd/lib/locale/zh_CN'
-
-import i18nConfig from '../../next-i18next.config'
-import { useAppContext } from '../components/AppContext'
-import ccHtml from './cc_template'
-
-const antdLocaleMap = {
-  zh: antdZh,
-  ja: antdJa,
-  en: antdEn,
-  de: antdDe
-}
+import i18nConfig from '../../../next-i18next.config'
+import { useAppContext } from '../../components/AppContext'
+import ccHtml from '../cc_template'
+import { AntLocaleMap, LanguageNames } from './languages'
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { pathname, query } = useRouter()
@@ -118,8 +107,12 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
             attributesToProps(domNode.attribs),
             i18nConfig.i18n.locales.map(l => {
               return (
-                <Link locale={l} key={l} href={{ pathname, query }} className="dropdown-item">
-                  {new Intl.DisplayNames([l], { type: 'language' }).of(l)}
+                <Link
+                  locale={l} key={l} lang={l}
+                  href={{ pathname, query }}
+                  className="dropdown-item"
+                >
+                  {LanguageNames[l]}
                 </Link>
               )
             })
@@ -130,7 +123,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (domNode.attribs?.id === 'root') {
         return (
           <AntConfigProvider
-            locale={antdLocaleMap[i18n.language]}
+            locale={AntLocaleMap[i18n.language]}
             autoInsertSpaceInButton={false}
           >
             <IconParkProvider value={{ ...IconParkDefaults, strokeWidth: 3 }}>

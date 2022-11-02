@@ -10,24 +10,48 @@ const Spotlight: React.FC = () => {
     if (maskNode.current != null && maskEdgeNode.current != null) {
       const [mn, en] = [maskNode.current, maskEdgeNode.current]
       const body = document.documentElement
-      const moveListener = (e: MouseEvent): void => {
-        mn.style.clipPath = (
-          `circle(12rem at ${e.clientX}px ${e.clientY}px`
-        )
-        en.style.clipPath = (
-          `circle(20rem at ${e.clientX}px ${e.clientY}px`
-        )
+
+      const enterHandler = (x: number, y: number): void => {
+        mn.style.clipPath = `circle(12rem at ${x}px ${y}px`
+        en.style.clipPath = `circle(20rem at ${x}px ${y}px`
         mn.style.opacity = '1'
         en.style.opacity = '0.6'
       }
-      const leaveListener = (e: MouseEvent): void => {
+
+      const leaveHandler = (): void => {
         mn.style.opacity = en.style.opacity = '0'
       }
-      body.addEventListener('mousemove', moveListener)
-      body.addEventListener('mouseleave', leaveListener)
+
+      const mouseMoveListener = (e: MouseEvent): void => {
+        enterHandler(e.clientX, e.clientY)
+      }
+
+      const touchListener = (e: TouchEvent): void => {
+        const lastTouch = e.changedTouches[0]
+        enterHandler(lastTouch.clientX, lastTouch.clientY)
+      }
+
+      type ListenerArrayType = [
+        keyof HTMLElementEventMap, EventListenerOrEventListenerObject
+      ]
+      const listeners: ListenerArrayType[] = ([
+        ['touchstart', touchListener],
+        ['touchmove', touchListener],
+        ['touchend', leaveHandler],
+        ['mousedown', mouseMoveListener],
+        ['mousemove', mouseMoveListener],
+        ['mouseup', leaveHandler],
+        ['mouseleave', leaveHandler]
+      ])
+
+      for (const [type, listener] of listeners) {
+        body.addEventListener(type, listener)
+      }
+
       return () => {
-        body.removeEventListener('mousemove', moveListener)
-        body.removeEventListener('mouseleave', leaveListener)
+        for (const [type, listener] of listeners) {
+          body.removeEventListener(type, listener)
+        }
       }
     }
   }, [maskNode])

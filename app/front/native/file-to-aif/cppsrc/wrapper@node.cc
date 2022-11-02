@@ -53,6 +53,6 @@ void Init(v8::Local<v8::Object> exports, v8::Local<v8::Object> module)
     NODE_SET_METHOD(module, "exports", FileToFrame);
 }
 
-NODE_MODULE(NODE_GYP_MODULE_NAME, Init)
+NODE_MODULE(NODE_GYP_MODULE_NAME, (void (*) (void))Init)
 
 }

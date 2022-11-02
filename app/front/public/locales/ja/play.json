@@ -1,0 +1,20 @@
+{
+  "Uploaded by <1>{{uploader}}</1> on {{date}}": "<1>{{uploader}}</1> が {{date, datetime}} にアップロード",
+  "Video info...": "動画情報...",
+  "Delete": "削除",
+  "Are you sure to delete this video?": "この動画を削除してもいいですか？",
+  "The deletion will take effect when you leave this page.": "削除、このページを離れるときに有効です。",
+  "Play": "再生",
+  "Pause": "一時停止",
+  "Increase text size": "文字の拡大",
+  "Decrease text size": "文字の縮小",
+  "Settings": "設定",
+  "Audio on": "音声オン",
+  "Muted": "ミュート",
+  "Showing colors": "カラー",
+  "Monochrome": "モノクロ",
+  "CRT effects applied": "ブラウン管効果オン",
+  "CRT effects off": "ブラウン管効果オフ",
+  "Subtitles on": "字幕オン",
+  "Subtitles off": "字幕オフ"
+}

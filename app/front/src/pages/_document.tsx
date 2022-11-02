@@ -9,6 +9,8 @@ const Document: React.FC = () => {
   const options = {
     replace: (domNode) => {
       if (domNode.name === 'html') {
+        delete domNode.attribs.lang
+
         return (
           <Html {...attributesToProps(domNode.attribs)}>
             {domToReact(domNode.children, options)}

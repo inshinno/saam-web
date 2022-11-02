@@ -4,7 +4,8 @@
 
 void file_to_frame(
     const int width, const int height, const char* path, const bool monochrome,
-    std::function<void(size_t byte_length, int32_t signed_size, void* data)> callback);
+    std::function<void(size_t byte_length, int32_t signed_size, void* data)> callback,
+    const int density = -1);
 
 namespace {
 

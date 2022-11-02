@@ -1,5 +1,9 @@
 import React, { ReactNode, useEffect } from 'react'
 
+import {
+  DEFAULT_ICON_CONFIGS as IconParkDefaults,
+  IconProvider as IconParkProvider
+} from '@icon-park/react'
 import parse, { attributesToProps, domToReact } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
@@ -9,6 +13,7 @@ import { useRouter } from 'next/router'
 import { ConfigProvider as AntConfigProvider, message } from 'antd'
 import antdDe from 'antd/lib/locale/de_DE'
 import antdEn from 'antd/lib/locale/en_US'
+import antdJa from 'antd/lib/locale/ja_JP'
 import antdZh from 'antd/lib/locale/zh_CN'
 
 import i18nConfig from '../../next-i18next.config'
@@ -17,6 +22,7 @@ import ccHtml from './cc_template'
 
 const antdLocaleMap = {
   zh: antdZh,
+  ja: antdJa,
   en: antdEn,
   de: antdDe
 }
@@ -127,7 +133,9 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
             locale={antdLocaleMap[i18n.language]}
             autoInsertSpaceInButton={false}
           >
-            {children}
+            <IconParkProvider value={{ ...IconParkDefaults, strokeWidth: 3 }}>
+              {children}
+            </IconParkProvider>
           </AntConfigProvider>
         )
       }

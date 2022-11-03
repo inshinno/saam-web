@@ -1,6 +1,6 @@
 import React, { ReactNode, useEffect, useState } from 'react'
 
-import { Divider, Tooltip, Typography } from 'antd'
+import { Divider, Space, Tooltip, Typography } from 'antd'
 import { Trans } from 'next-i18next'
 import Link from 'next/link'
 
@@ -62,17 +62,21 @@ const TopBar: React.FC = () => {
         </Paragraph>
         <Paragraph>
           <Text type="secondary"><small>
-            <Trans ns="intro">Made with <AntDesignLink>Ant Design</AntDesignLink></Trans>
-            <Divider type="vertical" />
-            <Trans ns="intro">LibreJS Compatible</Trans>
-            <Divider type="vertical" />
-            <Trans ns="intro">
-              Cover image <a
-                href="https://pixiv.net/artworks/101931029"
-                rel="noreferer noreferrer"
-                target="_blank"
-              >by @mer_murmure</a>
-            </Trans>
+            <Space
+              className={styles.smallLinks}
+              split={<Divider type="vertical" />}
+              wrap
+            >
+              <Trans ns="intro">Made with <AntDesignLink>Ant Design</AntDesignLink></Trans>
+              <Trans ns="intro">LibreJS Compatible</Trans>
+              <Trans ns="intro">
+                Cover image <a
+                  href="https://pixiv.net/artworks/101931029"
+                  rel="noreferer noreferrer"
+                  target="_blank"
+                >by @mer_murmure</a>
+              </Trans>
+            </Space>
           </small></Text>
         </Paragraph>
       </Typography>

@@ -21,18 +21,12 @@ export interface RenderBounds {
 }
 
 const calcRenderBounds = (
-  columns: number, lines: number,
-  fontWidth: number, fontHeight: number,
-  viewportRatio: number, viewportWidth: number,
-  fitCover: boolean, pixelScale: number
+  columns: number, lines: number, fontWidth: number, fontHeight: number,
+  viewportRatio: number, upscaleFactor: number, fitCover: boolean
 ): RenderBounds => {
-  const upScale = (
-    pixelScale *
-    Math.max(1, Math.floor(viewportWidth / (columns * fontWidth)))
-  )
-
   const [frameW, frameH] = [
-    columns * fontWidth * upScale, lines * fontHeight * upScale
+    columns * fontWidth * upscaleFactor,
+    lines * fontHeight * upscaleFactor
   ]
   const frameRatio = frameW / frameH
 
@@ -48,15 +42,15 @@ const calcRenderBounds = (
 
   const maxSize = 4096
   const priorSize = Math.max(frameWidth, frameHeight)
-  const downScale = priorSize > maxSize
+  const downscaleFactor = priorSize > maxSize
     ? Math.pow(0.5, Math.ceil(Math.log2(priorSize / maxSize)))
     : 1
 
   return {
-    xOrigin: xOrigin * downScale,
-    yOrigin: yOrigin * downScale,
-    frameWidth: frameWidth * downScale,
-    frameHeight: frameHeight * downScale
+    xOrigin: xOrigin * downscaleFactor,
+    yOrigin: yOrigin * downscaleFactor,
+    frameWidth: frameWidth * downscaleFactor,
+    frameHeight: frameHeight * downscaleFactor
   }
 }
 
@@ -82,6 +76,7 @@ export interface WorkerData {
   processed: boolean
   onScreenAif: AIF
   onScreenAspectRatio: number
+  onScreenUpscaleFactor: number
   onScreenFitCover: boolean
   onScreenCrtOn: boolean
   needNewBounds: boolean
@@ -101,6 +96,7 @@ const EMPTY_WORKER_DATA: WorkerData = {
   processed: true,
   onScreenAif: AifFallback,
   onScreenAspectRatio: 0,
+  onScreenUpscaleFactor: 0,
   onScreenFitCover: false,
   onScreenCrtOn: false,
   needNewBounds: false,
@@ -111,7 +107,7 @@ const EMPTY_WORKER_DATA: WorkerData = {
 
 const canvasWorker = (workerData: WorkerData): WorkerData => {
   const {
-    onScreenAif: aif, canvas, onScreenAspectRatio,
+    onScreenAif: aif, canvas,
     needNewBounds, aifUpdated, resized
   } = workerData
   if (canvas == null) return workerData
@@ -125,27 +121,35 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
     canvas.crtContext = initCrtGlContext(glContext)
   }
 
-  const canvasAspectRatio = (
-    c.getBoundingClientRect().width / c.getBoundingClientRect().height
+  const canvasAspectRatio = c.offsetWidth / c.offsetHeight
+  const upscaleFactor = (
+    Math.max(1, Math.floor(c.offsetWidth / (w * AifFont.width))) *
+    (workerData.onScreenCrtOn ? CRTPixelScale : 1)
   )
+
   const aspectRatioChanged = (
     resized &&
-    Math.abs(canvasAspectRatio - onScreenAspectRatio) > ResizeThreshold
+    Math.abs(canvasAspectRatio - workerData.onScreenAspectRatio) > ResizeThreshold
+  )
+  const upscaleFactorChanged = (
+    workerData.onScreenUpscaleFactor !== upscaleFactor
   )
   const glSizeChanged = checkGlSizeChanged(glContext, w, h)
 
+  const sizeChanged = (
+    needNewBounds || glSizeChanged || aspectRatioChanged || upscaleFactorChanged
+  )
+
   let renderBounds: RenderBounds | undefined
 
-  if (resized || needNewBounds || glSizeChanged) {
+  if (sizeChanged || resized) {
     const r = calcRenderBounds(
       w, h, AifFont.width, AifFont.height,
-      canvasAspectRatio, c.getBoundingClientRect().width,
-      workerData.onScreenFitCover,
-      workerData.onScreenCrtOn ? CRTPixelScale : 1
+      canvasAspectRatio, upscaleFactor, workerData.onScreenFitCover
     )
     renderBounds = r
 
-    if (aspectRatioChanged || needNewBounds || glSizeChanged) {
+    if (sizeChanged) {
       reallocGlBuffer(glContext, w, h);
 
       [c.width, c.height] = [r.frameWidth, r.frameHeight]
@@ -168,9 +172,7 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
     }, 0)
   }
 
-  if (!(
-    resized && !aspectRatioChanged && !aifUpdated && !needNewBounds && !glSizeChanged
-  )) {
+  if (!(resized && !sizeChanged && !aifUpdated)) {
     aifFlushAll(glContext, aif)
 
     if (workerData.onScreenCrtOn) {
@@ -193,6 +195,7 @@ const canvasWorker = (workerData: WorkerData): WorkerData => {
         ? { onScreenAspectRatio: renderBounds.frameWidth / renderBounds.frameHeight }
         : {}
     ),
+    onScreenUpscaleFactor: upscaleFactor,
     processed: true,
     needNewBounds: false,
     resized: false,

@@ -26,18 +26,10 @@ const Spotlight: React.FC = () => {
         enterHandler(e.clientX, e.clientY)
       }
 
-      const touchListener = (e: TouchEvent): void => {
-        const lastTouch = e.changedTouches[0]
-        enterHandler(lastTouch.clientX, lastTouch.clientY)
-      }
-
       type ListenerArrayType = [
         keyof HTMLElementEventMap, EventListenerOrEventListenerObject
       ]
       const listeners: ListenerArrayType[] = ([
-        ['touchstart', touchListener],
-        ['touchmove', touchListener],
-        ['touchend', leaveHandler],
         ['mousedown', mouseMoveListener],
         ['mousemove', mouseMoveListener],
         ['mouseup', leaveHandler],

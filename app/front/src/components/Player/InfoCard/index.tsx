@@ -70,7 +70,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
             {(catalog.notes != null) && (
               <>
                 <Paragraph>{catalog.notes}</Paragraph>
-                <Divider />
+                <Divider style={{ margin: '1em 0' }} />
               </>
             )}
             {catalog.original_url.length !== 0 && (

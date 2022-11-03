@@ -211,7 +211,7 @@ const TopBar: React.FC<TopBarProps> = ({
                 arrowPointAtCenter
                 title={
                   moreStatsText.map(
-                    (it, index) => <span key={index}>{it}<br /></span>
+                    (it, index) => <span key={index} lang="en">{it}<br /></span>
                   )
                 }
                 overlayStyle={{

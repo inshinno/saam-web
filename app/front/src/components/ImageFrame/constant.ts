@@ -1,7 +1,7 @@
 const AifFont = {
   path: '/ax/saam/linux_drdos8x16.psfu.png',
-  width: 16,
-  height: 32
+  width: 8,
+  height: 16
 }
 
 const AifForeground = 0xeeeeee00

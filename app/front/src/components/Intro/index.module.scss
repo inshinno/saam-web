@@ -53,6 +53,16 @@
       color: #4472c4;
     }
   }
+
+  .smallLinks {
+    row-gap: 0 !important;
+
+    :global {
+      .ant-space-item-split {
+        margin: 0 -8px;
+      }
+    }
+  }
 }
 
 [data-theme=dark] .introTypography .introTitle {

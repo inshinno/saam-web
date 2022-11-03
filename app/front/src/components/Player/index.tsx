@@ -132,29 +132,29 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   }, [])
 
   return (
-    <>
-      <audio
-        preload="auto"
-        loop={false}
-        onLoadedMetadata={() => { setAudioReady(true) }}
-        onCanPlay={() => { setAudioReady(true) }}
-        onWaiting={() => { setAudioReady(false) }}
-        onPlay={() => {
-          if (!preparing) playingHandler(true)
-        }}
-        onPause={() => {
-          if (!preparing) playingHandler(false)
-        }}
-        className={styles.hiddenAudio}
-        ref={audio}
-      >
-        <source
-          src={`/ax/saam/api/audio/${encodeURIComponent(record.id)}`}
-          type="audio/mpeg"
-        />
-      </audio>
-      <TopBarLayout
-        topBar={
+    <TopBarLayout
+      topBar={
+        <>
+          <audio
+            preload="auto"
+            loop={false}
+            onLoadedMetadata={() => { setAudioReady(true) }}
+            onCanPlay={() => { setAudioReady(true) }}
+            onWaiting={() => { setAudioReady(false) }}
+            onPlay={() => {
+              if (!preparing) playingHandler(true)
+            }}
+            onPause={() => {
+              if (!preparing) playingHandler(false)
+            }}
+            className={styles.hiddenAudio}
+            ref={audio}
+          >
+            <source
+              src={`/ax/saam/api/audio/${encodeURIComponent(record.id)}`}
+              type="audio/mpeg"
+            />
+          </audio>
           <TopBar
             {...{
               aifRef,
@@ -202,41 +202,41 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               fpsReason: stats?.fpsReason ?? FpsReason.ORIGINAL
             }}
           />
+        </>
+      }
+      topBarContentClass={styles.topBarContent}
+    >
+      <div
+        id="aifBoundary"
+        className={
+          crtEffectOn
+            ? styles.aifBoundary + ' ' + styles.aifBoundaryCrt
+            : styles.aifBoundary
         }
-        topBarContentClass={styles.topBarContent}
       >
-        <div
-          id="aifBoundary"
-          className={
-            crtEffectOn
-              ? styles.aifBoundary + ' ' + styles.aifBoundaryCrt
-              : styles.aifBoundary
-          }
-        >
-          <ImageFrame
-            className={crtEffectOn ? styles.aifCrt : styles.aif}
-            ref={aifRef}
-            aifData={aif}
-            renderTimer={workerCalls?.renderTimer}
-            onResize={(newSize) => {
-              if (Object.keys(newSize).some(key => newSize[key] !== canvasSizes?.[key])) {
-                setCanvasSizes(newSize)
-              }
-            }}
-            crtEffect={crtEffectOn}
-          />
-          {(canvasSizes != null) && (
-            <SubtitleBox
-              visible={subtitlesOn}
-              canvasSizes={canvasSizes}
-              crtEffectOn={crtEffectOn}
-            >
-              {currentSubtitle}
-            </SubtitleBox>
-          )}
-        </div>
-      </TopBarLayout>
-    </>
+        <ImageFrame
+          className={crtEffectOn ? styles.aifCrt : styles.aif}
+          ref={aifRef}
+          aifData={aif}
+          renderTimer={workerCalls?.renderTimer}
+          onResize={(newSize) => {
+            if (Object.keys(newSize).some(key => newSize[key] !== canvasSizes?.[key])) {
+              setCanvasSizes(newSize)
+            }
+          }}
+          crtEffect={crtEffectOn}
+        />
+        {(canvasSizes != null) && (
+          <SubtitleBox
+            visible={subtitlesOn}
+            canvasSizes={canvasSizes}
+            crtEffectOn={crtEffectOn}
+          >
+            {currentSubtitle}
+          </SubtitleBox>
+        )}
+      </div>
+    </TopBarLayout>
   )
 }
 

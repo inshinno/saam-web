@@ -1,12 +1,8 @@
-import React from 'react'
-
 import { useRouter } from 'next/router'
-import { useAppContext } from '.'
+import { useAppContext } from '..'
 import { useTranslation } from 'next-i18next'
 
-import { AifFont } from '../ImageFrame/constant'
-
-export const ConsolePromptRoutes = {
+const ConsolePromptRoutes = {
   saveAif: ['/', '/display/[id]'],
   aifInitSize: ['/display/[id]'],
   audioControls: ['/display/[id]']
@@ -20,8 +16,9 @@ const printLatestPrompts = (): void => {
   const { context } = useAppContext()
   const { sentConsoleMsgLanguages } = context
 
-  for (const [thisId, thisRoutes] of Object.entries(ConsolePromptRoutes)) {
-    const thisSentLanguages = (sentConsoleMsgLanguages[thisId] ?? []) as string[]
+  for (const [i, thisRoutes] of Object.entries(ConsolePromptRoutes)) {
+    const thisId = i as keyof typeof ConsolePromptRoutes
+    const thisSentLanguages = sentConsoleMsgLanguages[thisId] ?? []
 
     if (
       thisRoutes.includes(pathname) && !thisSentLanguages.includes(language)
@@ -64,7 +61,7 @@ const printLatestPrompts = (): void => {
         return [ans, ...styleArray]
       }
 
-      console.groupCollapsed(...printTextWithInlineCodes(prompt.trim()))
+      console.group(...printTextWithInlineCodes(prompt.trim()))
       for (const d of details.split('\n')) {
         const dt = d.trim()
         if (dt.length !== 0) {
@@ -76,22 +73,4 @@ const printLatestPrompts = (): void => {
   }
 }
 
-const CommonCodes: React.FC = () => {
-  printLatestPrompts() // try to prompt at every render
-
-  return (
-    <div style={{ display: 'none' }}>
-      <picture>
-        <img src={AifFont.path} alt="aif texture" id="aifTexture" />
-      </picture>
-      <a
-        href="/ax/saam/_next/static/weblabels.htm"
-        data-jslicense="1"
-      >
-        Manifest file link for LibreJS
-      </a>
-    </div>
-  )
-}
-
-export default CommonCodes
+export { ConsolePromptRoutes, printLatestPrompts }

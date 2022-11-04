@@ -5,7 +5,7 @@ import {
   IconProvider as IconParkProvider
 } from '@icon-park/react'
 import { ConfigProvider as AntConfigProvider, message } from 'antd'
-import parse, { attributesToProps, domToReact } from 'html-react-parser'
+import parse, { attributesToProps, Element, domToReact, Text } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -26,11 +26,11 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const headOptions = {
     trim: true,
 
-    replace: (domNode) => {
+    replace: (domNode: Element) => {
       if (domNode.name === 'title') {
         return (
           <title>
-            {domNode.children[0].data.replace(
+            {(domNode.children[0] as Text).data.replace(
               '%ASCII_Player%',
               context.title ?? t('ASCII Player')
             )}
@@ -44,43 +44,19 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
     }
   }
 
-  const options = {
+  const bodyOptions = {
     trim: true,
 
-    replace: (domNode) => {
-      if (domNode.name === 'html') {
-        return (
-          <>
-            {domToReact(domNode.children, options)}
-          </>
-        )
-      }
-
-      if (domNode.name === 'head') {
-        return (
-          <Head>
-            {domToReact(domNode.children, headOptions)}
-          </Head>
-        )
-      }
-
-      if (domNode.name === 'body') {
-        return (
-          <>
-            {domToReact(domNode.children, options)}
-          </>
-        )
-      }
-
+    replace: (domNode: Element) => {
       if (domNode.attribs?.id === 'cc-title') {
         return <>{t('ASCII Player')}</>
       }
 
-      if (domNode.attribs?.id === 'cc-nav-brand') {
+      if (domNode.attribs?.href === '%brand_link%') {
         delete domNode.attribs.href
         return (
           <Link shallow href="/" {...attributesToProps(domNode.attribs)}>
-            {domToReact(domNode.children, options)}
+            {domToReact(domNode.children, bodyOptions)}
           </Link>
         )
       }
@@ -95,7 +71,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
               ...attributesToProps(domNode.attribs),
               onClick: () => globalThis.nightswitch()
             },
-            domToReact(domNode.children, options)
+            domToReact(domNode.children, bodyOptions)
           )}
         </>)
       }
@@ -130,6 +106,36 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
               {children}
             </IconParkProvider>
           </AntConfigProvider>
+        )
+      }
+    }
+  }
+
+  const options = {
+    trim: true,
+
+    replace: (domNode: Element) => {
+      if (domNode.name === 'html') {
+        return (
+          <>
+            {domToReact(domNode.children, options)}
+          </>
+        )
+      }
+
+      if (domNode.name === 'head') {
+        return (
+          <Head>
+            {domToReact(domNode.children, headOptions)}
+          </Head>
+        )
+      }
+
+      if (domNode.name === 'body') {
+        return (
+          <>
+            {domToReact(domNode.children, bodyOptions)}
+          </>
         )
       }
     }

@@ -1,4 +1,3 @@
-import { debounce } from 'lodash'
 import io from 'socket.io-client'
 
 import { FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
@@ -370,12 +369,12 @@ const getPlayerWorker = (
       socket.disconnect()
     }
 
-    const netErrHandler = debounce((): void => {
+    const netErrHandler = (): void => {
       errorHandler('Network error, playback has been suspended.')
       playingHandler(false)
-    }, 200, { leading: true, trailing: false })
+    }
 
-    const audioErrHandler = debounce((): void => {
+    const audioErrHandler = (): void => {
       if (audio.current == null) { return }
       playingHandler(false)
       audio.current.pause()
@@ -386,7 +385,7 @@ const getPlayerWorker = (
       )
 
       audio.current.currentTime = lastSetAudioTime
-    }, 200, { leading: true, trailing: false })
+    }
 
     const syncAudio = (): void => {
       const virtualStartTime = playStartTime - interframeTime * firstFrame

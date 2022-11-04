@@ -14,8 +14,6 @@ ranks-maker: $(RANKS_MAKER_BIN)
 
 $(NODE_MODULE_BIN) : $(SAAM_REQUIRED_FILES) cppsrc/wrapper@node.cc
 	CXX=$(CXX) node-gyp rebuild
-	find build -type f,l -not -path '$(NODE_MODULE_BIN)' -not -path '$(STDOUT_TOOL_BIN)' -not -path '$(RANKS_MAKER_BIN)' -delete
-	find build -type d -not -path 'build' -not -path 'build/Release' -not -path 'build/stdout-tool' -delete
 
 $(STDOUT_TOOL_BIN) : $(SAAM_REQUIRED_FILES) cppsrc/wrapper@stdout.cc
 	mkdir -p ./build/stdout-tool

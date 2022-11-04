@@ -10,10 +10,10 @@
 <link rel="icon" href="/ax/saam/favicon.svg" type="image/svg+xml">
 {%- endblock -%}
 
-{%- block nav_mainlink -%}<!-- handled in AppLayout.tsx -->{%- endblock -%}
+{%- block nav_mainlink -%}%brand_link%{%- endblock -%}
 
 {%- block nav_title -%}
-<span id="cc-title"><!-- handled in AppLayout.tsx --></span>
+<slot id="cc-title"><!-- handled in AppLayout.tsx --></slot>
 {%- endblock -%}
 
 {%- block head -%}
@@ -21,7 +21,7 @@
 
 {%- block navbutton -%}
 <div class="dropdown">
-  <button class="btn btn-sm dropdown-toggle" id="cc-language-switch" data-bs-toggle="dropdown" aria-expanded="false">🌐</button>
+  <button class="btn btn-sm dropdown-toggle" id="cc-language-switch" data-bs-toggle="dropdown" aria-expanded="false" type="button">🌐</button>
   <div class="dropdown-menu dropdown-menu-right" id="cc-language-menu"></div>
 </div>
 {%- endblock -%}

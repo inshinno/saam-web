@@ -24,7 +24,7 @@
 
 @media (min-width: 769px) {
   .topBarContent {
-    padding-inline: calc(28px + 2rem + 3pt + 5vw);
+    padding-inline: max(28px + 2rem + 3pt + 5vw, 50% - 300pt);
   }
 
   .animate18 {
@@ -34,7 +34,8 @@
 }
 
 .introTypography {
-  margin-block: 3.2rem 3.6rem;
+  margin-top: clamp(3.2rem, 4.224vw, 4.608rem);
+  margin-bottom: clamp(4rem, 5.28vw, 5.76rem);
 
   :global {
     .ant-typography {
@@ -43,9 +44,8 @@
   }
 
   .introTitle {
-    margin-block: 1.8rem;
-    font-size: 25pt;
-    font-weight: 500;
+    margin-block: clamp(1.8rem, 2.376vw, 2.592rem);
+    font-size: clamp(25pt, 2.75vw, 36pt);
     color: #8eaadb;
 
     strong {
@@ -97,7 +97,7 @@
 
 .aifTorch,
 .aifTorchEdge {
-  background: url(/ax/saam/101931029_p0.min.png) center no-repeat fixed;
+  background: url(/ax/saam/101931029_p0.min.webp) center no-repeat fixed;
   background-size: cover;
   transition: opacity .4s;
 }

@@ -23,27 +23,23 @@ const Intro: React.FC = () => {
 
   return (
     <>
-    <TopBarLayout
-      topBar={<TopBar />}
-      topBarWrapperClass={styles.topBarWrapper}
-      topBarContentClass={styles.topBarContent}
-    >
-      {coverAif != null && (
-        <ImageFrame
-          className={styles.aif}
-          aifData={coverAif}
-          fitCover
-        />
-      )}
-      <Spotlight />
-    </TopBarLayout>
-    <Head>
-      <style>{`
-        body {
-          background-color: #1f2430 !important;
-        }
-      `}</style>
-    </Head>
+      <TopBarLayout
+        topBar={<TopBar />}
+        topBarWrapperClass={styles.topBarWrapper}
+        topBarContentClass={styles.topBarContent}
+      >
+        {coverAif != null && (
+          <ImageFrame
+            className={styles.aif}
+            aifData={coverAif}
+            fitCover
+          />
+        )}
+        <Spotlight />
+      </TopBarLayout>
+      <Head>
+        <style>{'body { background-color: #1f2430 !important }'}</style>
+      </Head>
     </>
   )
 }

@@ -6,7 +6,7 @@ import {
   FullScreenTwo, Loading, MovieBoard, OffScreenTwo, Pause, PlayOne
 } from '@icon-park/react'
 
-import { Trans } from 'react-i18next'
+import { Trans } from 'next-i18next'
 
 import { FpsReason, PlayerStats } from '..'
 import { CatalogPair } from '../../../service/responses'

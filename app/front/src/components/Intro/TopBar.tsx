@@ -2,11 +2,11 @@ import React, { ReactNode, useEffect, useState } from 'react'
 
 import { Divider, Space, Tooltip, Typography } from 'antd'
 import { Trans } from 'next-i18next'
-import Link from 'next/link'
 
 import Animate18 from './Animate18'
 
 import styles from './index.module.scss'
+import UnderConstruction from './UnderConstruction'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -50,15 +50,10 @@ const TopBar: React.FC = () => {
           {isSmall
             ? <Trans ns="intro">A list of all uploaded video clips is in the drawer above, ready for playback. </Trans>
             : <Trans ns="intro">A list of all uploaded video clips is in the right drawer, ready for playback. </Trans>
-          }<Text mark onClick={(e) => e != null && (e.currentTarget.style.display = 'none')}><br />{'// UNDER CONSTRUCTION'} <Link
-            shallow
-            href={{
-              pathname: '/display/[id]',
-              query: { id: 3 }
-            }}
-          >
-            test🥮
-          </Link></Text>
+          }
+        </Paragraph>
+        <Paragraph>
+          <UnderConstruction />
         </Paragraph>
         <Paragraph>
           <Text type="secondary"><small>

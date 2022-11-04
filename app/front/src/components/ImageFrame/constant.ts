@@ -1,5 +1,5 @@
 const AifFont = {
-  path: '/ax/saam/linux_drdos8x16.psfu.png',
+  path: '/ax/saam/linux_drdos8x16.psfu.webp',
   width: 8,
   height: 16
 }

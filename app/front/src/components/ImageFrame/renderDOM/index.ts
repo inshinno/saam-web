@@ -67,7 +67,7 @@ const colorAifToSVG = (aif: AIF, svg: HTMLElement): void => {
   const buf = new Uint8Array(data)
   const space = ' '.charCodeAt(0)
 
-  const fontWidth = 6
+  const fontWidth = 6.515
   const fontHeight = 12
 
   svg.innerHTML = ''

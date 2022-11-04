@@ -1,3 +1,5 @@
-#!/bin/sh
+#!/bin/bash
 
-cat ~/site/app/template/cc-t.html > ~/services/saam/app/front/src/imports/cc_template/cc-t.html
+script_dir=$(dirname $(realpath $BASH_SOURCE[0]))
+
+cat ~/site/app/template/cc-t.html > ${script_dir}/cc-t.html

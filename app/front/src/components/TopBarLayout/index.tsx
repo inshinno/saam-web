@@ -1,6 +1,4 @@
-import React, { ReactNode, useRef } from 'react'
-
-import useResizeObserver from '@react-hook/resize-observer'
+import React, { ReactNode, useEffect, useRef } from 'react'
 
 import { useAppContext } from '../AppContext'
 
@@ -20,12 +18,18 @@ const TopBarLayout: React.FC<TopBarLayoutProps> = ({
 
   const topBarRef = useRef<HTMLDivElement>(null)
 
-  useResizeObserver(topBarRef, entry => {
-    const clientRect = entry.target.getBoundingClientRect()
-    updateContext({
-      topBarHeight: clientRect.height
+  useEffect(() => {
+    const topBarNode = topBarRef.current
+    if (topBarNode == null) return
+
+    const resizeObserver = new ResizeObserver((entry) => {
+      const clientRect = entry[0].target.getBoundingClientRect()
+      updateContext({ topBarHeight: clientRect.height })
     })
-  })
+
+    resizeObserver.observe(topBarNode)
+    return () => resizeObserver.disconnect()
+  }, [])
 
   return (
     <div className={styles.contentArea}>

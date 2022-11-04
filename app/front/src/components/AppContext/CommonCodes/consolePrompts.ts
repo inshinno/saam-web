@@ -16,6 +16,8 @@ const printLatestPrompts = (): void => {
   const { context } = useAppContext()
   const { sentConsoleMsgLanguages } = context
 
+  if (typeof t !== 'function') return // Client-side error occured
+
   for (const [i, thisRoutes] of Object.entries(ConsolePromptRoutes)) {
     const thisId = i as keyof typeof ConsolePromptRoutes
     const thisSentLanguages = sentConsoleMsgLanguages[thisId] ?? []

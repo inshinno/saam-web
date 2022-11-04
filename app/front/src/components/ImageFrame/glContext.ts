@@ -3,7 +3,7 @@ import { AifBackground } from './constant'
 import { FRAGMENT_SHADER_SOURCE, VERTEX_SHADER_SOURCE } from './glsl'
 
 export interface GlContext {
-  gl: WebGLRenderingContext
+  gl: WebGL2RenderingContext
   program: WebGLProgram
 
   positionAttribLocation: number
@@ -111,7 +111,7 @@ const loadTexture = (gl: WebGLRenderingContext, onTextureUpdate: () => void, url
 }
 
 const initGlContext = (canvas: HTMLCanvasElement, onTextureUpdate: () => void): GlContext => {
-  const gl = canvas.getContext('webgl', { antialias: false })
+  const gl = canvas.getContext('webgl2', { antialias: false })
   if (gl == null) {
     throw new Error('Unable to initialize WebGL. Your browser may not support it.')
   }

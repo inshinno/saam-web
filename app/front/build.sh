@@ -40,6 +40,8 @@ PATH=$(realpath node_modules/.bin):$PATH
 
 # build
 
+rm -rf .next
+
 # export ANALYZE=true
 
 next build

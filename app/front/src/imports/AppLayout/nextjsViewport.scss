@@ -3,6 +3,10 @@
   flex-direction: column;
   height: 100vh;
 
+  .navbar {
+    flex-shrink: 0;
+  }
+
   .ant-spin-nested-loading {
     flex: 1 0 auto;
   

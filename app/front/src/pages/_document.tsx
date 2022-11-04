@@ -34,6 +34,13 @@ const Document: React.FC = () => {
         </Head>
       }
 
+      if (
+        domNode.name === 'link' && domNode.attribs.rel === 'stylesheet' &&
+        ['/ex/bootstrap-material-design.min.css', '/cc.css'].includes(domNode.attribs.href)
+      ) {
+        return <></> // Handled in _app.tsx
+      }
+
       if (['title', 'meta'].includes(domNode.name)) {
         return <></>
       }

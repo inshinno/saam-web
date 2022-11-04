@@ -13,7 +13,17 @@ const UnderConstruction: React.FC = () => (
     style={{ textTransform: 'uppercase' }}
   >
     {' // '}
-    {' Under Construction '}
+    {' 🛠️ Under Construction 🛠️ '}
+    {' [ '}
+    <Link
+      shallow
+      href={{
+        pathname: '/display/[id]',
+        query: { id: 0 }
+      }}
+    >
+      {' 💮 '}
+    </Link>
     <Link
       shallow
       href={{
@@ -21,8 +31,30 @@ const UnderConstruction: React.FC = () => (
         query: { id: 1 }
       }}
     >
-      {' [ test👑 ] '}
+      {' 👑 '}
     </Link>
+    <Link
+      shallow
+      href={{
+        pathname: '/display/[id]',
+        query: { id: 2 }
+      }}
+    >
+      {' 🚉 '}
+    </Link>
+    <Link
+      shallow
+      href={{
+        pathname: '/display/[id]',
+        query: { id: 3 }
+      }}
+    >
+      {' 🥮 '}
+    </Link>
+    {' ] '}
+    <Text keyboard>
+      {'F12'}
+    </Text>
     {' // '}
   </Text>
 )

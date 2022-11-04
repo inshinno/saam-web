@@ -20,21 +20,23 @@
 }
 
 @font-face {
-  font-family: 'Din Medium';
-  src: local('Din Medium'),
+  font-family: 'Din';
+  src: local('Din'),
     url('/ax/saam/fonts/DIN-Medium.ttf') format('truetype');
   font-display: swap;
+  font-weight: 500;
 }
 
 
 .introTypography {
   .introTitle {
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-family: 'Gill Sans', Gill Sans MT, Calibri, Trebuchet MS, sans-serif;
     font-weight: 500;
   }
 
   .introTitle:lang(de) {
-    font-family: 'Din Medium', Arial, sans-serif;
+    font-family: 'Din', Arial, sans-serif;
+    hyphens: auto;
   }
 
   .introTitle:lang(zh) {
@@ -42,6 +44,6 @@
   }
 
   .introTitle:lang(ja) {
-    font-family: 'Hina Mincho', 'Yu Mincho', serif;
+    font-family: 'Hina Mincho', Yu Mincho, serif;
   }
 }

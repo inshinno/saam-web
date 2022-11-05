@@ -319,7 +319,7 @@ mark {
   line-height: 0;
   text-align: center;
   text-transform: none;
-  vertical-align: 0.125em;
+  vertical-align: -0.125em;
   text-rendering: optimizelegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -5818,7 +5818,7 @@ div.ant-typography-edit-content.ant-typography-rtl {
   line-height: 0;
   text-align: center;
   text-transform: none;
-  vertical-align: 0.125em;
+  vertical-align: -0.125em;
   text-rendering: optimizelegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -10995,7 +10995,4 @@ div.ant-typography-edit-content.ant-typography-rtl {
 :where([data-theme="dark"]) .ant-typography-rtl.ant-typography ol li {
   margin: 0 20px 0 0;
   padding: 0 4px 0 0;
-}
-.ant-btn.ant-btn-loading {
-  line-height: 0;
 }

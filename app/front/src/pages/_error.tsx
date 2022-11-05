@@ -9,7 +9,10 @@ const Error: React.FC = () => (
     alignItems: 'center',
     justifyContent: 'center'
   }}>
-    Application error: a client-side exception has occurred (see the browser console for more information).
+    {
+      'Application error: a client-side exception has occurred ' +
+      '(see the browser console for more information).'
+    }
   </p>
 )
 

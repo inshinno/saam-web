@@ -32,10 +32,8 @@ const channelFn = (
   } else {
     httpSocket.server.io = (
       new SocketServer(httpSocket.server, {
-        path: '/ax/saam/api/channel-s',
-        cors: {
-          origin: 'https://strear.cc'
-        }
+        path: '/ax/saam/api/channel-s'
+        // cors handled in the outside nginx server
       })
     ) as SocketServerWithId
     httpSocket.server.io.ioID = (Math.random() * 0x7fffffff | 0).toString(16)

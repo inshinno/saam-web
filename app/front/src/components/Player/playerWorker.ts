@@ -1,4 +1,5 @@
 import io from 'socket.io-client'
+import pako from 'pako'
 
 import { FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
 import { CatalogPair, ServerFirstFrame } from '../../service/responses'
@@ -21,6 +22,12 @@ export interface WorkerCalls {
 }
 
 type ReactSet<T> = React.Dispatch<React.SetStateAction<T>>
+
+const evalCompressedSize = async (buf: ArrayBuffer): Promise<number> => {
+  return await new Promise(resolve => {
+    resolve(pako.deflate(new Uint8Array(buf)).byteLength)
+  })
+}
 
 const getPlayerWorker = (
   record: CatalogPair,
@@ -64,7 +71,7 @@ const getPlayerWorker = (
     let currentPing = 0
     let avgAnsTime = 0
     let avgRenderTime = 0
-    let bitrate = 0
+    let calcBitrate: () => Promise<number> = async () => 0
     let sizeChangingFrame = 0
     let firstFrame = ServerFirstFrame
     let fps = 0
@@ -112,13 +119,6 @@ const getPlayerWorker = (
 
       if (thisReqTime != null && currentPing !== 0) {
         const responseTime = Date.now()
-        bitrate = (
-          bitrate === 0
-            ? buf.byteLength * 8 / ((responseTime - thisReqTime + 1) / 1000)
-            : bitrate * 0.2 + (
-              buf.byteLength * 8 / ((responseTime - thisReqTime + 1) / 1000)
-            ) * 0.8
-        )
         avgAnsTime = (
           avgAnsTime === 0
             ? responseTime - thisReqTime - currentPing
@@ -126,6 +126,16 @@ const getPlayerWorker = (
               responseTime - thisReqTime - currentPing
             ) * 0.8
         )
+
+        if (
+          Date.now() - lastUpdateStatsTime > StatsUpdateInterval / 2
+        ) {
+          const ansT = (responseTime - thisReqTime + 1) / 1000
+          calcBitrate = async () => {
+            const compressedBytes = await evalCompressedSize(buf)
+            return (compressedBytes * 8 / ansT)
+          }
+        }
       }
     }
 
@@ -302,7 +312,7 @@ const getPlayerWorker = (
       avgRenderTime = 0
       pastFrameCount = 0
       lastUpdateStatsTime = 0
-      bitrate = 0
+      calcBitrate = async () => 0
       screenSize = null
       reqTime.length = 0
       frameQueue.length = 0
@@ -341,16 +351,11 @@ const getPlayerWorker = (
 
     setPreparing(true)
     firstPlayInject()
-    void fetch(
-      'https://srv.strear.cc/ax/saam/api/channel-s',
-      { mode: 'no-cors' }
-    )
     const socket = io(
       'srv.strear.cc',
       {
         path: '/ax/saam/api/channel-s',
-        query: { videoId: record.id },
-        transports: ['websocket']
+        query: { videoId: record.id }
       }
     )
     socket.on('r', onResponsed)
@@ -512,6 +517,25 @@ const getPlayerWorker = (
       followAudioStart()
     }
 
+    const refreshStats = async (): Promise<void> => {
+      let bitrate = 0
+
+      try {
+        bitrate = await calcBitrate()
+      } catch { }
+
+      setStats({
+        frameNumber: currentFrame,
+        fps,
+        fpsReason,
+        bitrate,
+        audioDrift,
+        skippedFrames: currentFrame - firstFrame + 1 - pastFrameCount,
+        ping: currentPing
+      })
+      lastUpdateStatsTime = Date.now()
+    }
+
     const feedCycle = (): void => {
       const frameToPresent = (
         Math.floor((Date.now() - playStartTime) / interframeTime + firstFrame)
@@ -595,16 +619,7 @@ const getPlayerWorker = (
         Date.now() - lastUpdateStatsTime > StatsUpdateInterval ||
         nextFeedInterval == null
       ) {
-        setStats({
-          frameNumber: currentFrame,
-          fps,
-          fpsReason,
-          bitrate,
-          audioDrift,
-          skippedFrames: currentFrame - firstFrame + 1 - pastFrameCount,
-          ping: currentPing
-        })
-        lastUpdateStatsTime = Date.now()
+        void refreshStats()
       }
     }
   }

@@ -5,10 +5,9 @@
   "license": "MIT",
   "private": true,
   "browserslist": [
-    ">0.3%",
-    "not ie 11",
-    "not dead",
-    "not op_mini all"
+    "last 2 versions",
+    "last 2 years",
+    "not dead"
   ],
   "scripts": {
     "dev": "next dev",

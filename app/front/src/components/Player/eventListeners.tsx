@@ -10,7 +10,7 @@ const listenersHook = (
       const aifBoundary = document.getElementById('aifBoundary')
       void aifBoundary?.requestFullscreen()
         .then(() => {
-          screen.orientation.lock('landscape').catch(undefined)
+          screen.orientation.lock('landscape').catch(() => {})
         })
     }
   }

@@ -1,5 +1,5 @@
 const AifFont = {
-  path: '/ax/saam/linux_drdos8x16.psfu.webp',
+  path: '/ax/saam/ibm_vga_8x16.webp',
   width: 8,
   height: 16
 }

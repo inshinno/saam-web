@@ -55,7 +55,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (domNode.attribs?.href === '%brand_link%') {
         delete domNode.attribs.href
         return (
-          <Link shallow href="/" {...attributesToProps(domNode.attribs)}>
+          <Link href="/" {...attributesToProps(domNode.attribs)}>
             {domToReact(domNode.children, bodyOptions)}
           </Link>
         )

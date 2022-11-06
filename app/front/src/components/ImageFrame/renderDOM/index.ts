@@ -76,7 +76,7 @@ const colorAifToSVG = (aif: AIF, svg: HTMLElement): void => {
   svg.setAttribute('width', '100%')
   svg.setAttribute('height', '100%')
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
-  svg.setAttribute('style', 'background-color:#1F2430')
+  svg.setAttribute('style', 'background-color:#1f2430')
   svg.appendChild(text)
   text.setAttribute('font-family', '"Nouveau IBM",monospace')
   text.setAttribute('font-size', `${fontHeight}px`)

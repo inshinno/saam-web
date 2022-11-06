@@ -15,42 +15,46 @@ const UnderConstruction: React.FC = () => (
     {' // '}
     {' 🛠️ Under Construction 🛠️ '}
     {' [ '}
-    <Link
-      shallow
-      href={{
-        pathname: '/display/[id]',
-        query: { id: 0 }
-      }}
-    >
-      {' 💮 '}
-    </Link>
-    <Link
-      shallow
-      href={{
-        pathname: '/display/[id]',
-        query: { id: 1 }
-      }}
-    >
-      {' 👑 '}
-    </Link>
-    <Link
-      shallow
-      href={{
-        pathname: '/display/[id]',
-        query: { id: 2 }
-      }}
-    >
-      {' 🚉 '}
-    </Link>
-    <Link
-      shallow
-      href={{
-        pathname: '/display/[id]',
-        query: { id: 3 }
-      }}
-    >
-      {' 🥮 '}
-    </Link>
+    {(
+      <>
+        <Link
+          prefetch={false}
+          href={{
+            pathname: '/display/[id]',
+            query: { id: 0 }
+          }}
+        >
+          {' 💮 '}
+        </Link>
+        <Link
+          prefetch={false}
+          href={{
+            pathname: '/display/[id]',
+            query: { id: 1 }
+          }}
+        >
+          {' 👑 '}
+        </Link>
+        <Link
+          prefetch={false}
+          href={{
+            pathname: '/display/[id]',
+            query: { id: 2 }
+          }}
+        >
+          {' 🚉 '}
+        </Link>
+        <Link
+          prefetch={false}
+          href={{
+            pathname: '/display/[id]',
+            query: { id: 3 }
+          }}
+        >
+          {' 🥮 '}
+        </Link>
+      </>
+    )}
     {' ] '}
     <Text keyboard>
       {'F12'}

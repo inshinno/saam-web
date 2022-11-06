@@ -66,10 +66,10 @@ const TopBar: React.FC = () => {
               <Trans ns="intro">LibreJS Compatible</Trans>
               <Trans ns="intro">
                 Cover image <a
-                  href="https://pixiv.net/artworks/101931029"
+                  href="https://pixiv.net/artworks/100879197"
                   rel="noreferer noreferrer"
                   target="_blank"
-                >by @mer_murmure</a>
+                >by @nishina_hima</a>
               </Trans>
             </Space>
           </small></Text>

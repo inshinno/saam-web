@@ -17,6 +17,7 @@ module.exports = withBundleAnalyzer({
   i18n,
 
   compress: false, // nginx handles compression
+  poweredByHeader: false,
 
   webpack: (config) => {
     config.module.rules = config.module.rules.concat([

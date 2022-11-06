@@ -12,8 +12,9 @@ const Spotlight: React.FC = () => {
       const body = document.documentElement
 
       const enterHandler = (x: number, y: number): void => {
-        mn.style.clipPath = `circle(12rem at ${x}px ${y}px`
-        en.style.clipPath = `circle(20rem at ${x}px ${y}px`
+        const topOffset = mn.offsetTop // navbar
+        mn.style.clipPath = `circle(12rem at ${x}px ${y - topOffset}px`
+        en.style.clipPath = `circle(20rem at ${x}px ${y - topOffset}px`
         mn.style.opacity = '1'
         en.style.opacity = '0.6'
       }

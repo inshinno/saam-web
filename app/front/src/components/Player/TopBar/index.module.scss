@@ -21,6 +21,11 @@
 
     .ant-card-cover {
       position: relative;
+
+      .ant-spin-container {
+        max-height: 360px;
+        overflow: hidden auto;
+      }
     }
 
     .ant-popover-inner,

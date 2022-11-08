@@ -15,6 +15,7 @@ import styles from './index.module.scss'
 interface SettingsProps {
   preparing: boolean
   audioReady: boolean
+  audioExists: boolean
   unmuted: boolean
   setUnmuted: (val: boolean) => void
   colorOn: boolean
@@ -22,37 +23,39 @@ interface SettingsProps {
   colorOnToggling: boolean
   crtEffectOn: boolean
   setCrtEffectOn: (val: boolean) => void
-  subtitleEnabled: boolean
+  subtitleExists: boolean
   subtitlesOn: boolean
   setSubtitlesOn: (val: boolean) => void
 }
 
 const Settings: React.FC<SettingsProps> = ({
-  unmuted, audioReady, setUnmuted,
+  unmuted, audioReady, audioExists, setUnmuted,
   colorOn, colorOnToggling, setColorOn,
   crtEffectOn, setCrtEffectOn,
-  subtitlesOn, setSubtitlesOn, subtitleEnabled,
+  subtitlesOn, setSubtitlesOn, subtitleExists,
   preparing
 }) => (
   <Popover
     content={
       <div className={styles.switches}>
-        <Space align="baseline">
-          <Switch
-            checkedChildren={<Music />}
-            unCheckedChildren={<VolumeMute />}
-            checked={unmuted}
-            loading={!audioReady}
-            onChange={(checked) => setUnmuted(checked)}
-            size="small"
-            disabled={preparing}
-          />
-          {
-            audioReady && unmuted
-              ? <><Trans ns="play">Audio on</Trans></>
-              : <><Trans ns="play">Muted</Trans></>
-          }
-        </Space>
+        {audioExists && (
+          <Space align="baseline">
+            <Switch
+              checkedChildren={<Music />}
+              unCheckedChildren={<VolumeMute />}
+              checked={unmuted}
+              loading={!audioReady}
+              onChange={(checked) => setUnmuted(checked)}
+              size="small"
+              disabled={preparing}
+            />
+            {
+              audioReady && unmuted
+                ? <><Trans ns="play">Audio on</Trans></>
+                : <><Trans ns="play">Muted</Trans></>
+            }
+          </Space>
+        )}
 
         <Space align="baseline">
           <Switch
@@ -87,21 +90,23 @@ const Settings: React.FC<SettingsProps> = ({
           }
         </Space>
 
-        <Space align="baseline">
-          <Switch
-            checkedChildren={<AlignTextBottomOne />}
-            unCheckedChildren={<AlignmentVerticalRight />}
-            checked={subtitlesOn && subtitleEnabled}
-            onChange={(checked) => setSubtitlesOn(checked)}
-            size="small"
-            disabled={preparing || !subtitleEnabled}
-          />
-          {
-            subtitlesOn && subtitleEnabled
-              ? <><Trans ns="play">Subtitles on</Trans></>
-              : <><Trans ns="play">Subtitles off</Trans></>
-          }
-        </Space>
+        {subtitleExists && (
+          <Space align="baseline">
+            <Switch
+              checkedChildren={<AlignTextBottomOne />}
+              unCheckedChildren={<AlignmentVerticalRight />}
+              checked={subtitlesOn && subtitleExists}
+              onChange={(checked) => setSubtitlesOn(checked)}
+              size="small"
+              disabled={preparing}
+            />
+            {
+              subtitlesOn && subtitleExists
+                ? <><Trans ns="play">Subtitles on</Trans></>
+                : <><Trans ns="play">Subtitles off</Trans></>
+            }
+          </Space>
+        )}
       </div>
     }
     placement="bottomLeft"

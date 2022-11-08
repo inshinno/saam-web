@@ -38,7 +38,7 @@
 .negativeLikes {
   position: relative;
   left: calc(50% - 12px);
-  margin: 2px 0 !important;
+  margin: 2px;
 }
 
 .like {
@@ -92,4 +92,5 @@
 
 .deleteBtn {
   float: right;
+  margin-inline-start: 4px;
 }

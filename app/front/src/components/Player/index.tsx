@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { message } from 'antd'
 import { useTranslation } from 'next-i18next'
@@ -66,8 +66,10 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   const subtitleArray = useMemo(() => parseSubtitle(subtitle), [subtitle])
   const [currentSubtitle, setCurrentSubtitle] = useState<string>()
 
+  // audio = undefined: server audio not exist;
+  // audio = null: server audio not loaded.
+  const audio: MutableRefObject<HTMLAudioElement | null | undefined> = useRef(null)
   const [audioReady, setAudioReady] = useState(false)
-  const audio = useRef<HTMLAudioElement>(null)
 
   const [errorMessage, setErrorMessage] = useState<string>()
 
@@ -90,16 +92,20 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   }, [errorMessage])
 
   useEffect(() => {
-    workerCalls?.closureStatesHandler({ playing, audioReady, colorOn, unmuted })
-  }, [playing, audioReady, colorOn, unmuted])
-
-  useEffect(() => {
     updateContext({
       title: record.catalog.name
     })
   }, [])
 
   useEffect(listenersHook(aifRef), [])
+
+  useEffect(() => {
+    const a = audio.current
+    setAudioReady((a?.readyState ?? 0) >= 3) // HAVE_FUTURE_DATA
+    return () => {
+      if (a != null) a.srcObject = null
+    }
+  }, [])
 
   const playerWorker = useCallback(
     getPlayerWorker(
@@ -111,6 +117,10 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
     [record, subtitleArray]
   )
 
+  useEffect(() => {
+    workerCalls?.closureStatesHandler({ playing, audioReady, colorOn, unmuted })
+  }, [playing, audioReady, colorOn, unmuted])
+
   const playingHandler = useCallback(
     (play: boolean): void => {
       setPlaying(play)
@@ -120,41 +130,46 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
         void playerWorker({ playing: play, audioReady, colorOn, unmuted })
       }
     },
-    [workerCalls, playerWorker]
+    [workerCalls, playerWorker, audioReady, colorOn, unmuted]
   )
-
-  useEffect(() => {
-    const a = audio.current
-    setAudioReady((a?.readyState ?? 0) >= 3) // HAVE_FUTURE_DATA
-    return () => {
-      if (a != null) a.srcObject = null
-    }
-  }, [])
 
   return (
     <TopBarLayout
       topBar={
         <>
           <audio
-            preload="auto"
+            ref={useCallback((node: HTMLAudioElement | null) => {
+              if (audio.current !== undefined) {
+                // manually load here, to make sure the onError listener below is called
+                node?.load()
+                audio.current = node
+              }
+            }, [])}
+            preload="none" // loaded only once, in the ref above
             loop={false}
-            onLoadedMetadata={() => { setAudioReady(true) }}
-            onCanPlay={() => { setAudioReady(true) }}
-            onWaiting={() => { setAudioReady(false) }}
-            onPlay={() => {
+            onLoadedMetadata={useCallback(() => { setAudioReady(true) }, [])}
+            onCanPlay={useCallback(() => { setAudioReady(true) }, [])}
+            onWaiting={useCallback(() => { setAudioReady(false) }, [])}
+            onPlay={useCallback(() => {
               if (!preparing) playingHandler(true)
-            }}
-            onPause={() => {
+            }, [preparing])}
+            onPause={useCallback(() => {
               if (!preparing) playingHandler(false)
-            }}
+            }, [preparing])}
             className={styles.hiddenAudio}
-            ref={audio}
           >
             <source
               src={`/ax/saam/api/audio/${encodeURIComponent(record.id)}`}
               type="audio/mpeg"
+              onError={useCallback(() => {
+                if (!audioReady) {
+                  audio.current = undefined
+                  setAudioReady(true)
+                }
+              }, [audioReady])}
             />
           </audio>
+
           <TopBar
             {...{
               aifRef,
@@ -178,6 +193,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               ),
               sizeChanging,
               audioReady,
+              audioExists: audio.current != null,
               unmuted,
               setUnmuted: useCallback((val) => {
                 setUnmuted(val)
@@ -194,7 +210,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
               colorOnToggling,
               crtEffectOn,
               setCrtEffectOn,
-              subtitleEnabled: subtitleArray != null,
+              subtitleExists: subtitleArray != null,
               subtitlesOn,
               setSubtitlesOn,
               aif,
@@ -219,11 +235,11 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
           ref={aifRef}
           aifData={aif}
           renderTimer={workerCalls?.renderTimer}
-          onResize={(newSize) => {
+          onResize={useCallback((newSize: ImageFrameSizes) => {
             if (Object.keys(newSize).some(key => newSize[key] !== canvasSizes?.[key])) {
               setCanvasSizes(newSize)
             }
-          }}
+          }, [])}
           crtEffect={crtEffectOn}
         />
         {(canvasSizes != null) && (

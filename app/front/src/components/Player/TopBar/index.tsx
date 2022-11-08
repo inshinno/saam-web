@@ -31,6 +31,7 @@ interface TopBarProps {
   zoomInEnabled: boolean
   sizeChanging: boolean
   audioReady: boolean
+  audioExists: boolean
   unmuted: boolean
   setUnmuted: (val: boolean) => void
   colorOn: boolean
@@ -38,7 +39,7 @@ interface TopBarProps {
   colorOnToggling: boolean
   crtEffectOn: boolean
   setCrtEffectOn: (val: boolean) => void
-  subtitleEnabled: boolean
+  subtitleExists: boolean
   subtitlesOn: boolean
   setSubtitlesOn: (val: boolean) => void
   aif: AIF | undefined
@@ -50,8 +51,9 @@ const TopBar: React.FC<TopBarProps> = ({
   aifRef, record,
   playing, setPlaying, preparing,
   zoomOut, zoomIn, zoomOutEnabled, zoomInEnabled, sizeChanging,
-  audioReady, unmuted, setUnmuted, colorOn, setColorOn, colorOnToggling,
-  crtEffectOn, setCrtEffectOn, subtitleEnabled, subtitlesOn, setSubtitlesOn,
+  audioReady, audioExists, unmuted, setUnmuted,
+  colorOn, setColorOn, colorOnToggling, crtEffectOn, setCrtEffectOn,
+  subtitleExists, subtitlesOn, setSubtitlesOn,
   aif, stats, fpsReason
 }) => {
   const [sizeObserver, setSizeObserver] = useState<ResizeObserver>()
@@ -184,6 +186,7 @@ const TopBar: React.FC<TopBarProps> = ({
               {...{
                 unmuted,
                 audioReady,
+                audioExists,
                 setUnmuted,
                 colorOn,
                 colorOnToggling,
@@ -192,15 +195,15 @@ const TopBar: React.FC<TopBarProps> = ({
                 setCrtEffectOn,
                 subtitlesOn,
                 setSubtitlesOn,
-                subtitleEnabled,
+                subtitleExists,
                 preparing
               }}
             />
           ), [
-            unmuted, audioReady, setUnmuted,
+            unmuted, audioReady, audioExists, setUnmuted,
             colorOn, colorOnToggling, setColorOn,
             crtEffectOn, setCrtEffectOn,
-            subtitlesOn, setSubtitlesOn, subtitleEnabled,
+            subtitlesOn, setSubtitlesOn, subtitleExists,
             preparing
           ])}
 

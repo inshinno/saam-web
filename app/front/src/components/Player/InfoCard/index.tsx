@@ -95,15 +95,27 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
                   className={styles.deleteBtn}
                 />
               </Popconfirm>
-              <Trans ns="play">
-                Uploaded by {
-                  catalog.uploader != null
-                    ? <Tooltip title={catalog.ip}>{{ uploader: catalog.uploader } as any}</Tooltip>
-                    : <>{{ uploader: catalog.ip }}</>
-                } on {{
-                  date: new Date(catalog.date)
-                }}
-              </Trans>
+              {
+                catalog.uploader != null
+                  ? (
+                    <Trans ns="play">
+                      Uploaded by <Tooltip title={catalog.ip}>
+                        {{ uploader: catalog.uploader } as any}
+                      </Tooltip> on {
+                        { date: new Date(catalog.date) }
+                      }
+                    </Trans>
+                    )
+                  : (
+                    <Trans ns="play">
+                      Uploaded on {
+                        { date: new Date(catalog.date) }
+                      } from {
+                        { ip: catalog.ip }
+                      }
+                    </Trans>
+                    )
+              }
             </Text>
           </>
         }

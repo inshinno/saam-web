@@ -11,7 +11,7 @@ import UnderConstruction from './UnderConstruction'
 const { Title, Paragraph, Text } = Typography
 
 const TopBar: React.FC = () => {
-  const AntDesignLink: React.FC<{ children: ReactNode }> = ({ children }) => (
+  const AntdHomepageLink: React.FC<{ children: ReactNode }> = ({ children }) => (
     <a href="https://ant.design" rel="noreferer noreferrer" target="_blank">
       <Tooltip placement="bottom" title={
         <Trans ns="intro">“The world&rsquo;s second most popular React UI Framework,” according to its homepage</Trans>
@@ -62,8 +62,6 @@ const TopBar: React.FC = () => {
               split={<Divider type="vertical" />}
               wrap
             >
-              <Trans ns="intro">Made with <AntDesignLink>Ant Design</AntDesignLink></Trans>
-              <Trans ns="intro">LibreJS Compatible</Trans>
               <Trans ns="intro">
                 Cover image <a
                   href="https://pixiv.net/artworks/100879197"
@@ -71,6 +69,8 @@ const TopBar: React.FC = () => {
                   target="_blank"
                 >by @nishina_hima</a>
               </Trans>
+              <Trans ns="intro">LibreJS Compatible</Trans>
+              <Trans ns="intro">Made with <AntdHomepageLink>Ant Design</AntdHomepageLink></Trans>
             </Space>
           </small></Text>
         </Paragraph>

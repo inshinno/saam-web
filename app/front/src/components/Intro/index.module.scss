@@ -24,7 +24,7 @@
 
 @media (min-width: 769px) {
   .topBarContent {
-    padding-inline: max(28px + 2rem + 3pt + 5vw, 50% - 300pt);
+    padding-inline: max(28px + 2rem + 3pt + 5vw, 50% - 320pt);
   }
 
   .animate18 {
@@ -45,7 +45,6 @@
 
   .introTitle {
     margin-block: clamp(1.8rem, 2.376vw, 2.592rem);
-    font-size: clamp(25pt, 2.75vw, 36pt);
     color: #8eaadb;
 
     strong {

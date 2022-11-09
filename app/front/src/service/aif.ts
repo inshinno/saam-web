@@ -1,3 +1,29 @@
+import fileToAif from '../native/file-to-aif'
+import { getServerPath } from './catalog'
+import { FirstFrameSize, ServerFirstFrame } from './responses'
+
+const loadAif = (
+  width: number, height: number, videoId: string, frame: number, monochrome: boolean
+): ArrayBuffer => (
+  fileToAif(
+    width, height, getServerPath(
+      videoId, `${Math.max(ServerFirstFrame, frame)}.jpg`
+    ), monochrome
+  )
+)
+
+const loadFirstFrame = (
+  videoId: string
+): ArrayBuffer | undefined => {
+  const aifData = loadAif(
+    FirstFrameSize[0], FirstFrameSize[1], videoId, ServerFirstFrame, false
+  )
+
+  const notBlank = new Uint32Array(aifData, 4).some(n => n !== 0x20000000)
+
+  return notBlank ? aifData : undefined
+}
+
 const aifDiff = (
   m: boolean, target: ArrayBuffer, source: ArrayBuffer
 ): ArrayBuffer | null => {
@@ -52,4 +78,4 @@ const aifDiff = (
   return ansBuffer
 }
 
-export default aifDiff
+export { FirstFrameSize, loadAif, loadFirstFrame, aifDiff }

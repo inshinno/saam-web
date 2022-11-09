@@ -11,7 +11,7 @@ import TopBarLayout from '../TopBarLayout'
 import { listenersHook } from './eventListeners'
 import getPlayerWorker, { WorkerCalls } from './playerWorker'
 import SubtitleBox from './SubtitleBox'
-import { parseSubtitle } from './SubtitleBox/pickSubtitle'
+import { parseSubtitle, pickSubtitle } from './SubtitleBox/pickSubtitle'
 import TopBar from './TopBar'
 import { colorOnSwitch, zoomIn, zoomInEnabled, zoomOut, zoomOutEnabled } from './zoomLimits'
 
@@ -20,6 +20,7 @@ import styles from './index.module.scss'
 interface PlayerProps {
   record: CatalogPair
   subtitle?: string
+  firstFrame?: AIF
 }
 
 export enum FpsReason {
@@ -43,7 +44,7 @@ export interface PlayerStats {
   ping: number
 }
 
-const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
+const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
   const [playing, setPlaying] = useState(false)
   const [preparing, setPreparing] = useState(false)
 
@@ -52,7 +53,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   const [crtEffectOn, setCrtEffectOn] = useState(false)
   const [subtitlesOn, setSubtitlesOn] = useState(true)
 
-  const [aif, setAif] = useState<AIF>()
+  const [aif, setAif] = useState<AIF | undefined>(firstFrame)
 
   const [workerCalls, setWorkerCalls] = useState<WorkerCalls>()
 
@@ -64,7 +65,9 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle }) => {
   const [stats, setStats] = useState<PlayerStats>()
 
   const subtitleArray = useMemo(() => parseSubtitle(subtitle), [subtitle])
-  const [currentSubtitle, setCurrentSubtitle] = useState<string>()
+  const [currentSubtitle, setCurrentSubtitle] = useState<string | undefined>(
+    subtitleArray != null ? pickSubtitle(0, subtitleArray) : undefined
+  )
 
   // audio = undefined: server audio not exist;
   // audio = null: server audio not loaded.

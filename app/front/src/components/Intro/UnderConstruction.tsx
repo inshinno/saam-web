@@ -53,6 +53,15 @@ const UnderConstruction: React.FC = () => (
         >
           {' 🥮 '}
         </Link>
+        <Link
+          prefetch={false}
+          href={{
+            pathname: '/display/[id]',
+            query: { id: 5 }
+          }}
+        >
+          {' 🏰 '}
+        </Link>
       </>
     )}
     {' ] '}

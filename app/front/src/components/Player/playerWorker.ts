@@ -1,8 +1,8 @@
-import io from 'socket.io-client'
 import pako from 'pako'
+import io from 'socket.io-client'
 
 import { FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
-import { CatalogPair, ServerFirstFrame } from '../../service/responses'
+import { CatalogPair, FirstFrameSize, ServerFirstFrame } from '../../service/responses'
 import { AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
 import { pickSubtitle, SubtitleCues } from './SubtitleBox/pickSubtitle'
 import { SizeChangerType, SizeType, zoomInEnabled, zoomOutEnabled } from './zoomLimits'
@@ -76,7 +76,7 @@ const getPlayerWorker = (
     let firstFrame = ServerFirstFrame
     let fps = 0
     let screenSize: SizeType | null = null
-    let maxScreenSize = { width: 160, height: 45 }
+    let maxScreenSize = { width: FirstFrameSize[0], height: FirstFrameSize[1] }
     let fpsReason = FpsReason.ORIGINAL
     let { playing, audioReady, colorOn, unmuted } = initialStates
 

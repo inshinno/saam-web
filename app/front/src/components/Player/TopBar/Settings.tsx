@@ -39,7 +39,7 @@ const Settings: React.FC<SettingsProps> = ({
     content={
       <div className={styles.switches}>
         {audioExists && (
-          <Space align="baseline">
+          <Space align="center">
             <Switch
               checkedChildren={<Music />}
               unCheckedChildren={<VolumeMute />}
@@ -57,7 +57,7 @@ const Settings: React.FC<SettingsProps> = ({
           </Space>
         )}
 
-        <Space align="baseline">
+        <Space align="center">
           <Switch
             checkedChildren={<BackgroundColor />}
             unCheckedChildren={<Contrast />}
@@ -74,7 +74,7 @@ const Settings: React.FC<SettingsProps> = ({
           }
         </Space>
 
-        <Space align="baseline">
+        <Space align="center">
           <Switch
             checkedChildren={<TvOne />}
             unCheckedChildren={<SettingComputer />}
@@ -91,7 +91,7 @@ const Settings: React.FC<SettingsProps> = ({
         </Space>
 
         {subtitleExists && (
-          <Space align="baseline">
+          <Space align="center">
             <Switch
               checkedChildren={<AlignTextBottomOne />}
               unCheckedChildren={<AlignmentVerticalRight />}

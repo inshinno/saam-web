@@ -14,6 +14,7 @@ export interface CatalogItem {
 }
 
 export const ServerFirstFrame = 1
+export const FirstFrameSize = [160, 45]
 
 export interface CatalogPair {
   id: string

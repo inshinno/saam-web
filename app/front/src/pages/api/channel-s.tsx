@@ -4,11 +4,9 @@ import { Server as SocketServer } from 'socket.io'
 import http from 'http'
 import net from 'net'
 
-import fileToAif from '../../../native/file-to-aif'
-import aifDiff from '../../service/aifDiff'
-import { catalog, getServerPath } from '../../service/catalog'
+import { loadAif, aifDiff } from '../../service/aif'
+import { catalog } from '../../service/catalog'
 import withExceptionFilter from '../../service/handle500'
-import { ServerFirstFrame } from '../../service/responses'
 
 type SocketServerWithId = SocketServer & { ioID: string }
 
@@ -79,11 +77,7 @@ const channelFn = (
         if (aifFromCache != null) {
           return aifFromCache
         } else {
-          const aif = fileToAif(
-            w, h, getServerPath(
-              videoId, `${Math.max(ServerFirstFrame, Math.min(lastFrame | 0, f))}.jpg`
-            ), m
-          )
+          const aif = loadAif(w, h, videoId, Math.min(lastFrame | 0, f), m)
           aifCache.unshift({ w, h, f, m, a: aif })
           if (aifCache.length > 20) aifCache.length = 20
           return aif

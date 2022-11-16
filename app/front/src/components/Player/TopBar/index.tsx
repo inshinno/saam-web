@@ -16,6 +16,7 @@ import { getStatsText } from './statsText'
 
 import styles from './index.module.scss'
 import Settings from './Settings'
+import ChannelButton from '../../ChannelMenu/ChannelButton'
 
 const { Text } = Typography
 
@@ -231,6 +232,10 @@ const TopBar: React.FC<TopBarProps> = ({
             </Text>
           ), [statsText, fpsReason, moreStatsText])}
         </div>
+
+        {useMemo(() => (
+          <ChannelButton />
+        ), [])}
       </div>
     </>
   )

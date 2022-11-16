@@ -6,10 +6,19 @@
 }
 
 @font-face {
-  font-family: 'LXGW WenKai';
-  src: local('LXGW WenKai'),
-    url('/ax/saam/fonts/LXGWWenKai-1.245.min.ttf') format('truetype');
+  font-family: 'Din';
+  src: local('Din'),
+    url('/ax/saam/fonts/DIN-Medium.ttf') format('truetype');
   font-display: swap;
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: 'Klee One';
+  src: local('Klee One SemiBold'), local('LXGW WenKai'),
+    url('/ax/saam/fonts/KleeOne-SemiBold.min.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 600;
 }
 
 @font-face {
@@ -18,15 +27,6 @@
     url('/ax/saam/fonts/HinaMincho-Regular.min.ttf') format('truetype');
   font-display: swap;
 }
-
-@font-face {
-  font-family: 'Din';
-  src: local('Din'),
-    url('/ax/saam/fonts/DIN-Medium.ttf') format('truetype');
-  font-display: swap;
-  font-weight: 500;
-}
-
 
 .introTypography {
   .introTitle {
@@ -46,7 +46,8 @@
     // The typeface of CJK characters is bigger,
     // so the font size should be reduced for visual coordination.
     font-size: clamp(25pt, 2.75vw, 36pt);
-    font-family: 'LXGW WenKai', sans-serif;
+    font-family: 'Klee One', sans-serif;
+    font-weight: 600;
   }
 
   .introTitle:lang(ja) {

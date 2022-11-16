@@ -25,11 +25,13 @@ const TopBarLayout: React.FC<TopBarLayoutProps> = ({
     const resizeObserver = new ResizeObserver((entry) => {
       const clientRect = entry[0].target.getBoundingClientRect()
       updateContext({ topBarHeight: clientRect.height })
+
+      context.channelButtonCoordUpdater?.()
     })
 
     resizeObserver.observe(topBarNode)
     return () => resizeObserver.disconnect()
-  }, [])
+  }, [context])
 
   return (
     <div className={styles.contentArea}>

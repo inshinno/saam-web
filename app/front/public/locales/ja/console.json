@@ -1,12 +1,12 @@
 {
   "prompt": {
-    "saveAif": "`saveAif()` を実行して、現在のフレームの生データをダウンロードします。",
-    "aifInitSize": "`aifInitSize = [列数, 行数]` を定義して、画面文字の初期サイズを設定します。",
-    "audioControls": "`document.querySelector('audio').controls = true` を設定して、オーディオ プログレス バーを表示します。"
+    "saveAif": "`saveAif()`を実行して、現在のフレームの生データをダウンロードします。",
+    "aifInitSize": "`aifInitSize = [列数, 行数]`を定義して、画面文字の初期サイズを設定します。",
+    "audioControls": "`document.querySelector('audio').controls = true`を設定して、オーディオ プログレス バーを表示します。"
   },
   "details": {
     "saveAif": [
-      "カラーのフレームは SVG 形式で保存され、モノクロのフレームはプレーン テキストとして保存されます。"
+      "カラーのフレームはSVG形式で保存され、モノクロのフレームはプレーン テキストとして保存されます。"
     ],
     "aifInitSize": [
       "この設定は、最初から再生を開始する前のみ有効です。",

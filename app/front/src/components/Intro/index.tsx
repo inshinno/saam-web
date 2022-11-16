@@ -6,9 +6,10 @@ import ImageFrame from '../ImageFrame'
 import { AIF, aifFromRawData } from '../ImageFrame/aif'
 import TopBarLayout from '../TopBarLayout'
 import Spotlight from './Spotlight'
-import TopBar from './TopBar'
+import TopBar from './TopBar/TopBar'
 
-import styles from './index.module.scss'
+import topBarStyles from './TopBar/index.module.scss'
+import spotlightStyles from './Spotlight/index.module.scss'
 
 const Intro: React.FC = () => {
   const [coverAif, setCoverAif] = useState<AIF>()
@@ -25,12 +26,12 @@ const Intro: React.FC = () => {
     <>
       <TopBarLayout
         topBar={<TopBar />}
-        topBarWrapperClass={styles.topBarWrapper}
-        topBarContentClass={styles.topBarContent}
+        topBarWrapperClass={topBarStyles.topBarWrapper}
+        topBarContentClass={topBarStyles.topBarContent}
       >
         {coverAif != null && (
           <ImageFrame
-            className={styles.aif}
+            className={spotlightStyles.aif}
             aifData={coverAif}
             fitCover
           />

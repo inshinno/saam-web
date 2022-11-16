@@ -3,10 +3,10 @@ import React, { ReactNode, useEffect, useState } from 'react'
 import { Divider, Space, Tooltip, Typography } from 'antd'
 import { Trans } from 'next-i18next'
 
-import Animate18 from './Animate18'
+import Animate18 from '../Animate18'
+import ChannelButton from '../../ChannelMenu/ChannelButton'
 
 import styles from './index.module.scss'
-import UnderConstruction from './UnderConstruction'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -43,6 +43,7 @@ const TopBar: React.FC = () => {
     <>
       <Animate18 className={styles.animate18} />
       <Typography className={styles.introTypography}>
+        <ChannelButton className={styles.channelButton} />
         <Title className={styles.introTitle}>
           <Trans ns="intro"><Text strong>Digital</Text> Imagination📺</Trans>
         </Title>
@@ -51,9 +52,6 @@ const TopBar: React.FC = () => {
             ? <Trans ns="intro">A list of all uploaded video clips is in the drawer above, ready for playback. </Trans>
             : <Trans ns="intro">A list of all uploaded video clips is in the right drawer, ready for playback. </Trans>
           }
-        </Paragraph>
-        <Paragraph>
-          <UnderConstruction />
         </Paragraph>
         <Paragraph>
           <Text type="secondary"><small>
@@ -69,7 +67,7 @@ const TopBar: React.FC = () => {
                   target="_blank"
                 >by @nishina_hima</a>
               </Trans>
-              <Trans ns="intro">LibreJS Compatible</Trans>
+              <Trans ns="intro">LibreJS compatible</Trans>
               <Trans ns="intro">Made with <AntdHomepageLink>Ant Design</AntdHomepageLink></Trans>
             </Space>
           </small></Text>

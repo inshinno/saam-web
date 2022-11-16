@@ -20,6 +20,13 @@
     top: 0;
     right: 0;
   }
+  
+  .channelButton {
+    float: right;
+    margin-top: calc(-3.2rem - 12px);
+    margin-bottom: -48px;
+    margin-inline: .5rem;
+  }
 }
 
 @media (min-width: 769px) {
@@ -30,6 +37,11 @@
   .animate18 {
     float: right;
     margin-bottom: -80pt;
+  }
+  
+  .channelButton {
+    float: right;
+    margin-inline: .5rem;
   }
 }
 
@@ -70,32 +82,4 @@
   strong {
     color: #c2d8ff;
   }
-}
-
-.aifTorch,
-.aifTorchEdge,
-.aif {
-  position: fixed;
-  top: 45pt; // navbar
-  left: 0;
-  width: 100%;
-  height: calc(100% - 45pt);
-}
-
-.aifTorch {
-  z-index: -1;
-}
-
-.aifTorchEdge {
-  z-index: -2;
-}
-
-.aif {
-  z-index: -3;
-}
-
-.aifTorch,
-.aifTorchEdge {
-  background: center / cover url(/ax/saam/100879197_p0.min.webp) no-repeat;
-  transition: opacity .4s;
 }

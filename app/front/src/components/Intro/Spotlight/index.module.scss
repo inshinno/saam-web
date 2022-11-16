@@ -1,0 +1,27 @@
+.aifTorch,
+.aifTorchEdge,
+.aif {
+  position: fixed;
+  top: 45pt; // navbar
+  left: 0;
+  width: 100%;
+  height: calc(100% - 45pt);
+}
+
+.aifTorch {
+  z-index: -1;
+}
+
+.aifTorchEdge {
+  z-index: -2;
+}
+
+.aif {
+  z-index: -3;
+}
+
+.aifTorch,
+.aifTorchEdge {
+  background: center / cover url(/ax/saam/100879197_p0.min.webp) no-repeat;
+  transition: opacity .4s;
+}

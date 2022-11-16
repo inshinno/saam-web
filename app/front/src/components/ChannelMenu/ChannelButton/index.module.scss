@@ -1,0 +1,17 @@
+.wrapper {
+  width: 48px;
+  height: 48px;
+  clip-path: circle(24px at 24px 24px);
+
+  .coordBox {
+    position: absolute;
+    transition-duration: 1s;
+    transition-property: top, left;
+    transition-timing-function: cubic-bezier(0, 1, 0, 1);
+
+    .button {
+      min-width: 48px;
+      height: 48px;
+    }
+  }
+}

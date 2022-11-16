@@ -6,6 +6,7 @@ interface AppContextProps {
   title: string | undefined
   topBarHeight: number
   sentConsoleMsgLanguages: Partial<Record<keyof typeof ConsolePromptRoutes, string[]>>
+  channelButtonCoordUpdater?: () => void
 }
 
 interface AppContextValType {

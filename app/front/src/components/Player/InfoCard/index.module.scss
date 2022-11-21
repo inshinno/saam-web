@@ -1,6 +1,7 @@
 .cardTitle {
   width: 100%;
   white-space: normal;
+  font-weight: 500;
 }
 
 .repostLinks {
@@ -39,13 +40,20 @@
   position: relative;
   left: calc(50% - 12px);
   margin: 2px;
+
+  :global {
+    .ant-badge-count {
+      color: #fff;
+    }
+  }
 }
 
 .like {
   color: #f5222d;
 }
 
-.like:focus, .like:hover {
+.like:focus,
+.like:hover {
   color: #ff4d4f;
 }
 
@@ -57,7 +65,8 @@
   color: #fa8c16;
 }
 
-.dislike:focus, .dislike:hover {
+.dislike:focus,
+.dislike:hover {
   color: #ffa940;
 }
 
@@ -66,6 +75,7 @@
 }
 
 :where([data-theme="dark"]) {
+
   .like,
   .dislike {
     background: #000000aa !important;

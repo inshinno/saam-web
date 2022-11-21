@@ -83,6 +83,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
   const { updateContext } = useAppContext()
 
   const { t } = useTranslation()
+  const [messageApi, messageSlot] = message.useMessage()
 
   const errorHandler: PlayerErrorHandlerType = (msg, ...data) => {
     setErrorMessage(msg)
@@ -91,7 +92,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
 
   useEffect(() => {
     if (errorMessage != null) {
-      void message.warning(t(errorMessage, { ns: 'play.err' }))
+      void messageApi.warning(t(errorMessage, { ns: 'play.err' }))
     }
     setErrorMessage(undefined)
   }, [errorMessage])
@@ -108,6 +109,10 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
     setCurrentSubtitle(
       subtitleArray != null ? pickSubtitle(0, subtitleArray) : undefined
     )
+
+    return () => {
+      updateContext({ title: undefined })
+    }
   }, [record])
 
   useEffect(() => {
@@ -280,6 +285,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
           </SubtitleBox>
         )}
       </div>
+      {messageSlot}
     </TopBarLayout>
   )
 }

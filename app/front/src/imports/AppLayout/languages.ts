@@ -1,7 +1,7 @@
-import antdDe from 'antd/lib/locale/de_DE'
-import antdEn from 'antd/lib/locale/en_US'
-import antdJa from 'antd/lib/locale/ja_JP'
-import antdZh from 'antd/lib/locale/zh_CN'
+import antdDe from 'antd/locale/de_DE'
+import antdEn from 'antd/locale/en_US'
+import antdJa from 'antd/locale/ja_JP'
+import antdZh from 'antd/locale/zh_CN'
 
 const AntLocaleMap = {
   de: antdDe,

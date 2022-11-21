@@ -6,16 +6,15 @@
   padding: 12px 15px;
 
   :global {
-    .ant-switch {
-      display: block;
-      line-height: 0;
-    }
+      .ant-switch {
+        display: block;
+      }
   }
 }
 
 .popoverNoPadding {
   :global {
-    .ant-popover-inner-content {
+    .ant-popover-inner {
       padding: 0;
     }
 
@@ -69,6 +68,7 @@
   code {
     color: #e91e63;
     margin: 0;
+    font-family: var(--monospace-font);
   }
 }
 

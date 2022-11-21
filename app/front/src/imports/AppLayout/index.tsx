@@ -4,7 +4,7 @@ import {
   DEFAULT_ICON_CONFIGS as IconParkDefaults,
   IconProvider as IconParkProvider
 } from '@icon-park/react'
-import { ConfigProvider as AntConfigProvider, message } from 'antd'
+import { ConfigProvider as AntConfigProvider, message, theme as AntTheme } from 'antd'
 import parse, { attributesToProps, Element, domToReact, Text } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
@@ -15,6 +15,9 @@ import i18nConfig from '../../../next-i18next.config'
 import { useAppContext } from '../../components/AppContext'
 import ccHtml from '../cc_template'
 import { AntLocaleMap, LanguageNames } from './languages'
+import { useCcTheme } from '../cc_template/themeHook'
+
+const { darkAlgorithm: antDarkAlgorithm } = AntTheme
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { pathname, query } = useRouter()
@@ -22,6 +25,8 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { context } = useAppContext()
 
   const { t, i18n } = useTranslation('common')
+
+  const ccTheme = useCcTheme()
 
   const headOptions = {
     trim: true,
@@ -101,6 +106,12 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
           <AntConfigProvider
             locale={AntLocaleMap[i18n.language]}
             autoInsertSpaceInButton={false}
+            theme={{
+              token: {
+                colorPrimary: '#4c8cfa'
+              },
+              algorithm: ccTheme === 'dark' ? antDarkAlgorithm : undefined
+            }}
           >
             <IconParkProvider value={{ ...IconParkDefaults, strokeWidth: 3 }}>
               {children}

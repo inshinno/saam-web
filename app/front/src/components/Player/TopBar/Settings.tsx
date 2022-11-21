@@ -50,9 +50,11 @@ const Settings: React.FC<SettingsProps> = ({
               disabled={preparing}
             />
             {
-              audioReady && unmuted
-                ? <><Trans ns="play">Audio on</Trans></>
-                : <><Trans ns="play">Muted</Trans></>
+              !audioReady
+                ? <><Trans ns="play">Audio loading...</Trans></>
+                : unmuted
+                  ? <><Trans ns="play">Audio on</Trans></>
+                  : <><Trans ns="play">Muted</Trans></>
             }
           </Space>
         )}

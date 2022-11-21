@@ -2,11 +2,11 @@ import React, { useEffect, useRef } from 'react'
 
 import { Button } from 'antd'
 import { WavesRight } from '@icon-park/react'
+import { useRouter } from 'next/router'
 
 import { useAppContext } from '../../AppContext'
 
 import styles from './index.module.scss'
-import Link from 'next/link'
 
 interface ChannelButtonProps {
   outlineHue?: number
@@ -21,6 +21,8 @@ const ChannelButton: React.FC<ChannelButtonProps> = ({
     x: context.channelButtonX, // in percentage
     y: context.channelButtonY //  in pixels
   }
+
+  const router = useRouter()
 
   const wrapperRef = useRef<HTMLDivElement>(null)
 
@@ -59,14 +61,6 @@ const ChannelButton: React.FC<ChannelButtonProps> = ({
           left: `${coord.x ?? 100}%`
         }}
       >
-        <Link
-          prefetch={false}
-          href={{
-            pathname: '/display/[id]',
-            query: { id: 3 }
-          }}
-          passHref legacyBehavior
-        >
           <Button
             type={
               outlineHue != null
@@ -81,28 +75,33 @@ const ChannelButton: React.FC<ChannelButtonProps> = ({
                 ? styles.colorButton
                 : styles.button
             }
-            id="channelBtn"
+            id="channelButton"
+            onClick={() => {
+              void router.push({
+                pathname: '/display/[id]',
+                query: { id: 3 }
+              })
+            }}
           />
-        </Link>
         {
           outlineHue != null && (
             <style>{`
-              #channelBtn {
+              #channelButton {
                 outline-color: hsl(${outlineHue} 100% 50% / 25%);
               }
-              #channelBtn:focus, #channelBtn:hover {
+              #channelButton:focus, #channelButton:hover {
                 color: hsl(${outlineHue} 100% 73%);
                 border-color: hsl(${outlineHue} 100% 73%);
               }
-              #channelBtn:active {
+              #channelButton:active {
                 color: hsl(${outlineHue} 65% 52%);
                 border-color: hsl(${outlineHue} 65% 52%);
               }
-              :where([data-theme=dark]) #channelBtn:focus, :where([data-theme=dark]) #channelBtn:hover {
+              :where([data-theme=dark]) #channelButton:focus, :where([data-theme=dark]) #channelButton:hover {
                 color: hsl(${outlineHue} 48% 39%);
                 border-color: hsl(${outlineHue} 48% 39%);
               }
-              :where([data-theme=dark]) #channelBtn:active {
+              :where([data-theme=dark]) #channelButton:active {
                 color: hsl(${outlineHue} 54% 60%);
                 border-color: hsl(${outlineHue} 54% 60%);
               }

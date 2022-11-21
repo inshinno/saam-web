@@ -13,7 +13,6 @@ import '../imports/cc_template/css/bs.min.css'
 import '../imports/cc_template/css/cc.css'
 
 import '@icon-park/react/styles/index.css'
-import '../imports/antd_theme/themed.css'
 
 import '../imports/AppLayout/nextjsViewport.scss'
 
@@ -38,7 +37,6 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
   useEffect(() => {
     const handleStart = (): void => {
       setLoading(true)
-      updateContext({ title: undefined })
     }
     const handleComplete = (): void => setLoading(false)
 

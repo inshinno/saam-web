@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { Button, Card, Divider, message, Popconfirm, Spin, Tooltip, Typography } from 'antd'
 import Image from 'next/image'
 import { Trans, useTranslation } from 'next-i18next'
+import { DeleteFive } from '@icon-park/react'
 
 import RepostLinks from './RepostLinks'
 import LikesGroup from './LikesGroup'
@@ -10,7 +11,6 @@ import clientCallApi from '../../../service/fetch'
 import { CatalogPair } from '../../../service/responses'
 
 import styles from './index.module.scss'
-import { DeleteFive } from '@icon-park/react'
 
 const { Paragraph, Text } = Typography
 
@@ -23,14 +23,15 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
   const [deleting, setDeleting] = useState(false)
 
   const { t } = useTranslation()
+  const [messageApi, messageSlot] = message.useMessage()
 
   const submitDelete = (): void => {
     setDeleting(true)
     clientCallApi('del', id)
       .then(() => (
-        message.success(t('The deletion will take effect when you leave this page.', { ns: 'play' }))
+        messageApi.success(t('The deletion will take effect when you leave this page.', { ns: 'play' }))
       ))
-      .catch(err => message.error(err.toString()))
+      .catch(err => messageApi.error(err.toString()))
       .finally(() => setDeleting(false))
   }
 
@@ -59,7 +60,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               style={{ display: 'block' }}
             />
           </Spin>
-          <LikesGroup record={record} />
+          <LikesGroup record={record} messageApi={messageApi}/>
         </>
       }
     >
@@ -120,6 +121,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
           </>
         }
       />
+      {messageSlot}
     </Card>
   )
 }

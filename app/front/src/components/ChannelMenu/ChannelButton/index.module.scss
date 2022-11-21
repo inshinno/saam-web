@@ -1,7 +1,7 @@
 .wrapper {
   width: 48px;
   height: 48px;
-  clip-path: circle(24px at 24px 24px);
+  clip-path: circle(56px at 24px 24px);
 
   .coordBox {
     position: absolute;
@@ -9,10 +9,16 @@
     transition-property: top, left;
     transition-timing-function: cubic-bezier(0, 1, 0, 1);
 
+    .button, .channelButton {
+      transition: all 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+      box-shadow: 0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%), 0 9px 28px 8px rgb(0 0 0 / 5%);
+    }
+
     .button {
       min-width: 48px;
       height: 48px;
       font-size: 21.6px;
+      color: #fff;
 
       >* {
         font-size: 21.6px;
@@ -25,6 +31,7 @@
       font-size: 18px;
       margin: 4px;
       outline: 3pt solid;
+      line-height: initial;
 
       >* {
         font-size: 18px;

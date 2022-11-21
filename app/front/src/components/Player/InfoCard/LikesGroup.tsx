@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 
-import { Badge, Button, message } from 'antd'
+import { Badge, Button } from 'antd'
 import { DislikeTwo, Like } from '@icon-park/react'
+import { MessageInstance } from 'antd/es/message/interface'
 
 import { CatalogPair } from '../../../service/responses'
 import clientCallApi from '../../../service/fetch'
@@ -10,9 +11,10 @@ import styles from './index.module.scss'
 
 interface LikesGroupProps {
   record: CatalogPair
+  messageApi: MessageInstance
 }
 
-const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog } }) => {
+const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog }, messageApi }) => {
   const [sessionLikes, setSessionLikes] = useState(0)
   const [loading, setLoading] = useState(false)
 
@@ -23,7 +25,7 @@ const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog } }) => {
         catalog.likes = res.newLikes
         setSessionLikes(n)
       })
-      .catch(err => message.error(err.toString()))
+      .catch(err => messageApi.error(err.toString()))
       .finally(() => setLoading(false))
   }
 

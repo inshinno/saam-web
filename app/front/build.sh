@@ -33,11 +33,6 @@ PATH=$(realpath node_modules/.bin):$PATH
   )
 )
 
-(
-  cd src/imports/antd_theme
-  sh make.sh
-)
-
 # (brutal) patch...
 grep -q '__dirname + require("path").sep + __webpack_public_path__' node_modules/node-loader/dist/index.js && \
 patch --forward -l node_modules/node-loader/dist/index.js << 'EOF'

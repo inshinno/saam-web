@@ -20,7 +20,7 @@
     top: 0;
     right: 0;
   }
-  
+
   .channelButton {
     float: right;
     margin-top: calc(-3.2rem - 12px);
@@ -38,7 +38,7 @@
     float: right;
     margin-bottom: -80pt;
   }
-  
+
   .channelButton {
     float: right;
     margin-inline: .5rem;
@@ -63,10 +63,21 @@
       font-weight: inherit;
       color: #4472c4;
     }
+
+    :global {
+
+      .ant-typography,
+      .ant-typography>* {
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+      }
+    }
   }
 
   .smallLinks {
     row-gap: 0 !important;
+    font-size: inherit;
 
     :global {
       .ant-space-item-split {

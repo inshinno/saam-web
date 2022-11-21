@@ -234,8 +234,11 @@ const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {useMemo(() => (
-          <ChannelButton />
-        ), [])}
+          <ChannelButton
+            className={styles.channelButton}
+            outlineHue={record.catalog.vibrantHue}
+          />
+        ), [record])}
       </div>
     </>
   )

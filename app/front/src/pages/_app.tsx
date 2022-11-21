@@ -25,7 +25,13 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
 
   const updateContext = useCallback(
     (c: Partial<typeof context>) => (
-      setContext(context => ({ ...context, ...c }))
+      setContext(context => {
+        if (Object.keys(c).some(key => c[key] !== context[key])) {
+          return ({ ...context, ...c })
+        } else {
+          return context
+        }
+      })
     ), [setContext]
   )
 

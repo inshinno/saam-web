@@ -14,7 +14,9 @@ const TopBar: React.FC = () => {
   const AntdHomepageLink: React.FC<{ children: ReactNode }> = ({ children }) => (
     <a href="https://ant.design" rel="noreferer noreferrer" target="_blank">
       <Tooltip placement="bottom" title={
-        <Trans ns="intro">“The world&rsquo;s second most popular React UI Framework,” according to its homepage</Trans>
+        <span>
+          <Trans ns="intro">“The world&rsquo;s second most popular React UI Framework,” according to its homepage</Trans>
+        </span>
       }>
         {children}
       </Tooltip>

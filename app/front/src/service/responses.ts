@@ -10,6 +10,7 @@ export interface CatalogItem {
   'last_frame': number
   'original_bitrate': number
   'has_subtitle'?: boolean
+  'vibrantHue': number
   'recycled'?: boolean
 }
 

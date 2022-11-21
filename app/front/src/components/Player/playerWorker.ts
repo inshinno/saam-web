@@ -1,7 +1,7 @@
 import pako from 'pako'
 import io from 'socket.io-client'
 
-import { FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
+import { AudioState, FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
 import { CatalogPair, FirstFrameSize, ServerFirstFrame } from '../../service/responses'
 import { AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
 import { pickSubtitle, SubtitleCues } from './SubtitleBox/pickSubtitle'
@@ -9,7 +9,7 @@ import { SizeChangerType, SizeType, zoomInEnabled, zoomOutEnabled } from './zoom
 
 export interface ClosureStates {
   playing: boolean
-  audioReady: boolean
+  audioState: AudioState
   colorOn: boolean
   unmuted: boolean
 }
@@ -78,7 +78,7 @@ const getPlayerWorker = (
     let screenSize: SizeType | null = null
     let maxScreenSize = { width: FirstFrameSize[0], height: FirstFrameSize[1] }
     let fpsReason = FpsReason.ORIGINAL
-    let { playing, audioReady, colorOn, unmuted } = initialStates
+    let { playing, audioState, colorOn, unmuted } = initialStates
 
     const reqTime: Array<{ n: number, t: number }> = []
     const frameQueue: Array<{ n: number, aif: AIF, referredBy: number[] }> = []
@@ -93,7 +93,7 @@ const getPlayerWorker = (
         setPreparing(false)
         setPlaying(false)
 
-        if (audio.current != null) {
+        if (audioState !== AudioState.NotExist && audio.current != null) {
           audio.current.pause()
           audio.current.currentTime = lastSetAudioTime = (
             currentFrame * interframeTime / 1000
@@ -101,7 +101,7 @@ const getPlayerWorker = (
         }
       } else {
         firstFrame = (
-          audioReady && audio.current != null
+          audioState === AudioState.Ready && audio.current != null
             ? audio.current.currentTime * 1000 / interframeTime + ServerFirstFrame
             : currentFrame
         )
@@ -128,7 +128,7 @@ const getPlayerWorker = (
       },
       playingHandler,
       closureStatesHandler: (states: ClosureStates) => {
-        ({ playing, audioReady, colorOn, unmuted } = states)
+        ({ playing, audioState, colorOn, unmuted } = states)
       }
     })
 
@@ -417,7 +417,7 @@ const getPlayerWorker = (
 
       setPreparing(true)
       setPlaying(true)
-      if (audio.current != null) {
+      if (audioState !== AudioState.NotExist && audio.current != null) {
         audio.current.muted = true
         audio.current.play().catch(() => setUnmuted(false))
         audio.current.currentTime = lastSetAudioTime = (
@@ -462,7 +462,7 @@ const getPlayerWorker = (
     const syncAudio = (): void => {
       const virtualStartTime = playStartTime - interframeTime * firstFrame
 
-      if (audioReady && audio.current != null) {
+      if (audioState === AudioState.Ready && audio.current != null) {
         const assumingTime = (): number => (Date.now() - virtualStartTime) / 1000
         let err = false
         audioDrift = audio.current.currentTime - assumingTime()
@@ -550,7 +550,7 @@ const getPlayerWorker = (
     }
 
     const feedStart = (): void => {
-      if (audio.current != null) {
+      if (audioState !== AudioState.NotExist && audio.current != null) {
         audio.current.currentTime = lastSetAudioTime = (
           firstFrame * interframeTime / 1000
         )
@@ -560,7 +560,7 @@ const getPlayerWorker = (
       playStartTime = Date.now()
 
       const followAudioStart = (): void => {
-        if (audio.current == null) {
+        if (audioState === AudioState.NotExist || audio.current == null) {
           feedCycle()
           return
         } else if (

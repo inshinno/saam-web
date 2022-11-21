@@ -20,7 +20,8 @@ const TopBarLayout: React.FC<TopBarLayoutProps> = ({
 
   useEffect(() => {
     const topBarNode = topBarRef.current
-    if (topBarNode == null) return
+    const topBarWrapperNode = topBarRef.current?.parentElement
+    if (topBarWrapperNode == null || topBarNode == null) return
 
     const resizeObserver = new ResizeObserver((entry) => {
       const clientRect = entry[0].target.getBoundingClientRect()
@@ -30,6 +31,8 @@ const TopBarLayout: React.FC<TopBarLayoutProps> = ({
     })
 
     resizeObserver.observe(topBarNode)
+    resizeObserver.observe(topBarWrapperNode)
+
     return () => resizeObserver.disconnect()
   }, [context])
 

@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next'
 
 import { catalog, saveCatalog } from '../../../service/catalog'
-import withExceptionFilter from '../../../service/handle500'
+import { withExceptionFilter } from '../../../service/handle500'
 import { NewLikes, ResponseError } from '../../../service/responses'
 
 const rateFn = async (

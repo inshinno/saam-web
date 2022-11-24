@@ -1,4 +1,4 @@
-import makeServeFileFn from '../../../service/serveFile'
+import respondFileFn from '../../../service/serveFile'
 
 export const config = {
   api: {
@@ -6,4 +6,4 @@ export const config = {
   }
 }
 
-export default makeServeFileFn('video/mp4', 'clip')
+export default respondFileFn('video/mp4', 'clip')

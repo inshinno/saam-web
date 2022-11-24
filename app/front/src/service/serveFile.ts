@@ -2,9 +2,9 @@ import fs from 'fs'
 import { NextApiRequest, NextApiResponse } from 'next'
 
 import { getServerPath } from './catalog'
-import withExceptionFilter from './handle500'
+import { withExceptionFilter } from './handle500'
 
-const makeServeFileFn =
+const respondFileFn =
   (mime: string, fileName: string): ((req: NextApiRequest, res: NextApiResponse) => void) => (
     withExceptionFilter(async (req: NextApiRequest, res: NextApiResponse): Promise<void> => {
       const id = Array.isArray(req.query.id) ? req.query.id[0] : req.query.id
@@ -79,4 +79,4 @@ const makeServeFileFn =
     })
   )
 
-export default makeServeFileFn
+export default respondFileFn

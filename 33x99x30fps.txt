@@ -1,4 +1,4 @@
-saam-web：频道单 2d，上传页 动态表单 b64背景 水平切换 2d，对照旧 saam 评估 1d
+saam-web：上传页 动态表单 b64背景 上出 2d，对照旧 saam 评估 1d
 
 主站：移出旧 saam 去 bs 依赖 简化 html 1d，静资源加版本/日期 /f/1.2 res/20210101 预读题图尺寸 1d，去 style 属性 上 postcss 1d
 

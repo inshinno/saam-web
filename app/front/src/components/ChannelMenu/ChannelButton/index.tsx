@@ -1,28 +1,25 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import { Button } from 'antd'
 import { WavesRight } from '@icon-park/react'
-import { useRouter } from 'next/router'
 
 import { useAppContext } from '../../AppContext'
+import ChannelMenu from '..'
 
 import styles from './index.module.scss'
 
 interface ChannelButtonProps {
-  outlineHue?: number
+  currentCatalogId?: string
+  themeHue?: number
   className?: string
 }
 
 const ChannelButton: React.FC<ChannelButtonProps> = ({
-  outlineHue, className
+  currentCatalogId, themeHue, className
 }) => {
   const { context, updateContext } = useAppContext()
-  const coord = {
-    x: context.channelButtonX, // in percentage
-    y: context.channelButtonY //  in pixels
-  }
 
-  const router = useRouter()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const wrapperRef = useRef<HTMLDivElement>(null)
 
@@ -57,58 +54,62 @@ const ChannelButton: React.FC<ChannelButtonProps> = ({
       <div
         className={styles.coordBox}
         style={{
-          top: `${coord.y ?? 0}px`,
-          left: `${coord.x ?? 100}%`
+          top: `${context.channelButtonY ?? 0}px`, //  in pixels
+          left: `${context.channelButtonX ?? 100}%` // in percentage
         }}
       >
-          <Button
-            type={
-              outlineHue != null
-                ? 'default'
-                : 'primary'
-            }
-            shape="circle"
-            icon={<WavesRight />}
-            size="large"
-            className={
-              outlineHue != null
-                ? styles.colorButton
-                : styles.button
-            }
-            id="channelButton"
-            onClick={() => {
-              void router.push({
-                pathname: '/display/[id]',
-                query: { id: 3 }
-              })
-            }}
-          />
+        <Button
+          type={
+            themeHue != null
+              ? 'default'
+              : 'primary'
+          }
+          shape="circle"
+          icon={<WavesRight />}
+          size="large"
+          className={
+            themeHue != null
+              ? styles.colorButton
+              : styles.button
+          }
+          id="channelButton"
+          onClick={() => {
+            setMenuOpen(true)
+          }}
+        />
         {
-          outlineHue != null && (
+          themeHue != null && (
             <style>{`
               #channelButton {
-                outline-color: hsl(${outlineHue} 100% 50% / 25%);
+                outline-color: hsl(${themeHue} 100% 50% / 25%);
               }
               #channelButton:focus, #channelButton:hover {
-                color: hsl(${outlineHue} 100% 73%);
-                border-color: hsl(${outlineHue} 100% 73%);
+                color: hsl(${themeHue} 100% 73%);
+                border-color: hsl(${themeHue} 100% 73%);
               }
               #channelButton:active {
-                color: hsl(${outlineHue} 65% 52%);
-                border-color: hsl(${outlineHue} 65% 52%);
+                color: hsl(${themeHue} 65% 52%);
+                border-color: hsl(${themeHue} 65% 52%);
               }
               :where([data-theme=dark]) #channelButton:focus, :where([data-theme=dark]) #channelButton:hover {
-                color: hsl(${outlineHue} 48% 39%);
-                border-color: hsl(${outlineHue} 48% 39%);
+                color: hsl(${themeHue} 48% 39%);
+                border-color: hsl(${themeHue} 48% 39%);
               }
               :where([data-theme=dark]) #channelButton:active {
-                color: hsl(${outlineHue} 54% 60%);
-                border-color: hsl(${outlineHue} 54% 60%);
+                color: hsl(${themeHue} 54% 60%);
+                border-color: hsl(${themeHue} 54% 60%);
               }
             `}</style>
           )
         }
       </div>
+
+      <ChannelMenu
+        open={menuOpen}
+        closeHandler={() => setMenuOpen(false)}
+        currentCatalogId={currentCatalogId}
+        themeHue={themeHue}
+      />
     </div>
   )
 }

@@ -83,7 +83,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
   const { updateContext } = useAppContext()
 
   const { t } = useTranslation()
-  const [messageApi, messageSlot] = message.useMessage()
+  const [messageApi, messageSlot] = message.useMessage({ top: 75 })
 
   const errorHandler: PlayerErrorHandlerType = (msg, ...data) => {
     setErrorMessage(msg)

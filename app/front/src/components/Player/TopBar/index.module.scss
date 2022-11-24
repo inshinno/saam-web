@@ -6,9 +6,9 @@
   padding: 12px 15px;
 
   :global {
-      .ant-switch {
-        display: block;
-      }
+    .ant-switch {
+      display: block;
+    }
   }
 }
 
@@ -64,6 +64,9 @@
 
 .statsBar {
   white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   code {
     color: #e91e63;
@@ -72,7 +75,7 @@
   }
 }
 
-@media(max-width: 320px) {
+@media(max-width: 375px) {
   .statsBar {
     margin-inline-end: -48px;
   }

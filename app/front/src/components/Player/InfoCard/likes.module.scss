@@ -1,0 +1,26 @@
+.positiveLikes,
+.negativeLikes {
+  :global {
+    .ant-badge-count {
+      color: #fff;
+    }
+  }
+}
+
+.positiveLikes {
+  :global {
+    .ant-badge-count {
+      background: #24c734;
+      box-shadow: none !important;
+    }
+  }
+}
+
+.negativeLikes {
+  :global {
+    .ant-badge-count {
+      background: #ffc60a;
+      box-shadow: none !important;
+    }
+  }
+}

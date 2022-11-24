@@ -6,7 +6,7 @@ import net from 'net'
 
 import { loadAif, aifDiff } from '../../service/aif'
 import { catalog } from '../../service/catalog'
-import withExceptionFilter from '../../service/handle500'
+import { withExceptionFilter } from '../../service/handle500'
 
 type SocketServerWithId = SocketServer & { ioID: string }
 

@@ -1,3 +1,3 @@
-import makeServeFileFn from '../../../service/serveFile'
+import respondFileFn from '../../../service/serveFile'
 
-export default makeServeFileFn('image/jpeg', 'cover.jpg')
+export default respondFileFn('image/jpeg', 'cover.jpg')

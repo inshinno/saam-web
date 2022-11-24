@@ -23,7 +23,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
   const [deleting, setDeleting] = useState(false)
 
   const { t } = useTranslation()
-  const [messageApi, messageSlot] = message.useMessage()
+  const [messageApi, messageSlot] = message.useMessage({ top: 75 })
 
   const submitDelete = (): void => {
     setDeleting(true)

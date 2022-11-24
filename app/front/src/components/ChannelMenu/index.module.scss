@@ -1,0 +1,89 @@
+@import '../Player/InfoCard/likes.module.scss';
+
+.modal {
+  padding: 0;
+  min-width: 240px;
+
+  .menuItem {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    height: 48px;
+  }
+
+  .videoName {
+    margin-inline-end: 75px;
+  }
+
+  .preview {
+    position: absolute;
+    height: 100%;
+    width: 75px;
+    right: 12px;
+    top: 0;
+    border-radius: 8px;
+    overflow: hidden;
+
+    >img {
+      object-fit: cover;
+      opacity: .7;
+    }
+
+    :global {
+      .ant-btn {
+        width: 100%;
+        height: 100%;
+        color: #fff !important;
+
+        >.i-icon {
+          transform: translate(21px, -6px);
+        }
+      }
+    }
+  }
+
+  :global {
+    .ant-modal-content {
+      padding: 0;
+    }
+
+    .ant-modal-header {
+      margin: 0;
+    }
+
+    .ant-modal-title>input {
+      margin: 0;
+      padding: 16px 24px;
+    }
+
+    .ant-modal-body {
+      .ant-menu {
+        border: none;
+        padding: 0 0 4px 0;
+        border-radius: 8px;
+        max-height: 65vh;
+        overflow-y: auto;
+
+        .ant-menu-item {
+          margin: 8px 0;
+          padding: 4px 24px;
+          width: 100%;
+          height: unset;
+          white-space: unset;
+        }
+
+        .ant-menu-title-content {
+          width: 100%;
+          height: 100%;
+          display: block;
+          line-height: 24px;
+        }
+      }
+
+      .ant-skeleton {
+        padding: 0 24px 12px 24px;
+      }
+    }
+  }
+
+}

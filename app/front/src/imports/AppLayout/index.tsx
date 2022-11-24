@@ -1,10 +1,10 @@
-import React, { ReactNode, useEffect } from 'react'
+import React, { ReactNode } from 'react'
 
 import {
   DEFAULT_ICON_CONFIGS as IconParkDefaults,
   IconProvider as IconParkProvider
 } from '@icon-park/react'
-import { ConfigProvider as AntConfigProvider, message, theme as AntTheme } from 'antd'
+import { ConfigProvider as AntConfigProvider, theme as AntTheme } from 'antd'
 import parse, { attributesToProps, Element, domToReact, Text } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
@@ -22,10 +22,9 @@ const { darkAlgorithm: antDarkAlgorithm } = AntTheme
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { pathname, query } = useRouter()
 
-  const { context } = useAppContext()
-
   const { t, i18n } = useTranslation('common')
 
+  const { context } = useAppContext()
   const ccTheme = useCcTheme()
 
   const headOptions = {
@@ -151,10 +150,6 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       }
     }
   }
-
-  useEffect(() => {
-    message.config({ top: 75 })
-  }, [])
 
   return (
     <React.StrictMode>

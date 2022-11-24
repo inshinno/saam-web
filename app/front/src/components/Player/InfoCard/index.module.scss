@@ -1,3 +1,5 @@
+@import './likes.module.scss';
+
 .cardTitle {
   width: 100%;
   white-space: normal;
@@ -40,12 +42,6 @@
   position: relative;
   left: calc(50% - 12px);
   margin: 2px;
-
-  :global {
-    .ant-badge-count {
-      color: #fff;
-    }
-  }
 }
 
 .like {
@@ -79,24 +75,6 @@
   .like,
   .dislike {
     background: #000000aa !important;
-  }
-}
-
-.positiveLikes {
-  :global {
-    .ant-badge-count {
-      background: #24c734;
-      box-shadow: none !important;
-    }
-  }
-}
-
-.negativeLikes {
-  :global {
-    .ant-badge-count {
-      background: #ffc60a;
-      box-shadow: none !important;
-    }
   }
 }
 

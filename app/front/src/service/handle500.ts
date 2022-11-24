@@ -17,4 +17,4 @@ const withExceptionFilter = (
   }
 }
 
-export default withExceptionFilter
+export { withExceptionFilter }

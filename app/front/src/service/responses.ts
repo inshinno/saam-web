@@ -14,13 +14,21 @@ export interface CatalogItem {
   'recycled'?: boolean
 }
 
-export const ServerFirstFrame = 1
-export const FirstFrameSize = [160, 45]
+export type Catalog = Record<string, CatalogItem>
 
 export interface CatalogPair {
   id: string
   catalog: CatalogItem
 }
+
+export type CatalogList = Array<{
+  id: string
+  'name': string
+  'likes': number
+}>
+
+export const ServerFirstFrame = 1
+export const FirstFrameSize = [160, 45]
 
 export interface NewLikes {
   newLikes: number

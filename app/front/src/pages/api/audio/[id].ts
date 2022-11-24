@@ -1,9 +1,9 @@
-import makeServeFileFn from '../../../service/serveFile'
+import respondFileFn from '../../../service/serveFile'
 
 export const config = {
   api: {
-    responseLimit: '8mb'
+    responseLimit: '8MB'
   }
 }
 
-export default makeServeFileFn('media/mpeg', 'wave.mp3')
+export default respondFileFn('media/mpeg', 'wave.mp3')

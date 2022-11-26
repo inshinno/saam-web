@@ -6,13 +6,15 @@ import styles from './index.module.scss'
 
 interface TopBarLayoutProps {
   topBar: ReactNode
+  className?: string
   topBarWrapperClass?: string
   topBarContentClass?: string
+  mainAreaClass?: string
   children: ReactNode
 }
 
 const TopBarLayout: React.FC<TopBarLayoutProps> = ({
-  topBar, topBarWrapperClass, topBarContentClass, children
+  topBar, className, topBarWrapperClass, topBarContentClass, mainAreaClass, children
 }) => {
   const { context, updateContext } = useAppContext()
 
@@ -37,7 +39,7 @@ const TopBarLayout: React.FC<TopBarLayoutProps> = ({
   }, [context])
 
   return (
-    <div className={styles.contentArea}>
+    <div className={[styles.contentArea, className].join(' ').trim()}>
       <div
         className={[styles.topBarWrapper, topBarWrapperClass].join(' ').trim()}
         style={{ height: `${context.topBarHeight}px` }}
@@ -46,7 +48,7 @@ const TopBarLayout: React.FC<TopBarLayoutProps> = ({
           {topBar}
         </div>
       </div>
-      <div className={styles.mainAreaBound}>
+      <div className={[styles.mainAreaBound, mainAreaClass].join(' ').trim()}>
         {children}
       </div>
     </div>

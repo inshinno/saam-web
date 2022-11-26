@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
-import { Spin } from 'antd'
+import { message, Spin } from 'antd'
 import { appWithTranslation } from 'next-i18next'
 import { AppProps } from 'next/app'
 import { useRouter } from 'next/router'
@@ -19,7 +19,12 @@ import '../imports/AppLayout/nextjsViewport.scss'
 const App: React.FC = ({ Component, pageProps }: AppProps) => {
   const router = useRouter()
 
-  const [context, setContext] = useState(EMPTY_APP_CONTEXT)
+  const [messageApi, messageSlot] = message.useMessage({ top: 75 })
+
+  const [context, setContext] = useState({
+    ...EMPTY_APP_CONTEXT,
+    messageApi
+  })
   const [loading, setLoading] = useState(false)
 
   const updateContext = useCallback(
@@ -60,6 +65,7 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
           >
             <Component {...pageProps} />
           </Spin>
+          {messageSlot}
         </AppLayout >
         <CommonCodes />
       </AppContext.Provider>

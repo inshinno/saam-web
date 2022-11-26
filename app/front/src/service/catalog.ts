@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-import { Catalog, CatalogItem, CatalogList } from './responses'
+import { Catalog, CatalogItem, CatalogList, matchHighlight } from './responses'
 
 const catalogFilePath = path.resolve(
   path.dirname(require?.main?.filename ?? '.'),
@@ -34,9 +34,9 @@ const saveCatalog = (id: string, newRecords: Partial<CatalogItem>): void => {
   fs.writeFileSync(catalogFilePath, JSON.stringify(catalogData, null, 4))
 }
 
-const listCatalog = (): CatalogList => {
-  return Object.entries(catalogData).flatMap(([id, catalog]) => (
-    catalog.recycled === true
+const listCatalog = (query?: string): CatalogList => (
+  Object.entries(catalogData).flatMap(([id, catalog]) => (
+    catalog.recycled === true || matchHighlight(catalog.name, query) === -1
       ? []
       : [{
           id,
@@ -44,6 +44,6 @@ const listCatalog = (): CatalogList => {
           likes: catalog.likes
         }]
   ))
-}
+)
 
 export { catalog, getServerPath, saveCatalog, listCatalog }

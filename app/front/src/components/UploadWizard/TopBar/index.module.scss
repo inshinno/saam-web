@@ -1,0 +1,60 @@
+.topBarContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+.firstRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  justify-content: flex-start;
+  padding-block: 16px;
+  width: 100%;
+}
+
+.channelButton {
+  margin-bottom: -24px;
+}
+
+.stepsCell {
+  flex: 1 0 auto;
+
+  :global {
+    .ant-steps-vertical {
+      .ant-steps-item-content {
+        min-height: 36px;
+      }
+
+      .ant-steps-item:last-child {
+        .ant-steps-item-content {
+          min-height: unset;
+        }
+      }
+    }
+
+    .ant-steps-horizontal {
+      width: min-content;
+
+      .ant-steps-item {
+        flex: 1 1 auto;
+
+        .ant-steps-item-title {
+          padding-inline-end: 42px;
+          white-space: nowrap;
+        }
+
+        .ant-steps-item-title::after {
+          inset-inline-start: 75%;
+        }
+      }
+    }
+  }
+}
+
+.progressBar {
+  max-width: 18.4cm;
+  margin: auto;
+  line-height: 0;
+}

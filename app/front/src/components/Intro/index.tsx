@@ -6,7 +6,7 @@ import ImageFrame from '../ImageFrame'
 import { AIF, aifFromRawData } from '../ImageFrame/aif'
 import TopBarLayout from '../TopBarLayout'
 import Spotlight from './Spotlight'
-import TopBar from './TopBar/TopBar'
+import TopBar from './TopBar'
 
 import topBarStyles from './TopBar/index.module.scss'
 import spotlightStyles from './Spotlight/index.module.scss'
@@ -15,7 +15,7 @@ const Intro: React.FC = () => {
   const [coverAif, setCoverAif] = useState<AIF>()
 
   useEffect(() => {
-    void fetch('/ax/saam/cover.aif')
+    void fetch('/ax/saam/assets/cover.aif')
       .then(async res => await res.arrayBuffer())
       .then(aif => {
         setCoverAif(oldAif => (oldAif != null) ? oldAif : aifFromRawData(aif))

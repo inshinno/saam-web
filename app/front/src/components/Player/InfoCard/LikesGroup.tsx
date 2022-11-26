@@ -1,17 +1,17 @@
 import React, { useState } from 'react'
 
-import { Badge, Button } from 'antd'
 import { DislikeTwo, Like } from '@icon-park/react'
-import { MessageInstance } from 'antd/es/message/interface'
+import { Badge, Button } from 'antd'
 
-import { CatalogPair } from '../../../service/responses'
 import clientCallApi from '../../../service/fetch'
+import { CatalogPair } from '../../../service/responses'
+import { AppContextProps } from '../../AppContext'
 
 import styles from './index.module.scss'
 
 interface LikesGroupProps {
   record: CatalogPair
-  messageApi: MessageInstance
+  messageApi: AppContextProps['messageApi']
 }
 
 const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog }, messageApi }) => {

@@ -1,0 +1,22 @@
+.originalURLItem {
+  padding-bottom: 12px;
+  margin-bottom: 0; // draggable placeholder
+
+  .dragHandle {
+    cursor: move;
+  }
+
+  .dynamicDeleteButton {
+    padding: 0;
+  }
+
+  :global {
+    .ant-space {
+      width: 100%;
+
+      >:first-child {
+        flex: 1 0 auto;
+      }
+    }
+  }
+}

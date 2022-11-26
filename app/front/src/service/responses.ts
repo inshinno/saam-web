@@ -27,6 +27,12 @@ export type CatalogList = Array<{
   'likes': number
 }>
 
+export const matchHighlight = (name: string, highlight?: string): number => (
+  highlight == null || highlight.length === 0
+    ? 0
+    : name.toLowerCase().indexOf(highlight.toLowerCase())
+)
+
 export const ServerFirstFrame = 1
 export const FirstFrameSize = [160, 45]
 

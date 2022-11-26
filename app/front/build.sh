@@ -14,10 +14,10 @@ PATH=$(realpath node_modules/.bin):$PATH
 (
   cd src/native/file-to-aif
   (make ranks-maker | grep 'Nothing to be done') || (
-    ./build/stdout-tool/makeranks ../../../public/ibm_vga_8x16.webp > cppsrc/saam_data.hpp
+    ./build/stdout-tool/makeranks ../../../public/texture/ibm_vga_8x16.webp > cppsrc/saam_data.hpp
   )
   (make stdout-tool | grep 'Nothing to be done') || (
-    build/stdout-tool/saam 267 999 ../../../public/100879197_p0.min.webp 0 18 > ../../../public/cover.aif
+    build/stdout-tool/saam 267 999 ../../../public/assets/100879197_p0.min.webp 0 18 > ../../../public/assets/cover.aif
   )
   (make node-module | grep 'Nothing to be done') || (
     find build -type f,l \

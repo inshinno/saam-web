@@ -1,6 +1,5 @@
 import React, { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { message } from 'antd'
 import { useTranslation } from 'next-i18next'
 
 import { CatalogPair } from '../../service/responses'
@@ -80,10 +79,9 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
 
   const aifRef = useRef<HTMLCanvasElement>(null)
 
-  const { updateContext } = useAppContext()
+  const { context: { messageApi }, updateContext } = useAppContext()
 
   const { t } = useTranslation()
-  const [messageApi, messageSlot] = message.useMessage({ top: 75 })
 
   const errorHandler: PlayerErrorHandlerType = (msg, ...data) => {
     setErrorMessage(msg)
@@ -253,7 +251,6 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
           />
         </>
       }
-      topBarContentClass={styles.topBarContent}
     >
       <div
         id="aifBoundary"
@@ -285,7 +282,6 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
           </SubtitleBox>
         )}
       </div>
-      {messageSlot}
     </TopBarLayout>
   )
 }

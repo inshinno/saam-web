@@ -1,5 +1,5 @@
 const AifFont = {
-  path: '/ax/saam/ibm_vga_8x16.webp',
+  path: '/ax/saam/texture/ibm_vga_8x16.webp',
   width: 8,
   height: 16
 }

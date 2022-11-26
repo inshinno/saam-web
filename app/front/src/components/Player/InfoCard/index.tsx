@@ -1,14 +1,16 @@
 import React, { useState } from 'react'
 
-import { Button, Card, Divider, message, Popconfirm, Spin, Tooltip, Typography } from 'antd'
-import Image from 'next/image'
-import { Trans, useTranslation } from 'next-i18next'
 import { DeleteFive } from '@icon-park/react'
+import { Button, Card, Divider, Popconfirm, Spin, Tooltip, Typography } from 'antd'
+import { Trans, useTranslation } from 'next-i18next'
+import Image from 'next/image'
+import { useRouter } from 'next/router'
 
-import RepostLinks from './RepostLinks'
-import LikesGroup from './LikesGroup'
 import clientCallApi from '../../../service/fetch'
 import { CatalogPair } from '../../../service/responses'
+import { useAppContext } from '../../AppContext'
+import LikesGroup from './LikesGroup'
+import RepostLinks from './RepostLinks'
 
 import styles from './index.module.scss'
 
@@ -22,15 +24,16 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
   const [previewHeight, setPreviewHeight] = useState<number>()
   const [deleting, setDeleting] = useState(false)
 
+  const router = useRouter()
   const { t } = useTranslation()
-  const [messageApi, messageSlot] = message.useMessage({ top: 75 })
+
+  const { context: { messageApi } } = useAppContext()
 
   const submitDelete = (): void => {
     setDeleting(true)
     clientCallApi('del', id)
-      .then(() => (
-        messageApi.success(t('The deletion will take effect when you leave this page.', { ns: 'play' }))
-      ))
+      .then(async () => await router.push({ pathname: '/' }))
+      .then(() => messageApi.success(t('Video deleted.', { ns: 'play' })))
       .catch(err => messageApi.error(err.toString()))
       .finally(() => setDeleting(false))
   }
@@ -60,7 +63,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
               style={{ display: 'block' }}
             />
           </Spin>
-          <LikesGroup record={record} messageApi={messageApi}/>
+          <LikesGroup record={record} messageApi={messageApi} />
         </>
       }
     >
@@ -121,7 +124,6 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
           </>
         }
       />
-      {messageSlot}
     </Card>
   )
 }

@@ -1,0 +1,30 @@
+.paper {
+  background-color: var(--paper-color);
+  max-width: 18.4cm; // 16 Kai paper size
+  margin: auto;
+  padding: min(10.3804vw, 1.91cm);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0 0 0 0;
+  z-index: -1;
+  filter: blur(8px) opacity(.25);
+  background: center / cover url(/ax/saam/assets/a-wheatfield-with-cypresses.min.webp) no-repeat;
+}
+
+:where([data-theme=dark]) .backdrop {
+  background: center / cover url(/ax/saam/assets/cafe-terrace-place-du-forum-arles-night.min.webp) no-repeat;
+}
+
+:where([data-theme=dark]) .contentArea {
+  :global {
+
+    .ant-upload-wrapper .ant-upload-drag p.ant-upload-text,
+    .ant-steps-item-process>.ant-steps-item-container>.ant-steps-item-content>.ant-steps-item-title,
+    .ant-divider-plain.ant-divider-with-text,
+    .ant-form-item .ant-form-item-label>label {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+}

@@ -2,13 +2,18 @@ import React, { useContext } from 'react'
 
 import { ConsolePromptRoutes } from './CommonCodes/consolePrompts'
 
-interface AppContextProps {
+export interface AppContextProps {
   title: string | undefined
   topBarHeight: number
   sentConsoleMsgLanguages: Partial<Record<keyof typeof ConsolePromptRoutes, string[]>>
   channelButtonX?: number
   channelButtonY?: number
   channelButtonCoordUpdater?: () => void
+  messageApi: {
+    error: (msg: string) => void
+    warning: (msg: string) => void
+    success: (msg: string) => void
+  }
 }
 
 interface AppContextValType {
@@ -21,7 +26,12 @@ const AppContext = React.createContext<AppContextValType | null>(null)
 export const EMPTY_APP_CONTEXT: AppContextProps = {
   title: undefined,
   topBarHeight: 0,
-  sentConsoleMsgLanguages: {}
+  sentConsoleMsgLanguages: {},
+  messageApi: {
+    error: () => { },
+    warning: () => { },
+    success: () => { }
+  }
 }
 
 export const useAppContext = (): AppContextValType => {

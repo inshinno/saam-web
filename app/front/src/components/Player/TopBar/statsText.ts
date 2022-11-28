@@ -1,4 +1,4 @@
-import { CatalogItem } from '../../../service/responses'
+import { CatalogItem } from '../../../service/interface'
 import { AIF } from '../../ImageFrame/aif'
 import { humanBitrate, secondsToTime } from '../../../utils'
 
@@ -20,10 +20,8 @@ const getStatsText = (
         ? [
           `${aif.width} × ${aif.height}, ${humanBitrate(bitrate)}` +
           ` [${(bitrate / catalog.original_bitrate).toFixed(1)}×$]`,
-          ` audio ${
-            (audioDrift > 0 ? '+' : '') + (audioDrift * 1000).toFixed(0)
-          } ms, skip ${
-            Math.max(0, skippedFrames / catalog.last_frame * 100).toFixed(2)
+          ` audio ${(audioDrift > 0 ? '+' : '') + (audioDrift * 1000).toFixed(0)
+          } ms, skip ${Math.max(0, skippedFrames / catalog.last_frame * 100).toFixed(2)
           }%, ping ${ping !== 0 ? `${ping} ms` : '...'}`
           ]
         : [humanBitrate(0.0)]

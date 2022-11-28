@@ -1,6 +1,6 @@
 import fileToAif from '../native/file-to-aif'
 import { getServerPath } from './catalog'
-import { FirstFrameSize, ServerFirstFrame } from './responses'
+import { FirstFrameSize, ServerFirstFrame } from './interface'
 
 const loadAif = (
   width: number, height: number, videoId: string, frame: number, monochrome: boolean

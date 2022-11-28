@@ -1,3 +1,6 @@
+import { TFunction } from 'next-i18next'
+import { ValueFormatter } from '../../utils'
+
 import antdDe from 'antd/locale/de_DE'
 import antdEn from 'antd/locale/en_US'
 import antdJa from 'antd/locale/ja_JP'
@@ -17,4 +20,13 @@ const LanguageNames = {
   'zh-Hans': '中文（简体）'
 }
 
-export { AntLocaleMap, LanguageNames }
+const formatValue: (t: TFunction) => ValueFormatter =
+  (t) => (number, unit) => (
+    t('{{number}}', {
+      ns: 'common',
+      number,
+      ...(unit == null ? {} : { style: 'unit', unit })
+    })
+  )
+
+export { AntLocaleMap, LanguageNames, formatValue }

@@ -54,6 +54,11 @@ const TopBar: React.FC<TopBarProps> = ({
       <Progress
         className={styles.progressBar}
         percent={fileSentPercentage}
+        status={
+          currentStep === UploadStep.FileUploading
+            ? 'active'
+            : undefined
+        }
         showInfo={false}
       />
     </div>

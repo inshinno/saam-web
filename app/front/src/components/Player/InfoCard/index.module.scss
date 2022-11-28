@@ -79,6 +79,14 @@
 }
 
 .deleteBtn {
-  float: right;
   margin-inline-start: 4px;
+}
+
+.metadata {
+  display: flex;
+  align-items: flex-end;
+}
+
+.addressText {
+  text-decoration: underline;
 }

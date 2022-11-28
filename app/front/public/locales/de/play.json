@@ -1,6 +1,6 @@
 {
   "Uploaded by <1>{{uploader}}</1> on {{date}}": "Hochgeladen von <1>{{uploader}}</1> am {{date, datetime}}",
-  "Uploaded on {{date}} from {{ip}}": "Hochgeladen am {{date, datetime}} von {{ip}}",
+  "Uploaded on {{date}} from (<3>address</3>)": "Hochgeladen am {{date, datetime}} von (<3>Adresse</3>)",
   "Video info...": "Video-Infos...",
   "Delete": "Löschen",
   "Are you sure to delete this video?": "Sind Sie sicher, dass Sie dieses Video löschen möchten?",

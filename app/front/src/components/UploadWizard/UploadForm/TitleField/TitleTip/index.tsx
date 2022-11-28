@@ -18,7 +18,7 @@ const TitleTip: React.FC = () => (
           </Typography.Paragraph>
           <Typography.Paragraph>
             <Trans ns="upload">
-              In the example below, the title is Senbonzakura(千本桜), but since there are many videos of Senbonzakura, you can add the tags ‘ニコカラ’(Niconico Karaoke) and ‘off vocal’ to make the title easier to understand.
+              In the example below, the title is Senbonzakura(千本桜), but since there are many videos of Senbonzakura, you can add tags ‘ニコカラ’(Niconico Karaoke) and ‘off vocal’ to the title to make it more clear.
             </Trans>
           </Typography.Paragraph>
           <Typography.Text>

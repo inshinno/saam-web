@@ -2,7 +2,7 @@ import pako from 'pako'
 import io from 'socket.io-client'
 
 import { AudioState, FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
-import { CatalogPair, FirstFrameSize, ServerFirstFrame } from '../../service/responses'
+import { CatalogPair, FirstFrameSize, ServerFirstFrame } from '../../service/interface'
 import { AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
 import { pickSubtitle, SubtitleCues } from './SubtitleBox/pickSubtitle'
 import { SizeChangerType, SizeType, zoomInEnabled, zoomOutEnabled } from './zoomLimits'
@@ -28,6 +28,8 @@ const evalCompressedSize = async (buf: ArrayBuffer): Promise<number> => {
     resolve(pako.deflate(new Uint8Array(buf)).byteLength)
   })
 }
+
+export const DelayAfterPaused = 200
 
 const getPlayerWorker = (
   record: CatalogPair,
@@ -438,6 +440,9 @@ const getPlayerWorker = (
 
       setPlaying(false)
       setWorkerCalls(undefined)
+      if (audioState !== AudioState.NotExist && audio.current != null) {
+        audio.current.currentTime = 0
+      }
       socket.disconnect()
     }
 
@@ -496,17 +501,20 @@ const getPlayerWorker = (
           }
         } else {
           if (Math.abs(audio.current.currentTime - lastSetAudioTime) > 1e-6) {
-            if (Math.abs(audioDrift) > AudioDriftThreshold / 1000 &&
+            if (
+              Math.abs(audioDrift) > AudioDriftThreshold / 1000 &&
               !(
                 audioFollowingTests !== 0 &&
                 audio.current.currentTime < lastSetAudioTime + 0.5 &&
                 audioDrift > 0
-              )) {
+              )
+            ) {
               let i = 0
 
               for (; i < 2; i++) {
                 audio.current.currentTime = lastSetAudioTime = (
-                  audioFollowingTests === 0 || audio.current.currentTime > lastSetAudioTime + 0.5
+                  audioFollowingTests === 0 ||
+                    audio.current.currentTime > lastSetAudioTime + 0.5
                     ? assumingTime()
                     : assumingTime() + Math.max(
                       0, 0.618 * (assumingTime() - lastSetAudioTime)
@@ -607,7 +615,7 @@ const getPlayerWorker = (
       lastUpdateStatsTime = Date.now()
     }
 
-    const firstPlayInject = (): void => {
+    const loadScreenSize = (): void => {
       const aifInitSize = globalThis.aifInitSize
       if (
         aifInitSize != null && Array.isArray(aifInitSize) &&
@@ -624,7 +632,7 @@ const getPlayerWorker = (
     }
 
     setPreparing(true)
-    firstPlayInject()
+    loadScreenSize()
     const socket = io(
       'srv.strear.cc',
       {

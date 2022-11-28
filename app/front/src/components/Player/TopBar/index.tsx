@@ -9,7 +9,7 @@ import {
 import { Trans } from 'next-i18next'
 
 import { FpsReason, PlayerStats } from '..'
-import { CatalogPair } from '../../../service/responses'
+import { CatalogPair } from '../../../service/interface'
 import { AIF } from '../../ImageFrame/aif'
 import InfoCard from '../InfoCard'
 import { getStatsText } from './statsText'
@@ -236,7 +236,7 @@ const TopBar: React.FC<TopBarProps> = ({
         <ChannelButton
           className={styles.channelButton}
           currentCatalogId={record.id}
-          themeHue={record.catalog.vibrantHue}
+          themeHue={record.catalog.vibrant_hue}
         />
       ), [record])}
     </div>

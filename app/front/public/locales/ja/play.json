@@ -1,6 +1,6 @@
 {
   "Uploaded by <1>{{uploader}}</1> on {{date}}": "<1>{{uploader}}</1> が {{date, datetime}} にアップロード",
-  "Uploaded on {{date}} from {{ip}}": "{{ip}} から {{date, datetime}} にアップロード",
+  "Uploaded on {{date}} from (<3>address</3>)": "{{date, datetime}}に（<3>アドレス</3>）よりアップロード",
   "Video info...": "動画情報...",
   "Delete": "削除",
   "Are you sure to delete this video?": "この動画を削除してもいいですか？",

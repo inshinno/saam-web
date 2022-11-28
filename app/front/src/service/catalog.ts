@@ -1,15 +1,15 @@
 import fs from 'fs'
 import path from 'path'
 
-import { Catalog, CatalogItem, CatalogList, matchHighlight } from './responses'
+import { Catalog, CatalogItem, CatalogList, matchHighlight } from './interface'
 
 const catalogFilePath = path.resolve(
-  path.dirname(require?.main?.filename ?? '.'),
+  path.dirname('.'),
   'database/catalog.json'
 )
 
 const getServerPath = (id: string, fileName: string): string => path.resolve(
-  path.dirname(require?.main?.filename ?? '.'),
+  path.dirname('.'),
   `database/${encodeURIComponent(id)}/`,
   `./${fileName}`
 )
@@ -46,4 +46,11 @@ const listCatalog = (query?: string): CatalogList => (
   ))
 )
 
-export { catalog, getServerPath, saveCatalog, listCatalog }
+const getNewId = (): string => (
+  `${Math.max(...(
+    Object.keys(catalogData).map(it => parseInt(it))
+      .filter(it => Number.isSafeInteger(it))
+  )) + 1}`
+)
+
+export { catalog, getServerPath, saveCatalog, listCatalog, getNewId }

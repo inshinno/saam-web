@@ -1,5 +1,6 @@
 {
   "ASCII Player": "ASCIIプレーヤー",
   "🔎 Change the channel": "🔎 チャンネルを変える",
-  "Upload new video...": "新しい動画をアップロードする..."
+  "Upload new video...": "新しい動画をアップロードする...",
+  "{{number}}": "{{number, number(maximumFractionDigits: 2; unitDisplay: 'narrow')}}"
 }

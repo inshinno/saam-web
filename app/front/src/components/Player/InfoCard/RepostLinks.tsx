@@ -18,6 +18,8 @@ const urlIcons: Array<[RegExp, string]> = [
   [/music.163.com/, NeteaseMusicIcon.id]
 ]
 
+export const SchemePattern = /^https?:\/\//
+
 const RepostLinks: React.FC<RepostLinksProps> = ({ urlList }) => (
   <ol className={styles.repostLinks}>
     {
@@ -29,7 +31,7 @@ const RepostLinks: React.FC<RepostLinksProps> = ({ urlList }) => (
           <li key={url}>
             <a href={url} rel="noreferer noreferrer" target="_blank">
               <svg width="1em" height="1em"><use xlinkHref={`#${iconUrl}`}></use></svg>{
-                url.replace(/^https?:\/\//, '')
+                url.replace(SchemePattern, '')
               }
             </a>
           </li>

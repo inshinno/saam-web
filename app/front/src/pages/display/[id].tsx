@@ -10,19 +10,22 @@ import { catalog, getServerPath } from '../../service/catalog'
 import { loadFirstFrame } from '../../service/aif'
 import { aifFromRawData } from '../../components/ImageFrame/aif'
 
-const Home: React.FC<InferGetServerSidePropsType<typeof getServerSideProps>> =
-  ({ record, subtitle, firstFrameEncodedData }) => {
-    const firstFrame = (
-      firstFrameEncodedData == null
-        ? undefined
-        : aifFromRawData(Uint8Array.from(
-          atob(firstFrameEncodedData), (c) => c.charCodeAt(0)
-        ).buffer)
-    )
-    return (
-      <Player {...{ record, subtitle, firstFrame }} />
-    )
-  }
+type HomeProps = InferGetServerSidePropsType<typeof getServerSideProps>
+
+const Home: React.FC<HomeProps> = ({
+  record, subtitle, firstFrameEncodedData
+}) => {
+  const firstFrame = (
+    firstFrameEncodedData == null
+      ? undefined
+      : aifFromRawData(Uint8Array.from(
+        atob(firstFrameEncodedData), (c) => c.charCodeAt(0)
+      ).buffer)
+  )
+  return (
+    <Player {...{ record, subtitle, firstFrame }} />
+  )
+}
 
 export const getServerSideProps: GetServerSideProps =
   async ({ locale, query }) => {

@@ -1,0 +1,150 @@
+import { NextApiResponse } from 'next'
+
+import { fork } from 'child_process'
+import formidable from 'formidable'
+import fs from 'fs'
+import { IncomingMessage } from 'http'
+import nextConnect from 'next-connect'
+import { EOL } from 'os'
+import path from 'path'
+
+import { SchemePattern } from '../../components/Player/InfoCard/RepostLinks'
+import { getRequestIpAddress } from '../../imports/cc_template/realAddress'
+import { getNewId } from '../../service/catalog'
+import { withExceptionFilter } from '../../service/handle500'
+import { ResponseError, ResponseOk } from '../../service/interface'
+
+export const config = {
+  api: {
+    bodyParser: false
+  }
+}
+
+const form = formidable({
+  maxFieldsSize: 2097152, // 2M
+  maxFilesSize: 104857600, // 100M
+  multiples: true,
+  allowEmptyFiles: true,
+  uploadDir: path.resolve(path.dirname('.'), '.next/incoming')
+})
+
+if (!(fs.existsSync(form.options.uploadDir))) {
+  fs.mkdirSync(form.options.uploadDir, { recursive: true })
+}
+
+const multipartFormParser = async (req, res, next): Promise<void> => {
+  const contentType = req.headers['content-type']
+  if (contentType != null && contentType.indexOf('multipart/form-data') !== -1) {
+    form.parse(req, (err, fields, files) => {
+      if (err == null) {
+        req.body = fields // sets the body field in the request object
+        req.files = files // sets the files field in the request object
+      } else {
+        req.err = err
+      }
+      next() // continues to the next middleware or to the route
+    })
+  } else {
+    next()
+  }
+}
+
+const addFn = nextConnect()
+addFn.use(multipartFormParser)
+
+type MultipartRequest = IncomingMessage & {
+  err: Error & { statusCode?: number } | null
+  files: Record<string, { filepath: string, originalFilename: string }>
+  body: Record<string, any>
+}
+
+const normNumber = (fieldData?: string): number => {
+  const ans = parseInt(fieldData ?? '')
+  return Number.isNaN(ans) ? 0 : ans
+}
+
+const normString = (fieldData?: string): string | null => {
+  if (fieldData == null || fieldData === '') return null
+  return fieldData
+}
+
+const normStringArray = (fieldData?: string[]): string[] => {
+  if (fieldData == null) return []
+  return fieldData.filter(it => it != null && it !== '')
+}
+
+addFn.post(withExceptionFilter((
+  req: MultipartRequest, res: NextApiResponse<ResponseOk | ResponseError>
+): void => {
+  if (req.err != null) {
+    res.status(req.err.statusCode ?? 400).send({ msg: req.err.message })
+    return
+  }
+
+  const data = req.body
+
+  // check video file
+  const videoFileData = req.files.file
+  if (videoFileData == null) {
+    res.status(400).send({ msg: 'no file uploaded' })
+    return
+  }
+
+  // make record
+  const subtitle = normString(data.subtitle)
+  const record = {
+    name: normString(data.name) ?? videoFileData.originalFilename,
+    original_url: normStringArray(data.original_url).map(
+      it => SchemePattern.test(it) ? it : 'http://' + it
+    ),
+    likes: normNumber(data.likes),
+    uploader: normString(data.uploader) ?? undefined,
+    ip: getRequestIpAddress(req),
+    date: new Date().toISOString(),
+    notes: normString(data.notes) ?? undefined,
+    has_subtitle: subtitle != null || undefined
+  }
+
+  if (record.name == null) {
+    res.status(400).send({ msg: 'missing name field' })
+    return
+  }
+  for (const [key, limit] of [['name', 70], ['notes', 140], ['uploader', 50]]) {
+    if (record[key] != null && record[key].length > limit) {
+      res.status(400).send({ msg: `field too long: ${key}` })
+      return
+    }
+  }
+
+  // start decoding
+
+  const subtitlePath = videoFileData.filepath + '.srt'
+  if (subtitle != null) {
+    fs.writeFileSync(subtitlePath, subtitle)
+  }
+
+  const id = getNewId()
+  const worker = fork(
+    path.resolve(
+      path.dirname('.'), 'src/service/prepareDatabase.mjs'
+    ),
+    [
+      id,
+      path.resolve(
+        path.dirname('.'), `database/${encodeURIComponent(id)}`
+      ),
+      videoFileData.filepath
+    ].concat(
+      subtitle != null ? [subtitlePath] : []
+    ),
+    {
+      stdio: ['pipe', process.stdout, process.stderr, 'ipc']
+    }
+  )
+  worker.stdin?.write(JSON.stringify(record))
+  worker.stdin?.end(EOL)
+
+  res.send({ msg: 'ok' })
+}))
+
+export default addFn

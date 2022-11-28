@@ -1,5 +1,6 @@
 {
   "ASCII Player": "ASCII-Spieler",
   "🔎 Change the channel": "🔎 Den Kanal wechseln",
-  "Upload new video...": "Neues Video hochladen..."
+  "Upload new video...": "Neues Video hochladen...",
+  "{{number}}": "{{number, number(maximumFractionDigits: 2)}}"
 }

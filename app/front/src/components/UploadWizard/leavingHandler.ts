@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 
 import { useRouter } from 'next/router'
 
@@ -7,11 +7,11 @@ const useLeavingPrompt = (
   warningText: string
 ): void => {
   type ListenersRef = [(e: BeforeUnloadEvent) => string, (url: string) => void]
-  const listeners: React.MutableRefObject<ListenersRef | undefined> = useRef()
+  const listeners: React.MutableRefObject<ListenersRef | null> = useRef(null)
 
   const router = useRouter()
 
-  const updater = useCallback(() => {
+  useEffect(() => {
     const handleRouteAway = (url: string): void => {
       if (url.endsWith(router.asPath)) return // route in the same page
       if (window.confirm(warningText)) return
@@ -45,7 +45,7 @@ const useLeavingPrompt = (
       if (l == null) return
       window.removeEventListener('beforeunload', l[0])
       router.events.off('routeChangeStart', l[1])
-      listeners.current = undefined
+      listeners.current = null
     }
 
     const registerListeners = (): void => {
@@ -63,8 +63,6 @@ const useLeavingPrompt = (
 
     return unregisterListeners
   }, [enabled, router, warningText])
-
-  useEffect(updater, [updater])
 }
 
 export { useLeavingPrompt }

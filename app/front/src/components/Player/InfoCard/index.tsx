@@ -7,7 +7,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/router'
 
 import clientCallApi from '../../../service/fetch'
-import { CatalogPair } from '../../../service/responses'
+import { CatalogPair } from '../../../service/interface'
 import { useAppContext } from '../../AppContext'
 import LikesGroup from './LikesGroup'
 import RepostLinks from './RepostLinks'
@@ -74,13 +74,43 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
             {(catalog.notes != null) && (
               <>
                 <Paragraph>{catalog.notes}</Paragraph>
-                <Divider style={{ margin: '1em 0' }} />
+
+                {catalog.original_url.length !== 0 && (
+                  <Divider style={{ margin: '1em 0' }} />
+                )}
               </>
             )}
             {catalog.original_url.length !== 0 && (
               <RepostLinks urlList={catalog.original_url} />
             )}
-            <Text key="metadata" type="secondary">
+            <div className={styles.metadata}>
+              <Text type="secondary">
+                {
+                  catalog.uploader != null
+                    ? (
+                      <Trans ns="play">
+                        Uploaded by <Tooltip title={catalog.ip} placement="topLeft">
+                          {{ uploader: catalog.uploader } as any}
+                        </Tooltip> on {
+                          { date: new Date(catalog.date) }
+                        }
+                      </Trans>
+                      )
+                    : (
+                      <Trans ns="play">
+                        Uploaded on {
+                          { date: new Date(catalog.date) }
+                        } from (<Tooltip
+                          title={catalog.ip}
+                          className={styles.addressText}
+                          placement="topLeft"
+                        >
+                          address
+                        </Tooltip>)
+                      </Trans>
+                      )
+                }
+              </Text>
               <Popconfirm
                 key="delete"
                 placement="topLeft"
@@ -99,28 +129,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
                   className={styles.deleteBtn}
                 />
               </Popconfirm>
-              {
-                catalog.uploader != null
-                  ? (
-                    <Trans ns="play">
-                      Uploaded by <Tooltip title={catalog.ip}>
-                        {{ uploader: catalog.uploader } as any}
-                      </Tooltip> on {
-                        { date: new Date(catalog.date) }
-                      }
-                    </Trans>
-                    )
-                  : (
-                    <Trans ns="play">
-                      Uploaded on {
-                        { date: new Date(catalog.date) }
-                      } from {
-                        { ip: catalog.ip }
-                      }
-                    </Trans>
-                    )
-              }
-            </Text>
+            </div>
           </>
         }
       />

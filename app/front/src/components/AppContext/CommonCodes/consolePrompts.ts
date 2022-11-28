@@ -66,7 +66,7 @@ const printLatestPrompts = (): void => {
       console.groupCollapsed(...printTextWithInlineCodes(prompt.trim()))
       for (const d of details.split('\n')) {
         const dt = d.trim()
-        if (dt.length !== 0) {
+        if (dt !== '') {
           console.info(...printTextWithInlineCodes(dt))
         }
       }

@@ -8,6 +8,7 @@ interface Animate18Props {
 
 const Animate18: React.FC<Animate18Props> = ({ className }) => {
   const canvasNode = useRef<HTMLCanvasElement>(null)
+  const workerRef = useRef(NaN)
 
   useEffect(() => {
     if (canvasNode.current != null) {
@@ -23,7 +24,7 @@ const Animate18: React.FC<Animate18Props> = ({ className }) => {
 
         t /= 512
 
-        am.fillStyle = 'rgb(154 180 227 / 12%)'
+        am.fillStyle = getComputedStyle(canvasNode.current).color
         am.clearRect(0, 0, amw / 19, amh)
 
         for (let n = 1; n <= 18; n++) {
@@ -36,7 +37,9 @@ const Animate18: React.FC<Animate18Props> = ({ className }) => {
         window.requestAnimationFrame(animate18)
       }
 
-      window.requestAnimationFrame(animate18)
+      if (isNaN(workerRef.current)) {
+        workerRef.current = window.requestAnimationFrame(animate18)
+      }
     }
   }, [canvasNode])
 

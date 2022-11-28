@@ -73,6 +73,7 @@ const RepostLinksField: React.FC<RepostLinksFieldProps> = (props) => {
                                 size="small"
                                 onClick={() => remove(field.name)}
                                 className={styles.dynamicDeleteButton}
+                                title={t('Delete item') ?? undefined}
                               >
                                 <CloseOne />
                               </Button>
@@ -94,7 +95,7 @@ const RepostLinksField: React.FC<RepostLinksFieldProps> = (props) => {
             icon={<AddWeb className="anticon" />}
             disabled={fields.length >= 5}
           >
-            {t('Add source URL')}
+            {t('Add item')}
           </Button>
         </>
       )}

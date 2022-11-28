@@ -1,15 +1,17 @@
-import React, { startTransition, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
-import { Form } from 'antd'
+import { Alert, Form } from 'antd'
 import { useTranslation } from 'next-i18next'
 
-import { UploadFormData } from '../../service/upload'
+import { UploadFormData } from '../../service/interface'
 import { useAppContext } from '../AppContext'
 import TopBarLayout from '../TopBarLayout'
 import FinishedScreen from './FinishedScreen'
 import { useLeavingPrompt } from './leavingHandler'
 import TopBar from './TopBar'
 import UploadForm from './UploadForm'
+import UploadingMessage from './UploadingMessage'
+import { BlankUploadProgress, UploadProgress, uploadWorker } from './uploadWorker'
 
 import styles from './index.module.scss'
 
@@ -19,12 +21,19 @@ export enum UploadStep {
   Finished
 }
 
-const UploadWizard: React.FC = () => {
+interface UploadWizardProps {
+  ipAddress: string
+}
+
+const UploadWizard: React.FC<UploadWizardProps> = ({ ipAddress }) => {
   const [step, setStep] = useState(UploadStep.NotYetSubmitted)
 
   const [leavingPromptOn, setLeavingPromptOn] = useState(false)
 
   const [form] = Form.useForm<UploadFormData>()
+
+  const [uploadProgress, setUploadProgress] = useState<UploadProgress>(BlankUploadProgress)
+  const [failMessage, setFailMessage] = useState<string>()
 
   const { t } = useTranslation('upload')
 
@@ -54,13 +63,30 @@ const UploadWizard: React.FC = () => {
   useEffect(updatePageLeavingHook, [form, step])
 
   const submit = (): void => {
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }))
+
+    setFailMessage(undefined)
     setStep(UploadStep.FileUploading)
+
+    uploadWorker(form.getFieldsValue(), setUploadProgress)
+      .then(() => {
+        return setStep(UploadStep.Finished)
+      })
+      .catch((err) => {
+        setFailMessage(err.toString())
+        setStep(UploadStep.NotYetSubmitted)
+      })
   }
 
   return (
     <>
       <TopBarLayout
-        topBar={<TopBar currentStep={step} fileSentPercentage={0} />}
+        topBar={
+          <TopBar
+            currentStep={step}
+            fileSentPercentage={uploadProgress.sentPercentage}
+          />
+        }
         className={styles.contentArea}
       >
         <div className={styles.paper}>
@@ -72,10 +98,24 @@ const UploadWizard: React.FC = () => {
                   <UploadForm
                     form={form}
                     disabled={step !== UploadStep.NotYetSubmitted}
-                    onValuesChange={() => {
-                      startTransition(() => { updatePageLeavingHook() })
-                    }}
+                    ipAddress={ipAddress}
+                    onValuesChange={() => { updatePageLeavingHook() }}
                     onFinish={submit}
+                    header={
+                      failMessage != null
+                        ? (
+                          <Alert
+                            message={t('Error on upload. Give it another try.')}
+                            description={failMessage}
+                            type="error"
+                            closable
+                            afterClose={() => setFailMessage(undefined)}
+                          />
+                          )
+                        : step === UploadStep.FileUploading
+                          ? <UploadingMessage uploadProgress={uploadProgress} />
+                          : undefined
+                    }
                   />
                 </>
                 )

@@ -7,7 +7,7 @@ import Image from 'next/image'
 import { CircleRightUp } from '@icon-park/react'
 import Link from 'next/link'
 
-import { CatalogList, matchHighlight } from '../../service/responses'
+import { CatalogList, matchHighlight } from '../../service/interface'
 import clientCallApi from '../../service/fetch'
 import { useAppContext } from '../AppContext'
 
@@ -83,7 +83,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         })
       )
 
-      if (highlight.length !== 0) {
+      if (highlight !== '') {
         let i0 = 0
         let i = matchHighlight(name, highlight)
 
@@ -132,11 +132,18 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
       return parts
     }
 
+    const recursiveRender = (array: JSX.Element[]): JSX.Element => {
+      if (array.length === 0) return <></>
+      return (<>
+        {array[0]}
+        {recursiveRender(array.slice(1))}
+      </>)
+    }
+
     const highlightedName = (name: string): JSX.Element => {
       const parts = extractParts(name)
       const nameElements: JSX.Element[] = []
 
-      let key = 0
       let i = 0
       for (const part of parts) {
         if (part.begin !== i) {
@@ -146,12 +153,12 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         nameElements.push(
           part.type === NamePartType.Highlight
             ? (
-              <Typography.Text key={key++} mark>
+              <Typography.Text mark>
                 {name.slice(part.begin, part.end)}
               </Typography.Text>
               )
             : (
-              <Typography.Text key={key++} type="secondary">
+              <Typography.Text type="secondary">
                 {name.slice(part.begin, part.end)}
               </Typography.Text>
               )
@@ -165,7 +172,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
 
       return (
         <Typography.Paragraph ellipsis={{ rows: 2 }}>
-          {nameElements}
+          {recursiveRender(nameElements)}
         </Typography.Paragraph>
       )
     }
@@ -177,7 +184,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
             <div className={styles.menuItem}>
               <Badge
                 count={it.likes}
-                className={it.likes > 0 ? styles.positiveLikes : styles.negativeLikes}
+                className={it.likes >= 0 ? styles.positiveLikes : styles.negativeLikes}
               />
               <div className={styles.videoName}>
                 {highlightedName(it.name)}
@@ -261,7 +268,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         onCancel={(e) => {
           if (Array.from(e.currentTarget.classList).includes('ant-modal-close')) {
             // clicked on the X button
-            if (query.length !== 0) {
+            if (query !== '') {
               setQuery('')
               return
             }

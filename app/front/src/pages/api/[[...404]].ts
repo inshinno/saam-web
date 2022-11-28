@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next'
 
-import { ResponseError } from '../../service/responses'
+import { ResponseError } from '../../service/interface'
 
 const apiNotFound = (
   _: NextApiRequest, res: NextApiResponse<ResponseError>

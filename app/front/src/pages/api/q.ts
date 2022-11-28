@@ -2,7 +2,7 @@ import { NextApiRequest, NextApiResponse } from 'next'
 
 import { listCatalog } from '../../service/catalog'
 import { withExceptionFilter } from '../../service/handle500'
-import { CatalogList } from '../../service/responses'
+import { CatalogList } from '../../service/interface'
 
 const listFn = async (
   req: NextApiRequest, res: NextApiResponse<CatalogList>

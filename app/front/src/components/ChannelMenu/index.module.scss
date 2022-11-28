@@ -9,6 +9,10 @@
     gap: 8px;
     align-items: baseline;
     height: 48px;
+
+    .positiveLikes:empty {
+      margin-inline-end: -8px;
+    }
   }
 
   .videoName {

@@ -1,18 +1,17 @@
-import { NextApiHandler, NextApiRequest, NextApiResponse } from 'next'
+import { NextApiResponse } from 'next'
 
 const withExceptionFilter = (
-  handler: NextApiHandler
+  handler: (req: unknown, res: NextApiResponse) => (Promise<void> | void)
 ) => {
-  return function (
-    req: NextApiRequest,
-    res: NextApiResponse
-  ) {
+  return async (
+    req: unknown, res: NextApiResponse
+  ) => {
     try {
-      return handler(req, res)
+      return await handler(req, res)
     } catch (e) {
       return res
         .status(500)
-        .send({ msg: 'internal error' })
+        .send({ msg: e.toString() })
     }
   }
 }

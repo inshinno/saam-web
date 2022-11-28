@@ -1,26 +1,21 @@
-import React, { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useTranslation } from 'next-i18next'
 
-import { CatalogPair } from '../../service/responses'
+import { CatalogPair } from '../../service/interface'
+import { hashCode } from '../../utils'
 import { useAppContext } from '../AppContext'
 import ImageFrame, { ImageFrameSizes } from '../ImageFrame'
 import { AIF } from '../ImageFrame/aif'
 import TopBarLayout from '../TopBarLayout'
 import { listenersHook } from './eventListeners'
-import getPlayerWorker, { WorkerCalls } from './playerWorker'
+import getPlayerWorker, { DelayAfterPaused, WorkerCalls } from './playerWorker'
 import SubtitleBox from './SubtitleBox'
 import { parseSubtitle, pickSubtitle } from './SubtitleBox/pickSubtitle'
 import TopBar from './TopBar'
 import { colorOnSwitch, zoomIn, zoomInEnabled, zoomOut, zoomOutEnabled } from './zoomLimits'
 
 import styles from './index.module.scss'
-
-interface PlayerProps {
-  record: CatalogPair
-  subtitle?: string
-  firstFrame?: AIF
-}
 
 export enum FpsReason {
   NETWORK = 'network',
@@ -49,9 +44,19 @@ export enum AudioState {
   Ready
 }
 
+const HAVE_FUTURE_DATA = 3
+
+interface PlayerProps {
+  record: CatalogPair
+  subtitle?: string
+  firstFrame?: AIF
+}
+
 const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
   const [playing, setPlaying] = useState(false)
   const [preparing, setPreparing] = useState(false)
+
+  const [prevRecord, setPrevRecordHash] = useState<number>()
 
   const [unmuted, setUnmuted] = useState(true)
   const [colorOn, setColorOn] = useState(true)
@@ -72,7 +77,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
   const subtitleArray = useMemo(() => parseSubtitle(subtitle), [subtitle])
   const [currentSubtitle, setCurrentSubtitle] = useState<string>()
 
-  const audio: MutableRefObject<HTMLAudioElement | null> = useRef(null)
+  const audio = useRef<HTMLAudioElement>(null)
   const [audioState, setAudioState] = useState(AudioState.Loading)
 
   const [errorMessage, setErrorMessage] = useState<string>()
@@ -95,35 +100,43 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
     setErrorMessage(undefined)
   }, [errorMessage])
 
-  useEffect(() => {
-    updateContext({
-      title: record.catalog.name
-    })
-    playingHandler(false)
+  useEffect(() => { // handle route change in player
+    const recordHash = hashCode(JSON.stringify(record))
 
-    setWorkerCalls(undefined)
-    setAif(undefined)
-    setStats(undefined)
-    setCurrentSubtitle(
-      subtitleArray != null ? pickSubtitle(0, subtitleArray) : undefined
-    )
+    if (recordHash !== prevRecord) { // ignore routing on same record
+      updateContext({
+        title: record.catalog.name
+      })
+      playingHandler(false)
+      setWorkerCalls(undefined)
 
+      setTimeout(() => {
+        setAif(undefined)
+        setStats(undefined)
+        setCurrentSubtitle(
+          subtitleArray != null ? pickSubtitle(0, subtitleArray) : undefined
+        )
+
+        // manually load here, to make sure the onError listener of <source> is called
+        audio.current?.load()
+        setAudioState(
+          (audio.current?.readyState ?? 0) >= HAVE_FUTURE_DATA
+            ? AudioState.Ready
+            : AudioState.Loading
+        )
+      }, DelayAfterPaused)
+
+      setPrevRecordHash(recordHash)
+    }
+  }, [record])
+
+  useEffect(() => { // leaving player
+    const a = audio.current
     return () => {
       updateContext({ title: undefined })
-    }
-  }, [record])
-
-  useEffect(() => {
-    const a = audio.current
-    setAudioState(
-      (a?.readyState ?? 0) >= 3 // HAVE_FUTURE_DATA
-        ? AudioState.Ready
-        : AudioState.Loading
-    )
-    return () => {
       if (a != null) a.srcObject = null
     }
-  }, [record])
+  }, [])
 
   useEffect(listenersHook(aifRef), [])
 
@@ -163,41 +176,39 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
     [workerCalls, playerWorker, audioState, colorOn, unmuted]
   )
 
+  const audioSource = `/ax/saam/api/audio/${encodeURIComponent(record.id)}`
+
   return (
     <TopBarLayout
       topBar={
         <>
           <audio
-            ref={useCallback((node: HTMLAudioElement | null) => {
-              if (audio.current !== undefined) {
-                // manually load here, to make sure the onError listener below is called
-                node?.load()
-                audio.current = node
-              }
-            }, [])}
-            preload="none" // loaded only once, in the ref above
+            ref={audio}
+            preload="none" // loaded only once, in the useEffect above
             loop={false}
-            onLoadedMetadata={useCallback(() => { setAudioState(AudioState.Ready) }, [])}
-            onCanPlay={useCallback(() => { setAudioState(AudioState.Ready) }, [])}
-            onWaiting={useCallback(() => { setAudioState(AudioState.Loading) }, [])}
-            onPlay={useCallback(() => {
-              if (!preparing) playingHandler(true)
-            }, [preparing])}
-            onPause={useCallback(() => {
-              if (!preparing) playingHandler(false)
-            }, [preparing])}
+            onLoadedMetadata={() => setAudioState(AudioState.Ready)}
+            onCanPlay={() => setAudioState(AudioState.Ready)}
+            onWaiting={() => setAudioState(AudioState.Loading)}
+            onPlay={() => { if (!preparing) playingHandler(true) }}
+            onPause={(e) => {
+              const a = e.currentTarget
+              const endingSoon = a.currentTime - a.duration < 0.2
+              if (!preparing && !endingSoon) {
+                playingHandler(false)
+              }
+            }}
             className={styles.hiddenAudio}
           >
             <source
-              src={`/ax/saam/api/audio/${encodeURIComponent(record.id)}`}
+              src={audioSource}
               type="audio/mpeg"
-              onError={useCallback(() => {
+              onError={() => (
                 setAudioState(audioState => (
                   audioState === AudioState.Loading
                     ? AudioState.NotExist
                     : audioState
                 ))
-              }, [])}
+              )}
             />
           </audio>
 
@@ -208,12 +219,8 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
               playing,
               setPlaying: playingHandler,
               preparing,
-              zoomOut: useCallback(
-                () => zoomOut(workerCalls?.sizeChanger), [zoomOut, workerCalls]
-              ),
-              zoomIn: useCallback(
-                () => zoomIn(workerCalls?.sizeChanger), [zoomIn, workerCalls]
-              ),
+              zoomOut: () => zoomOut(workerCalls?.sizeChanger),
+              zoomIn: () => zoomIn(workerCalls?.sizeChanger),
               zoomOutEnabled: useMemo(
                 () => aif == null ? false : zoomOutEnabled(aif.width, aif.height),
                 [zoomOutEnabled, aif?.width, aif?.height]
@@ -226,18 +233,15 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
               audioExists: audioState !== AudioState.NotExist,
               audioReady: audioState === AudioState.Ready,
               unmuted,
-              setUnmuted: useCallback((val) => {
-                setUnmuted(val)
+              setUnmuted: (val) => {
                 if (audio.current != null) {
                   audio.current.muted = !val
                   if (playing) audio.current.play().catch(() => setUnmuted(false))
                 }
-              }, [audio, setUnmuted]),
+                setUnmuted(val)
+              },
               colorOn,
-              setColorOn: useCallback(
-                (val) => colorOnSwitch(val, setColorOn, aif, workerCalls?.sizeChanger),
-                [colorOnSwitch, setColorOn, aif?.width, aif?.height, workerCalls]
-              ),
+              setColorOn: (val) => colorOnSwitch(val, setColorOn, aif, workerCalls?.sizeChanger),
               colorOnToggling,
               crtEffectOn,
               setCrtEffectOn,
@@ -265,11 +269,11 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
           ref={aifRef}
           aifData={aif ?? firstFrame}
           renderTimer={workerCalls?.renderTimer}
-          onResize={useCallback((newSize: ImageFrameSizes) => {
+          onResize={(newSize: ImageFrameSizes) => {
             if (Object.keys(newSize).some(key => newSize[key] !== canvasSizes?.[key])) {
               setCanvasSizes(newSize)
             }
-          }, [])}
+          }}
           crtEffect={crtEffectOn}
         />
         {(canvasSizes != null) && (
@@ -282,7 +286,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
           </SubtitleBox>
         )}
       </div>
-    </TopBarLayout>
+    </TopBarLayout >
   )
 }
 

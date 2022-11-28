@@ -1,58 +1,80 @@
 import React from 'react'
 
-import { Button, Divider, Form, FormInstance, FormItemProps, Input, Upload } from 'antd'
-import { Upload as UploadIcon, VideoFile } from '@icon-park/react'
+import { Button, Divider, Form, FormInstance, Input, Rate } from 'antd'
 import { useTranslation } from 'next-i18next'
 
-import { UploadFormData } from '../../../service/upload'
+import { formatValue } from '../../../imports/AppLayout/languages'
+import { UploadFormData } from '../../../service/interface'
+import { humanFileSize } from '../../../utils'
+import { checkSrtValidity } from '../../Player/SubtitleBox/pickSubtitle'
 import RepostLinksField from './RepostLinksField'
-import TitleTip from './TitleTip'
+import SubtitleField from './SubtitleField'
+import TitleField from './TitleField'
+import TitleTip from './TitleField/TitleTip'
+import VideoFileField from './VideoFileField'
+
+import styles from './index.module.scss'
 
 interface UploadFormProps {
   form: FormInstance<UploadFormData>
   disabled: boolean
+  ipAddress: string
   onValuesChange?: () => void
   onFinish: () => void
+  header: React.ReactNode
 }
 
 const UploadForm: React.FC<UploadFormProps> = ({
-  form, disabled, onValuesChange, onFinish
+  form, disabled, ipAddress, onValuesChange, onFinish, header
 }) => {
   const { t } = useTranslation('upload')
-
-  const normFile: FormItemProps['getValueFromEvent'] = (e: any) => {
-    console.log('Upload event:', e)
-    if (Array.isArray(e)) {
-      return e
-    }
-    return e?.fileList
-  }
 
   return (
     <Form
       layout="vertical"
       form={form}
       disabled={disabled}
+      className={styles.formArea}
       onValuesChange={onValuesChange}
       onFinish={onFinish}
+      scrollToFirstError
     >
+      {header != null && <Form.Item>{header}</Form.Item>}
+
       <Form.Item
         name="file"
-        valuePropName="fileList"
-        getValueFromEvent={normFile}
-        rules={[{
-          required: true,
-          message: t('No file was selected for upload prior to submission.') ?? undefined
-        }]}
+        rules={[
+          {
+            required: true,
+            message: t('No file was selected for upload prior to submission.') ?? undefined
+          }, {
+            validator: async (_, file: File) => {
+              if (file != null && !file.type.startsWith('video/')) {
+                return await Promise.reject(new Error(
+                  t('Unsupported file type.') ?? undefined
+                ))
+              }
+            }
+          }, {
+            validator: async (_, file: File) => {
+              const limit = 104857600 // 100M
+
+              if (file != null && file.size > limit) {
+                return await Promise.reject(new Error(
+                  t(
+                    'The file is too large ({{size}}), exceeds the upper limit of {{limit}}.',
+                    {
+                      size: humanFileSize(file.size, formatValue(t)),
+                      limit: humanFileSize(limit, formatValue(t))
+                    }
+                  ) ?? undefined
+                ))
+              }
+            }
+          }
+        ]}
       >
-        <Upload.Dragger name="files" action="/upload.do">
-          <p className="ant-upload-drag-icon">
-            <VideoFile className="anticon" strokeWidth={2} />
-          </p>
-          <p className="ant-upload-text">
-            {t('Click here to open the file chooser, or drag a file here')}
-          </p>
-        </Upload.Dragger>
+        <VideoFileField />
       </Form.Item>
 
       <Divider plain>
@@ -60,7 +82,7 @@ const UploadForm: React.FC<UploadFormProps> = ({
       </Divider>
 
       <Form.Item label={<TitleTip />} name="name">
-        <Input maxLength={70} />
+        <TitleField />
       </Form.Item>
 
       <Form.Item label={t('Notes')} name="notes">
@@ -68,7 +90,7 @@ const UploadForm: React.FC<UploadFormProps> = ({
       </Form.Item>
 
       <Form.Item label={t('Uploader')} name="uploader">
-        <Input maxLength={20} />
+        <Input maxLength={50} placeholder={ipAddress} />
       </Form.Item>
 
       <Form.Item label={t('Source URL(s)')}>
@@ -76,14 +98,26 @@ const UploadForm: React.FC<UploadFormProps> = ({
       </Form.Item>
 
       <Form.Item
+        label={t('Subtitles (*.srt file)')}
         name="subtitle"
-        label={t('Subtitles')}
-        valuePropName="fileList"
-        getValueFromEvent={normFile}
+        rules={[{
+          validator: async (_, srt) => {
+            if (srt != null && !checkSrtValidity(srt)) {
+              return await Promise.reject(new Error(
+                t('No subtitles found in the file.') ?? undefined
+              ))
+            }
+          }
+        }]}
       >
-        <Upload name="logo" action="/upload.do" listType="picture">
-          <Button icon={<UploadIcon className="anticon" />}>{t('Choose a file')}</Button>
-        </Upload>
+        <SubtitleField />
+      </Form.Item>
+
+      <Form.Item
+        label={t('How many likes do you want to give it?')}
+        name="likes"
+      >
+        <Rate count={3} />
       </Form.Item>
 
       <Divider />

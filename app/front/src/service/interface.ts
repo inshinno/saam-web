@@ -6,11 +6,11 @@ export interface CatalogItem {
   'ip': string
   'date': string
   'notes'?: string
-  'framerate': [number, number]
-  'last_frame': number
-  'original_bitrate': number
   'has_subtitle'?: boolean
-  'vibrantHue': number
+  'framerate': [number, number]
+  'original_bitrate': number
+  'last_frame': number
+  'vibrant_hue': number
   'recycled'?: boolean
 }
 
@@ -38,6 +38,16 @@ export const FirstFrameSize = [160, 45]
 
 export interface NewLikes {
   newLikes: number
+}
+
+export interface UploadFormData {
+  'name'?: string
+  'notes'?: string
+  'original_url'?: string[]
+  'uploader'?: string
+  'likes'?: number
+  'file': File
+  'subtitle'?: string
 }
 
 export interface ResponseOk {

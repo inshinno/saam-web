@@ -6,13 +6,13 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 module.exports = withBundleAnalyzer({
   basePath: '/ax/saam',
 
-  rewrites: () => [
-    {
-      source: '/:path((?!_next|\\/ax\\/saam).*)',
-      destination: 'http://outside/:path',
-      basePath: false
-    }
-  ],
+  // rewrites: () => [
+  //   {
+  //     source: '/:path((?!_next|\\/ax\\/saam).*)',
+  //     destination: 'http://outside/:path',
+  //     basePath: false
+  //   }
+  // ],
 
   i18n,
 

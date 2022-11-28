@@ -1,10 +1,10 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { DislikeTwo, Like } from '@icon-park/react'
 import { Badge, Button } from 'antd'
 
 import clientCallApi from '../../../service/fetch'
-import { CatalogPair } from '../../../service/responses'
+import { CatalogPair } from '../../../service/interface'
 import { AppContextProps } from '../../AppContext'
 
 import styles from './index.module.scss'
@@ -17,6 +17,10 @@ interface LikesGroupProps {
 const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog }, messageApi }) => {
   const [sessionLikes, setSessionLikes] = useState(0)
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    setSessionLikes(0)
+  }, [id])
 
   const submitLikes = (n: number): void => {
     setLoading(true)
@@ -33,7 +37,7 @@ const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog }, messag
     <div className={styles.scoreGroup}>
       <Badge
         count={catalog.likes}
-        className={catalog.likes > 0 ? styles.positiveLikes : styles.negativeLikes}
+        className={catalog.likes >= 0 ? styles.positiveLikes : styles.negativeLikes}
       />
       <Button
         shape="circle" size="small"

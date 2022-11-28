@@ -17,13 +17,17 @@ const timestampToSeconds = (srtTimestamp: string): number => {
   )
 }
 
+const checkSrtValidity = (srt: string): boolean => {
+  const timeExp = /^(.+)\r?\n(\d+:\d+:\d+.\d+) --> (\d+:\d+:\d+.\d+)\r?\n/g
+  return timeExp.test(srt)
+}
+
 const parseSubtitle = (srt?: string): SubtitleCues | null => {
   if (srt == null) return null
   srt = srt.replace(/\r/g, '')
 
-  const dataArray = srt.split(
-    /(.+)\n(\d+:\d+:\d+.\d+) --> (\d+:\d+:\d+.\d+)/g
-  )
+  const timeExp = /(.+)\r?\n(\d+:\d+:\d+.\d+) --> (\d+:\d+:\d+.\d+)/g
+  const dataArray = srt.split(timeExp)
   dataArray.shift()
 
   const items: SubtitleCues = []
@@ -56,4 +60,4 @@ const pickSubtitle = (
   return ans
 }
 
-export { parseSubtitle, pickSubtitle }
+export { parseSubtitle, checkSrtValidity, pickSubtitle }

@@ -1,1 +1,3 @@
-{}
+{
+  "{{number}}": "{{number, number(maximumFractionDigits: 2)}}"
+}

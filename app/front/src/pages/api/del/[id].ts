@@ -2,7 +2,7 @@ import { NextApiRequest, NextApiResponse } from 'next'
 
 import { catalog, saveCatalog } from '../../../service/catalog'
 import { withExceptionFilter } from '../../../service/handle500'
-import { ResponseError, ResponseOk } from '../../../service/responses'
+import { ResponseError, ResponseOk } from '../../../service/interface'
 
 const deleteFn = async (
   req: NextApiRequest, res: NextApiResponse<ResponseOk | ResponseError>

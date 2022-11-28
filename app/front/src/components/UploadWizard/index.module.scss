@@ -2,7 +2,6 @@
   background-color: var(--paper-color);
   max-width: 18.4cm; // 16 Kai paper size
   margin: auto;
-  padding: min(10.3804vw, 1.91cm);
 }
 
 .backdrop {
@@ -19,7 +18,7 @@
 
 :where([data-theme=dark]) .contentArea {
   :global {
-
+    // HACK
     .ant-upload-wrapper .ant-upload-drag p.ant-upload-text,
     .ant-steps-item-process>.ant-steps-item-container>.ant-steps-item-content>.ant-steps-item-title,
     .ant-divider-plain.ant-divider-with-text,

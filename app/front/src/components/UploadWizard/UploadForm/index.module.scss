@@ -1,3 +1,31 @@
 .formArea {
+  :global {
+    .ant-upload-drag p.ant-upload-text {
+      // tweak
+      margin-inline: 8px;
+    }
+  }
+
   padding: min(10.3804vw, 1.91cm);
+  overflow: hidden;
+}
+
+@media (max-width: 575px) {
+  .formArea {
+    :global {
+      .ant-divider-horizontal.ant-divider-with-text {
+        // tweak
+
+        &::before {
+          margin-inline-end: -32px;
+          clip-path: inset(0 32px 0 0);
+        }
+
+        &::after {
+          margin-inline-start: -32px;
+          clip-path: inset(0 0 0 32px);
+        }
+      }
+    }
+  }
 }

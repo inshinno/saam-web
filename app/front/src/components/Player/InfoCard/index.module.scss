@@ -27,7 +27,7 @@
 
 .scoreGroup {
   position: absolute;
-  right: 24px;
+  inset-inline-end: 24px;
   bottom: 24px;
   width: min-content !important;
   display: flex !important;
@@ -40,7 +40,7 @@
 .positiveLikes,
 .negativeLikes {
   position: relative;
-  left: calc(50% - 12px);
+  inset-inline-start: calc(50% - 12px);
   margin: 2px;
 }
 
@@ -85,6 +85,10 @@
 .metadata {
   display: flex;
   align-items: flex-end;
+
+  :first-child {
+    flex-grow: 1;
+  }
 }
 
 .addressText {

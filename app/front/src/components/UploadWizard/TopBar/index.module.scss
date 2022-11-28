@@ -45,10 +45,16 @@
         }
 
         .ant-steps-item-title::after {
-          inset-inline-start: 75%;
+          inset-inline-start: calc(100% - 32px);
         }
       }
     }
+  }
+}
+
+@media (max-width: 375px) {
+  .stepsCell {
+    margin-inline-end: -48px;
   }
 }
 

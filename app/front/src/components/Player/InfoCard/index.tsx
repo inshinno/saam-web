@@ -89,7 +89,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
                   catalog.uploader != null
                     ? (
                       <Trans ns="play">
-                        Uploaded by <Tooltip title={catalog.ip} placement="topLeft">
+                        Uploaded by <Tooltip title={catalog.ip}>
                           {{ uploader: catalog.uploader } as any}
                         </Tooltip> on {
                           { date: new Date(catalog.date) }
@@ -103,7 +103,6 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
                         } from (<Tooltip
                           title={catalog.ip}
                           className={styles.addressText}
-                          placement="topLeft"
                         >
                           address
                         </Tooltip>)

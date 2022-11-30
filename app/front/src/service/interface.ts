@@ -27,6 +27,11 @@ export type CatalogList = Array<{
   'likes': number
 }>
 
+export interface CatalogResponse {
+  list: CatalogList
+  hasMore: boolean
+}
+
 export const matchHighlight = (name: string, highlight?: string): number => (
   highlight == null || highlight.length === 0
     ? 0

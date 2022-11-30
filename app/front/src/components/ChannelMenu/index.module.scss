@@ -4,6 +4,11 @@
   padding: 0;
   min-width: 240px;
 
+  #scroll {
+    max-height: 65vh;
+    overflow-y: auto;
+  }
+
   .menuItem {
     display: flex;
     gap: 8px;
@@ -65,8 +70,6 @@
         border: none;
         padding: 0 0 4px 0;
         border-radius: 8px;
-        max-height: 65vh;
-        overflow-y: auto;
 
         .ant-menu-item {
           margin: 8px 0;

@@ -1,14 +1,16 @@
 import React, { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
 
-import { Badge, Button, Input, Menu, Modal, Skeleton, Spin, Typography } from 'antd'
-import { useRouter } from 'next/router'
+import { CircleRightUp } from '@icon-park/react'
+import { Badge, Button, Input, Menu, Modal, ModalProps, Skeleton, Spin, Typography } from 'antd'
 import { useTranslation } from 'next-i18next'
 import Image from 'next/image'
-import { CircleRightUp } from '@icon-park/react'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
+import InfiniteScroll from 'react-infinite-scroll-component'
+import { UrlObject } from 'url'
 
-import { CatalogList, matchHighlight } from '../../service/interface'
 import clientCallApi from '../../service/fetch'
+import { CatalogList, matchHighlight } from '../../service/interface'
 import { useAppContext } from '../AppContext'
 
 import styles from './index.module.scss'
@@ -33,35 +35,58 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
   const router = useRouter()
 
   const [catalogList, setCatalogList] = useState<CatalogList>([])
+  const [hasMore, setHasMore] = useState(false)
+  const [loading, setLoading] = useState<boolean>()
   const [firstLoading, setFirstLoading] = useState(true)
-  const [loading, setLoading] = useState(true)
 
   const [query, setQuery] = useState('')
-  const [highlight, setHighlight] = useState('')
 
   const { t } = useTranslation('common')
 
   const { context: { messageApi } } = useAppContext()
 
   useEffect(() => {
-    if (open) {
-      setLoading(true)
-      clientCallApi('q', undefined, { s: highlight })
-        .then(setCatalogList)
-        .catch(err => messageApi.error(err.toString()))
-        .finally(() => {
-          setLoading(false)
-          setFirstLoading(false)
-        })
-    }
-  }, [open, highlight])
+    startTransition(() => {
+      setFirstLoading(
+        firstLoading => {
+          if (open) {
+            if (!firstLoading) {
+              setLoading(true)
+            }
+            load([], query)
+            return firstLoading
+          } else {
+            return true
+          }
+        }
+      )
+    })
+  }, [open, query])
 
-  const menuData = useMemo(() => {
-    const uploadAction: MenuItem = {
-      label: t('Upload new video...'),
-      key: UploadActionKey
-    }
+  const load = useCallback((prevList: CatalogList, query: string, afterId?: string) => {
+    const queryParams: Record<string, string> = {}
 
+    if (afterId != null) queryParams.afterId = afterId
+    if (query !== '') queryParams.s = query.trim()
+
+    clientCallApi('q', undefined, queryParams)
+      .then(res => {
+        setCatalogList(prevList.concat(...res.list))
+        setHasMore(res.hasMore)
+      })
+      .catch(err => messageApi.error(err.toString()))
+      .finally(() => {
+        setLoading(false)
+        setFirstLoading(false)
+      })
+  }, [])
+
+  const uploadAction = useMemo(() => ({
+    label: t('Upload new video...'),
+    key: UploadActionKey
+  }), [t])
+
+  const videoActions = useMemo(() => {
     enum NamePartType { Secondary, /* Main, */ Highlight }
 
     interface NamePart {
@@ -83,6 +108,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         })
       )
 
+      const highlight = query.trim()
       if (highlight !== '') {
         let i0 = 0
         let i = matchHighlight(name, highlight)
@@ -132,33 +158,30 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
       return parts
     }
 
-    const recursiveRender = (array: JSX.Element[]): JSX.Element => {
-      if (array.length === 0) return <></>
-      return (<>
-        {array[0]}
-        {recursiveRender(array.slice(1))}
-      </>)
-    }
-
     const highlightedName = (name: string): JSX.Element => {
       const parts = extractParts(name)
       const nameElements: JSX.Element[] = []
+      let key = 0
 
       let i = 0
       for (const part of parts) {
         if (part.begin !== i) {
-          nameElements.push(<>{name.slice(i, part.begin)}</>)
+          nameElements.push(
+            <React.Fragment key={key++}>
+              {name.slice(i, part.begin)}
+            </React.Fragment>
+          )
         }
 
         nameElements.push(
           part.type === NamePartType.Highlight
             ? (
-              <Typography.Text mark>
+              <Typography.Text mark key={key++}>
                 {name.slice(part.begin, part.end)}
               </Typography.Text>
               )
             : (
-              <Typography.Text type="secondary">
+              <Typography.Text type="secondary" key={key++}>
                 {name.slice(part.begin, part.end)}
               </Typography.Text>
               )
@@ -167,12 +190,16 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         i = part.end
       }
       if (name.length !== i) {
-        nameElements.push(<>{name.slice(i)}</>)
+        nameElements.push(
+          <React.Fragment key={key++}>
+            {name.slice(i)}
+          </React.Fragment>
+        )
       }
 
       return (
         <Typography.Paragraph ellipsis={{ rows: 2 }}>
-          {recursiveRender(nameElements)}
+          {nameElements}
         </Typography.Paragraph>
       )
     }
@@ -221,35 +248,28 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
       }
     )
 
-    const allActions = [uploadAction]
-    allActions.unshift(...(
-      catalogList.flatMap(it => (
-        it.id === UploadActionKey
-          ? [] // don't allow UploadActionKey as video key
-          : [videoAction(it)]
-      )) ?? []
+    return catalogList.flatMap(it => (
+      it.id === UploadActionKey
+        ? [] // don't allow UploadActionKey as video key
+        : [videoAction(it)]
     ))
+  }, [catalogList, query, t])
 
-    return allActions
-  }, [catalogList, highlight, t])
-
-  useEffect(() => {
-    startTransition(() => setHighlight(query.trim()))
-  }, [query])
-
-  const menuItemSelected = useCallback(({ key: menuItemKey }) => {
+  const onCancel: ModalProps['onCancel'] = (e) => {
+    if (Array.from(e.currentTarget.classList).includes('ant-modal-close')) {
+      // clicked on the X button
+      if (query !== '') {
+        setQuery('')
+        return
+      }
+    }
     closeHandler()
-    void router.push(
-      menuItemKey === UploadActionKey
-        ? {
-            pathname: '/upload'
-          }
-        : {
-            pathname: '/display/[id]',
-            query: { id: menuItemKey }
-          }
-    )
-  }, [])
+  }
+
+  const menuItemSelected = (url: UrlObject): void => {
+    closeHandler()
+    void router.push(url)
+  }
 
   return (
     <>
@@ -265,16 +285,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
           />
         }
         footer={null}
-        onCancel={(e) => {
-          if (Array.from(e.currentTarget.classList).includes('ant-modal-close')) {
-            // clicked on the X button
-            if (query !== '') {
-              setQuery('')
-              return
-            }
-          }
-          closeHandler()
-        }}
+        onCancel={onCancel}
         className={styles.modal}
         width={400}
       >
@@ -282,15 +293,48 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
           firstLoading
             ? <Skeleton active title={false} paragraph={{ rows: 4 }} />
             : (
-              <Spin spinning={loading} delay={200}>
+              <>
+                <Spin spinning={loading} delay={200}>
+                  <div
+                    id={styles.scroll}
+                  >
+                    <InfiniteScroll
+                      dataLength={videoActions.length}
+                      next={() => {
+                        const afterId = catalogList[catalogList.length - 1]?.id
+                        load(catalogList, query, afterId)
+                      }}
+                      hasMore={hasMore}
+                      loader={<Skeleton active title={false} />}
+                      scrollableTarget={styles.scroll}
+                    >
+                      <Menu
+                        items={videoActions}
+                        selectedKeys={
+                          currentCatalogId != null ? [currentCatalogId] : undefined
+                        }
+                        onClick={({ key: menuItemKey }) => {
+                          menuItemSelected({
+                            pathname: '/display/[id]',
+                            query: { id: menuItemKey }
+                          })
+                        }}
+                      />
+                    </InfiniteScroll>
+                  </div>
+                </Spin>
                 <Menu
-                  items={menuData}
+                  items={[uploadAction]}
                   selectedKeys={
                     currentCatalogId != null ? [currentCatalogId] : undefined
                   }
-                  onClick={menuItemSelected}
+                  onClick={() => {
+                    menuItemSelected({
+                      pathname: '/upload'
+                    })
+                  }}
                 />
-              </Spin>
+              </>
               )
         }
       </Modal>

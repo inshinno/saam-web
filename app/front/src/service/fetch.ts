@@ -1,10 +1,10 @@
-import { CatalogList, NewLikes, ResponseError, ResponseOk } from './interface'
+import { CatalogResponse, NewLikes, ResponseError, ResponseOk } from './interface'
 
 type ApiRoutes = 'rate' | string
 
 type ResponseType<T extends ApiRoutes> =
   T extends 'rate' ? NewLikes :
-    T extends 'q' ? CatalogList :
+    T extends 'q' ? CatalogResponse :
       T extends 'del' ? ResponseOk : ResponseError
 
 const clientCallApi =

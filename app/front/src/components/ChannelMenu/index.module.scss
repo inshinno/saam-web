@@ -66,9 +66,12 @@
     }
 
     .ant-modal-body {
+      .ant-skeleton {
+        padding: 0 24px 12px 24px;
+      }
+
       .ant-menu {
         border: none;
-        padding: 0 0 4px 0;
         border-radius: 8px;
 
         .ant-menu-item {
@@ -87,8 +90,10 @@
         }
       }
 
-      .ant-skeleton {
-        padding: 0 24px 12px 24px;
+      >.ant-menu:nth-child(2) {
+        padding: 0 0 4px 0;
+        border-radius: 0 0 8px 8px;
+        margin-top: -8px;
       }
     }
   }

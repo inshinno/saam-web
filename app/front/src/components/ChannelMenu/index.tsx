@@ -40,6 +40,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
   const [firstLoading, setFirstLoading] = useState(true)
 
   const [query, setQuery] = useState('')
+  const [highlight, setHighlight] = useState('')
 
   const { t } = useTranslation('common')
 
@@ -53,7 +54,9 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
             if (!firstLoading) {
               setLoading(true)
             }
-            load([], query)
+            const newHighlight = query.trim()
+            setHighlight(newHighlight)
+            load([], newHighlight)
             return firstLoading
           } else {
             return true
@@ -67,7 +70,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
     const queryParams: Record<string, string> = {}
 
     if (afterId != null) queryParams.afterId = afterId
-    if (query !== '') queryParams.s = query.trim()
+    if (query !== '') queryParams.s = query
 
     clientCallApi('q', undefined, queryParams)
       .then(res => {
@@ -108,7 +111,6 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         })
       )
 
-      const highlight = query.trim()
       if (highlight !== '') {
         let i0 = 0
         let i = matchHighlight(name, highlight)
@@ -253,7 +255,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         ? [] // don't allow UploadActionKey as video key
         : [videoAction(it)]
     ))
-  }, [catalogList, query, t])
+  }, [catalogList, highlight, t])
 
   const onCancel: ModalProps['onCancel'] = (e) => {
     if (Array.from(e.currentTarget.classList).includes('ant-modal-close')) {

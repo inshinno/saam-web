@@ -50,8 +50,6 @@ const listCatalog = (query?: string, afterId?: string, length = Infinity): Catal
     )
     lastIndex = lastIndex + 1 + newIndex
 
-    console.log(afterId)
-
     if (newIndex !== -1) {
       const [id, catalog] = allEntries[lastIndex]
       list.push({

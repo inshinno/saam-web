@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import CoverImageInfo from '../coverImageInfo.json'
 
 import styles from './index.module.scss'
 
@@ -49,17 +50,23 @@ const Spotlight: React.FC = () => {
     }
   }, [maskNode])
 
+  const initialStyle = {
+    backgroundImage: `url(/ax/saam/assets/${CoverImageInfo.path})`,
+    clipPath: 'circle(0 at 0 0)',
+    opacity: 0
+  }
+
   return (
     <>
       <div
         className={styles.aifTorch}
         ref={maskNode}
-        style={{ clipPath: 'circle(0 at 0 0)', opacity: 0 }}
+        style={initialStyle}
       />
       <div
         className={styles.aifTorchEdge}
         ref={maskEdgeNode}
-        style={{ clipPath: 'circle(0 at 0 0)', opacity: 0 }}
+        style={initialStyle}
       />
     </>
   )

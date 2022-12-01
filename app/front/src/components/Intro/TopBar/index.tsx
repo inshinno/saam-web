@@ -5,8 +5,10 @@ import { Trans } from 'next-i18next'
 
 import Animate18 from '../Animate18'
 import ChannelButton from '../../ChannelMenu/ChannelButton'
+import CoverImageInfo from '../coverImageInfo.json'
 
 import styles from './index.module.scss'
+import { ReactI18NextChild } from 'react-i18next'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -40,7 +42,6 @@ const TopBar: React.FC = () => {
   }
 
   const isSmall = useMediaQuery('(max-width: 768px)')
-
   return (
     <>
       <Animate18 className={styles.animate18} />
@@ -64,10 +65,10 @@ const TopBar: React.FC = () => {
             >
               <Trans ns="intro">
                 Cover image <a
-                  href="https://pixiv.net/artworks/100879197"
+                  href={CoverImageInfo.link}
                   rel="noreferer noreferrer"
                   target="_blank"
-                >by @nishina_hima</a>
+                >from {CoverImageInfo.source as unknown as ReactI18NextChild}</a>
               </Trans>
               <Trans ns="intro">LibreJS compatible</Trans>
               <Trans ns="intro">Made with <AntdHomepageLink>Ant Design</AntdHomepageLink></Trans>

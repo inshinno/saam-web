@@ -31,7 +31,7 @@ install ffmpeg
   )
   (
     make stdout-tool
-    build/stdout-tool/saam 267 999 ../../../public/assets/$(node -e 'console.log(require("../../components/Intro/coverSource.json").path)') 0 18 > ../../../public/assets/cover.aif
+    build/stdout-tool/saam 267 999 ../../../public/assets/$(node -e 'console.log(require("../../components/Intro/coverImageInfo.json").path)') 0 18 > ../../../public/assets/cover.aif
   )
   (make node-module | grep 'Nothing to be done') || (
     find build -type f,l \

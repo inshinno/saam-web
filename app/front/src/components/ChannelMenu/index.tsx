@@ -34,6 +34,8 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
 }) => {
   const router = useRouter()
 
+  const [mountModal, setMountModal] = useState(false)
+
   const [catalogList, setCatalogList] = useState<CatalogList>([])
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState<boolean>()
@@ -45,6 +47,14 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
   const { t } = useTranslation('common')
 
   const { context: { messageApi } } = useAppContext()
+
+  useEffect(() => {
+    if (open) {
+      setMountModal(true)
+    } else {
+      setTimeout(() => setMountModal(false), 200) // HACK
+    }
+  }, [open])
 
   useEffect(() => {
     startTransition(() => {
@@ -275,75 +285,76 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
 
   return (
     <>
-      <Modal
-        open={open}
-        title={
-          <Input
-            placeholder={t('🔎 Change the channel') ?? undefined}
-            size='large'
-            bordered={false}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        }
-        footer={null}
-        onCancel={onCancel}
-        className={styles.modal}
-        width={400}
-      >
-        {
-          firstLoading
-            ? <Skeleton active title={false} paragraph={{ rows: 4 }} />
-            : (
-              <>
-                <Spin spinning={loading} delay={200}>
-                  <div
-                    id={styles.scroll}
-                  >
-                    <InfiniteScroll
-                      dataLength={videoActions.length}
-                      next={() => {
-                        const afterId = catalogList[catalogList.length - 1]?.id
-                        load(catalogList, query, afterId)
-                      }}
-                      hasMore={hasMore}
-                      loader={<Skeleton active title={false} />}
-                      scrollableTarget={styles.scroll}
+      {mountModal && (
+        <Modal
+          open={open}
+          title={
+            <Input
+              placeholder={t('🔎 Change the channel') ?? undefined}
+              size='large'
+              bordered={false}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          }
+          footer={null}
+          onCancel={onCancel}
+          className={styles.modal}
+          width={400}
+        >
+          {
+            firstLoading
+              ? <Skeleton active title={false} paragraph={{ rows: 4 }} />
+              : (
+                <>
+                  <Spin spinning={loading} delay={200}>
+                    <div
+                      id={styles.scroll}
                     >
-                      <Menu
-                        items={videoActions}
-                        selectedKeys={
-                          currentCatalogId != null ? [currentCatalogId] : undefined
-                        }
-                        onClick={({ key: menuItemKey }) => {
-                          menuItemSelected({
-                            pathname: '/display/[id]',
-                            query: { id: menuItemKey }
-                          })
+                      <InfiniteScroll
+                        dataLength={videoActions.length}
+                        next={() => {
+                          const afterId = catalogList[catalogList.length - 1]?.id
+                          load(catalogList, query, afterId)
                         }}
-                      />
-                    </InfiniteScroll>
-                  </div>
-                </Spin>
-                <Menu
-                  items={[uploadAction]}
-                  selectedKeys={
-                    currentCatalogId != null ? [currentCatalogId] : undefined
-                  }
-                  onClick={() => {
-                    menuItemSelected({
-                      pathname: '/upload'
-                    })
-                  }}
-                />
-              </>
-              )
-        }
-      </Modal>
+                        hasMore={hasMore}
+                        loader={<Skeleton active title={false} />}
+                        scrollableTarget={styles.scroll}
+                      >
+                        <Menu
+                          items={videoActions}
+                          selectedKeys={
+                            currentCatalogId != null ? [currentCatalogId] : undefined
+                          }
+                          onClick={({ key: menuItemKey }) => {
+                            menuItemSelected({
+                              pathname: '/display/[id]',
+                              query: { id: menuItemKey }
+                            })
+                          }}
+                        />
+                      </InfiniteScroll>
+                    </div>
+                  </Spin>
+                  <Menu
+                    items={[uploadAction]}
+                    selectedKeys={
+                      currentCatalogId != null ? [currentCatalogId] : undefined
+                    }
+                    onClick={() => {
+                      menuItemSelected({
+                        pathname: '/upload'
+                      })
+                    }}
+                  />
+                </>
+                )
+          }
+        </Modal>
+      )}
 
-      {
-        themeHue != null && (
-          <style>{`
+      {themeHue != null && (
+        <style>{`
               .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item-selected {
                 background-color: hsl(${themeHue} 100% 97%);
               }
@@ -351,8 +362,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
                 background-color: hsl(${themeHue} 42% 19%);
               }
             `}</style>
-        )
-      }
+      )}
     </>
   )
 }

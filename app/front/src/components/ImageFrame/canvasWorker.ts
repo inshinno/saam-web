@@ -1,6 +1,6 @@
 import { ImageFrameSizes } from '.'
 import { AIF, aifGetBuf } from './aif'
-import { AifFallback, AifForeground, AifFont, ResizeThreshold } from './constant'
+import { AifFallback, AifFont, AifForeground, ResizeThreshold } from './constant'
 import { CRTPixelScale } from './crt/constant'
 import {
   CRTEffectContext, getCrtRenderBuffer,

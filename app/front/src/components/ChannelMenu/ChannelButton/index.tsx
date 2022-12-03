@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 
-import { Button } from 'antd'
 import { WavesRight } from '@icon-park/react'
+import { Button } from 'antd'
 
-import { useAppContext } from '../../AppContext'
 import ChannelMenu from '..'
+import { useAppContext } from '../../AppContext'
 
 import styles from './index.module.scss'
 

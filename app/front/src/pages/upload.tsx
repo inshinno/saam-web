@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { InferGetServerSidePropsType, GetServerSideProps } from 'next'
+import { GetServerSideProps, InferGetServerSidePropsType } from 'next'
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations'
 
 import UploadWizard from '../components/UploadWizard'

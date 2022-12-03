@@ -1,14 +1,13 @@
 import React from 'react'
 
+import fs from 'fs'
 import { GetServerSideProps, InferGetServerSidePropsType } from 'next'
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations'
 
-import fs from 'fs'
-
-import Player from '../../components/Player'
-import { catalog, getServerPath } from '../../service/catalog'
-import { loadFirstFrame } from '../../service/aif'
 import { aifFromRawData } from '../../components/ImageFrame/aif'
+import Player from '../../components/Player'
+import { loadFirstFrame } from '../../service/aif'
+import { catalog, getServerPath } from '../../service/catalog'
 
 type HomeProps = InferGetServerSidePropsType<typeof getServerSideProps>
 

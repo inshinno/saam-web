@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Button, Form, Input, Space } from 'antd'
-import { AddWeb, CloseOne, HamburgerButton } from '@icon-park/react'
+import { AddWeb, DeleteOne, HamburgerButton } from '@icon-park/react'
 import { DragDropContext, Draggable } from 'react-beautiful-dnd'
 import { FormListProps } from 'antd/es/form'
 import { useTranslation } from 'next-i18next'
@@ -75,7 +75,7 @@ const RepostLinksField: React.FC<RepostLinksFieldProps> = (props) => {
                                 className={styles.dynamicDeleteButton}
                                 title={t('Delete item') ?? undefined}
                               >
-                                <CloseOne />
+                                <DeleteOne />
                               </Button>
                             </Space>
                           </Form.Item>

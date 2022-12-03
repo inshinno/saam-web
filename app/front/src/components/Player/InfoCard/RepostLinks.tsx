@@ -1,11 +1,12 @@
 import React from 'react'
 
-import styles from './index.module.scss'
-import NiconicoIcon from './icons/niconico.svg'
 import BilibiliIcon from './icons/bilibili.svg'
-import NeteaseMusicIcon from './icons/netease-music.svg'
-import YoutubeIcon from './icons/youtube.svg'
 import LineOneIcon from './icons/link-one.svg'
+import NeteaseMusicIcon from './icons/netease-music.svg'
+import NiconicoIcon from './icons/niconico.svg'
+import YoutubeIcon from './icons/youtube.svg'
+
+import styles from './index.module.scss'
 
 interface RepostLinksProps {
   urlList: string[]

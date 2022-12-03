@@ -1,12 +1,12 @@
 import React from 'react'
 
 import { Alert } from 'antd'
-import { humanFileSize, secondsToTime } from '../../../utils'
 import { Trans, useTranslation } from 'next-i18next'
 
+import { formatValue } from '../../../imports/AppLayout/languages'
+import { humanFileSize, secondsToTime } from '../../../utils'
 import { UploadProgress } from '../uploadWorker'
 import Animate72 from './Animate72'
-import { formatValue } from '../../../imports/AppLayout/languages'
 
 interface UploadingMessageProps {
   uploadProgress: UploadProgress

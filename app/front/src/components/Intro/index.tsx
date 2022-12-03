@@ -8,8 +8,8 @@ import TopBarLayout from '../TopBarLayout'
 import Spotlight from './Spotlight'
 import TopBar from './TopBar'
 
-import topBarStyles from './TopBar/index.module.scss'
 import spotlightStyles from './Spotlight/index.module.scss'
+import topBarStyles from './TopBar/index.module.scss'
 
 const Intro: React.FC = () => {
   const [coverAif, setCoverAif] = useState<AIF>()

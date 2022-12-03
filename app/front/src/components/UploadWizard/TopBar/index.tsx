@@ -4,8 +4,8 @@ import { Progress, Steps } from 'antd'
 import { useTranslation } from 'next-i18next'
 
 import { UploadStep } from '..'
-import ChannelButton from '../../ChannelMenu/ChannelButton'
 import { UploadActionKey } from '../../ChannelMenu'
+import ChannelButton from '../../ChannelMenu/ChannelButton'
 
 import styles from './index.module.scss'
 

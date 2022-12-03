@@ -1,6 +1,7 @@
-import { useRouter } from 'next/router'
-import { useAppContext } from '..'
 import { useTranslation } from 'next-i18next'
+import { useRouter } from 'next/router'
+
+import { useAppContext } from '..'
 
 const ConsolePromptRoutes = {
   saveAif: ['/', '/display/[id]'],

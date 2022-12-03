@@ -5,7 +5,7 @@ import {
   IconProvider as IconParkProvider
 } from '@icon-park/react'
 import { ConfigProvider as AntConfigProvider, theme as AntTheme } from 'antd'
-import parse, { attributesToProps, Element, domToReact, Text } from 'html-react-parser'
+import parse, { attributesToProps, domToReact, Element, Text } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -14,8 +14,8 @@ import { useRouter } from 'next/router'
 import i18nConfig from '../../../next-i18next.config'
 import { useAppContext } from '../../components/AppContext'
 import ccHtml from '../cc_template'
-import { AntLocaleMap, LanguageNames } from './languages'
 import { useCcTheme } from '../cc_template/themeHook'
+import { AntLocaleMap, LanguageNames } from './languages'
 
 const { darkAlgorithm: antDarkAlgorithm } = AntTheme
 

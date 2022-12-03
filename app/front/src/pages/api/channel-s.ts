@@ -1,10 +1,9 @@
+import http from 'http'
+import net from 'net'
 import { NextApiRequest, NextApiResponse } from 'next'
 import { Server as SocketServer } from 'socket.io'
 
-import http from 'http'
-import net from 'net'
-
-import { loadAif, aifDiff } from '../../service/aif'
+import { aifDiff, loadAif } from '../../service/aif'
 import { catalog } from '../../service/catalog'
 import { withExceptionFilter } from '../../service/handle500'
 

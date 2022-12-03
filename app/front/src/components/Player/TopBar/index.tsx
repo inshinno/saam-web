@@ -1,22 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Button, Popover, Space, Tooltip, Typography } from 'antd'
-
 import {
   FullScreenTwo, Loading, MovieBoard, OffScreenTwo, Pause, PlayOne
 } from '@icon-park/react'
-
+import { Button, Popover, Space, Tooltip, Typography } from 'antd'
 import { Trans } from 'next-i18next'
 
 import { FpsReason, PlayerStats } from '..'
 import { CatalogPair } from '../../../service/interface'
+import ChannelButton from '../../ChannelMenu/ChannelButton'
 import { AIF } from '../../ImageFrame/aif'
 import InfoCard from '../InfoCard'
+import Settings from './Settings'
 import { getStatsText } from './statsText'
 
 import styles from './index.module.scss'
-import Settings from './Settings'
-import ChannelButton from '../../ChannelMenu/ChannelButton'
 
 const { Text } = Typography
 

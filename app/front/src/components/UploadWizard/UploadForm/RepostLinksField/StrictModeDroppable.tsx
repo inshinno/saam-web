@@ -6,7 +6,7 @@ import { Droppable, DroppableProps } from 'react-beautiful-dnd'
 export const StrictModeDroppable: React.FC<DroppableProps> = ({ children, ...props }) => {
   const [enabled, setEnabled] = useState(false)
   useEffect(() => {
-    const animation = requestAnimationFrame(() => setEnabled(true))
+    const animation = requestAnimationFrame(() => setEnabled(true)) // HACK
     return () => {
       cancelAnimationFrame(animation)
       setEnabled(false)

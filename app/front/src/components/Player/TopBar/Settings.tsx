@@ -1,14 +1,12 @@
 import React from 'react'
 
-import { Button, Popover, Space, Switch, Tooltip } from 'antd'
-
 import {
   AlignmentVerticalRight, AlignTextBottomOne, BackgroundColor,
   Contrast, Music, SettingComputer,
   SettingTwo, TvOne, VolumeMute
 } from '@icon-park/react'
-
-import { Trans } from 'react-i18next'
+import { Button, Popover, Space, Switch, Tooltip } from 'antd'
+import { Trans } from 'next-i18next'
 
 import styles from './index.module.scss'
 

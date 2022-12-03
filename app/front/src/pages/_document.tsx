@@ -1,10 +1,10 @@
 import React from 'react'
 
-import parse, { attributesToProps, Element, domToReact } from 'html-react-parser'
+import parse, { attributesToProps, domToReact, Element } from 'html-react-parser'
 import { Head, Html, Main, NextScript } from 'next/document'
 
-import ccHtml from '../imports/cc_template'
 import { License } from '../imports/AppLayout/license'
+import ccHtml from '../imports/cc_template'
 
 const Document: React.FC = () => {
   const options = {

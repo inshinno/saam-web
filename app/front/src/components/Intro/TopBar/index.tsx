@@ -2,13 +2,13 @@ import React, { ReactNode, useEffect, useState } from 'react'
 
 import { Divider, Space, Tooltip, Typography } from 'antd'
 import { Trans } from 'next-i18next'
+import { ReactI18NextChild } from 'react-i18next'
 
-import Animate18 from '../Animate18'
 import ChannelButton from '../../ChannelMenu/ChannelButton'
+import Animate18 from '../Animate18'
 import CoverImageInfo from '../coverImageInfo.json'
 
 import styles from './index.module.scss'
-import { ReactI18NextChild } from 'react-i18next'
 
 const { Title, Paragraph, Text } = Typography
 

@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { Popover, Typography } from 'antd'
 import { Tips } from '@icon-park/react'
+import { Popover, Typography } from 'antd'
 import { Trans } from 'next-i18next'
 
 import styles from './index.module.scss'

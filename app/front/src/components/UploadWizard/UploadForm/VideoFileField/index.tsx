@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { VideoFile } from '@icon-park/react'
+import { DeleteOne, VideoFile } from '@icon-park/react'
 import { Upload } from 'antd'
 import { UploadFile } from 'antd/es/upload'
 import { Trans } from 'next-i18next'
@@ -24,6 +24,10 @@ const VideoFileField: React.FC<VideoFileFieldProps> = ({
       setFile?.(undefined)
     } }
     fileList={file != null ? [file] : []}
+    showUploadList={{
+      showRemoveIcon: true,
+      removeIcon: <DeleteOne />
+    }}
   >
     <p className="ant-upload-drag-icon">
       <VideoFile className="anticon" strokeWidth={2} />

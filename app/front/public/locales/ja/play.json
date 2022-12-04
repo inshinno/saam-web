@@ -18,5 +18,15 @@
   "CRT effects applied": "ブラウン管効果オン",
   "CRT effects off": "ブラウン管効果オフ",
   "Subtitles on": "字幕オン",
-  "Subtitles off": "字幕オフ"
+  "Subtitles off": "字幕オフ",
+  "err": {
+    "Network error, playback has been suspended.": "ネットワークエラー、再生が一時停止されました。",
+    "Audio loading can not keep up. Please wait a bit and try again.": "オーディオの読み込みを待っています。後でもう一度やり直してください。"
+  },
+  "fps": {
+    "original": "元ファイル",
+    "network": "回線速度",
+    "render": "表示遅延",
+    "restricted": "組み込みの制限"
+  }
 }

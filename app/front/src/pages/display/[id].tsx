@@ -38,7 +38,7 @@ export const getServerSideProps: GetServerSideProps =
       return {
         props: {
           ...(await serverSideTranslations(locale ?? '', [
-            'common', 'console', 'play', 'play.fps', 'play.err'
+            'common', 'console', 'play'
           ])),
           record: {
             id,

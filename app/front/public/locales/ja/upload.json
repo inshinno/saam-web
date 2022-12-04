@@ -31,6 +31,7 @@
   "Error on upload. Give it another try.": "アップロード時のエラー。もう一度試してみてください。",
   "Uploading, {{fileSentPercentage}}% done...": "アップロード中、{{fileSentPercentage}}％完了...",
   "File size {{fileSize}}, estimated time left {{eta}}": "ファイルサイズ{{fileSize}}、推定残り時間{{eta}}",
+  "Waiting for the transfer to complete...": "転送完了を待っています...",
   "Upload completed": "アップロード完了",
   "After a later transcoding, the video will be available in the list.": "後でトランスコードが完了すると、動画がリストに表示されます。"
 }

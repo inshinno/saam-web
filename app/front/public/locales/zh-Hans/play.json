@@ -18,5 +18,15 @@
   "CRT effects applied": "显像管滤镜开启",
   "CRT effects off": "显像管滤镜关闭",
   "Subtitles on": "字幕开",
-  "Subtitles off": "字幕关"
+  "Subtitles off": "字幕关",
+  "err": {
+    "Network error, playback has been suspended.": "网络错误，已暂停播放",
+    "Audio loading can not keep up. Please wait a bit and try again.": "正在等待音频加载，请稍后再试"
+  },
+  "fps": {
+    "original": "原文件",
+    "network": "网速",
+    "render": "渲染",
+    "restricted": "内置限制"
+  }
 }

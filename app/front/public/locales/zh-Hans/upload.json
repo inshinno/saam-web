@@ -31,6 +31,7 @@
   "Error on upload. Give it another try.": "上传时出错。再试一下吧。",
   "Uploading, {{fileSentPercentage}}% done...": "上传中，已完成 {{fileSentPercentage}}%...",
   "File size {{fileSize}}, estimated time left {{eta}}": "文件大小 {{fileSize}}，预计剩余时间 {{eta}}",
+  "Waiting for the transfer to complete...": "正在等待传输完成...",
   "Upload completed": "上传完成",
   "After a later transcoding, the video will be available in the list.": "待稍后完成转码，视频将在列表中出现。"
 }

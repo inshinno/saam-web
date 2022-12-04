@@ -31,6 +31,7 @@
   "Error on upload. Give it another try.": "Fehler beim Hochladen. Versuchen Sie es noch einmal.",
   "Uploading, {{fileSentPercentage}}% done...": "Hochladen in Arbeit, {{fileSentPercentage}}% abgeschlossen...",
   "File size {{fileSize}}, estimated time left {{eta}}": "Dateigröße {{fileSize}}, geschätzte Restzeit {{eta}}",
+  "Waiting for the transfer to complete...": "Warten auf den Abschluss der Übertragung...",
   "Upload completed": "Hochladen abgeschlossen",
   "After a later transcoding, the video will be available in the list.": "Wenn die Transkodierung später abgeschlossen ist, wird das Video in der Liste verfügbar."
 }

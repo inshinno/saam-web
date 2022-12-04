@@ -86,7 +86,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
 
   const { context: { messageApi }, updateContext } = useAppContext()
 
-  const { t } = useTranslation()
+  const { t } = useTranslation('play')
 
   const errorHandler: PlayerErrorHandlerType = (msg, ...data) => {
     setErrorMessage(msg)
@@ -95,7 +95,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
 
   useEffect(() => {
     if (errorMessage != null) {
-      void messageApi.warning(t(errorMessage, { ns: 'play.err' }))
+      void messageApi.warning(t(`err.${errorMessage}`))
     }
     setErrorMessage(undefined)
   }, [errorMessage])

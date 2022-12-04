@@ -23,6 +23,8 @@ let newRecord = JSON.parse(await new Promise((resolve) => {
 }))
 console.log(newRecord)
 
+// process.exit(0)
+
 // === check input validity ===
 
 if (id == null) throw new Error('invalid parameter: id')

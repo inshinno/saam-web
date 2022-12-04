@@ -225,7 +225,7 @@ const TopBar: React.FC<TopBarProps> = ({
               <Loading />
             </Tooltip>{' '}
             {statsText}
-            [<Trans ns="play.fps" i18nKey={`${fpsReason}`} />]
+            [<Trans ns="play" i18nKey={`fps.${fpsReason}`} />]
           </Text>
         ), [statsText, fpsReason, moreStatsText])}
       </div>

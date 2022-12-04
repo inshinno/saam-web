@@ -25,17 +25,25 @@ const UploadingMessage: React.FC<UploadingMessageProps> = ({ uploadProgress }) =
         </Trans>
       }
       description={
-        <Trans ns="upload">
-          File size {
-            { fileSize: humanFileSize(uploadProgress.totalBytes, formatValue(t)) }
-          }, estimated time left {
-            { eta: secondsToTime(uploadProgress.eta) }
-          }
-        </Trans>
+        uploadProgress.waitingForServer
+          ? (
+            <Trans ns="upload">
+              Waiting for the transfer to complete...
+            </Trans>
+            )
+          : (
+            <Trans ns="upload">
+              File size {
+                { fileSize: humanFileSize(uploadProgress.totalBytes, formatValue(t)) }
+              }, estimated time left {
+                { eta: secondsToTime(uploadProgress.eta) }
+              }
+            </Trans>
+            )
       }
       type="info"
       showIcon
-      icon={<Animate72 />} />
+      icon={< Animate72 />} />
   )
 }
 

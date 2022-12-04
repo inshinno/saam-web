@@ -4,12 +4,21 @@ export interface UploadProgress {
   totalBytes: number
   sentPercentage: number
   eta: number
+  waitingForServer: boolean
 }
 
-const BlankUploadProgress = {
+const BlankUploadProgress: UploadProgress = {
   totalBytes: NaN,
   sentPercentage: 0,
-  eta: NaN
+  eta: NaN,
+  waitingForServer: false
+}
+
+const FinishedUploadProgress: UploadProgress = {
+  totalBytes: NaN,
+  sentPercentage: 100,
+  eta: 0,
+  waitingForServer: false
 }
 
 // eslint-disable-next-line @typescript-eslint/promise-function-async
@@ -18,11 +27,7 @@ const uploadWorker = (
   setUploadProgress: (p: UploadProgress) => void
 ): Promise<void> => (new Promise((_resolve, _reject) => {
   const resolve = (): void => {
-    setUploadProgress({
-      totalBytes: NaN,
-      sentPercentage: 100,
-      eta: 0
-    })
+    setUploadProgress(FinishedUploadProgress)
     _resolve()
   }
 
@@ -64,11 +69,26 @@ const uploadWorker = (
   xhr.upload.onabort = onabort
   xhr.responseType = 'json'
 
+  let [lastP, lastT, lastV, lastS] = [0, 0, 0, 0]
+
+  type avgType = (v1: number, n1: number, v2: number, n2: number) => number
+  const avg: avgType = (v1, n1, v2, n2) => v1 === 0 ? n2 : v1 * n1 + v2 * n2
+
   xhr.upload.onprogress = (e) => {
+    const { loaded, total } = e
+
+    const p = loaded / total
+    const t = (Date.now() - beginTime) / 1000
+    const v = avg(0.12, lastV, 0.88, (p - lastP) / (t - lastT))
+    const eta = (1 - p) / v
+    const s = Math.max(0, avg(0.5, lastS, 0.5, eta + t));
+    [lastP, lastT, lastV, lastS] = [p, t, v, s]
+
     setUploadProgress({
-      sentPercentage: Math.floor(e.loaded / e.total * 9900) / 100,
-      totalBytes: e.total,
-      eta: (e.total - e.loaded) / (e.loaded / (Date.now() - beginTime)) / 1000 + 0.499
+      sentPercentage: 99 * loaded / total,
+      totalBytes: total,
+      eta: s - t + 0.999,
+      waitingForServer: loaded === total
     })
   }
 
@@ -85,4 +105,4 @@ const uploadWorker = (
   xhr.send(postData)
 }))
 
-export { BlankUploadProgress, uploadWorker }
+export { BlankUploadProgress, FinishedUploadProgress, uploadWorker }

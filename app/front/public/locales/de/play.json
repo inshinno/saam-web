@@ -18,5 +18,15 @@
   "CRT effects applied": "CRT-Effekte angewendet",
   "CRT effects off": "CRT-Effekte aus",
   "Subtitles on": "Untertitel ein",
-  "Subtitles off": "Untertitel aus"
+  "Subtitles off": "Untertitel aus",
+  "err": {
+    "Network error, playback has been suspended.": "Netzwerkfehler, die Wiedergabe wurde unterbrochen.",
+    "Audio loading can not keep up. Please wait a bit and try again.": "Audio wird geladen, bitte warten Sie ein wenig und versuchen Sie es erneut."
+  },
+  "fps": {
+    "original": "Originaldatei",
+    "network": "Netz",
+    "render": "Rendering",
+    "restricted": "Beschränkung"
+  }
 }

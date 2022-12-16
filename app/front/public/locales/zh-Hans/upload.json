@@ -6,7 +6,7 @@
   "No file was selected for upload prior to submission.": "请在提交前选择要上传的文件。",
   "Click here to open the file chooser, or drag a file here": "点击此处打开文件选择器，或者将文件拖到这里",
   "Unsupported file type.": "不支持的文件类型。",
-  "The file is too large ({{size}}), exceeds the upper limit of {{limit}}.": "文件太大（{{size}}），超过了 {{limit}} 的上限。",
+  "The file is too large ({{size}}) and exceeds the upper limit of {{limit}}.": "文件太大（{{size}}），超过了 {{limit}} 的上限。",
   "All the following fields are optional": "以下均为选填",
   "Title <1><0></0></1>": "标题 <1><0></0></1>",
   "The [ ] before or after the title acts as a tag.": "标题前后的【】起标签的作用。",

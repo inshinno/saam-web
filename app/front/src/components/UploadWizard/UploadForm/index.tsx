@@ -62,7 +62,7 @@ const UploadForm: React.FC<UploadFormProps> = ({
               if (file != null && file.size > limit) {
                 return await Promise.reject(new Error(
                   t(
-                    'The file is too large ({{size}}), exceeds the upper limit of {{limit}}.',
+                    'The file is too large ({{size}}) and exceeds the upper limit of {{limit}}.',
                     {
                       size: humanFileSize(file.size, formatValue(t)),
                       limit: humanFileSize(limit, formatValue(t))

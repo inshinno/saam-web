@@ -6,7 +6,7 @@
   "No file was selected for upload prior to submission.": "Vor dem Absenden wurde keine Datei zum Hochladen ausgewählt.",
   "Click here to open the file chooser, or drag a file here": "Klicken Sie hier, um die Dateiauswahl zu öffnen, <br/>oder ziehen Sie eine Datei hierher",
   "Unsupported file type.": "Nicht unterstütztes Dateiformat.",
-  "The file is too large ({{size}}), exceeds the upper limit of {{limit}}.": "Die Datei ist zu groß ({{size}}) und überschreitet die Obergrenze von {{limit}}.",
+  "The file is too large ({{size}}) and exceeds the upper limit of {{limit}}.": "Die Datei ist zu groß ({{size}}) und überschreitet die Obergrenze von {{limit}}.",
   "All the following fields are optional": "Alle folgenden Felder sind optional",
   "Title <1><0></0></1>": "Titel <1><0></0></1>",
   "The [ ] before or after the title acts as a tag.": "Das [ ] vor und nach dem Titel dient als Beschriftung.",

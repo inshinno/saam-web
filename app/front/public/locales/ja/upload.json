@@ -6,7 +6,7 @@
   "No file was selected for upload prior to submission.": "※アップロードするファイルを選択してから送信してください。",
   "Click here to open the file chooser, or drag a file here": "ここをクリックしてファイルを選択するか、<br/>ここにファイルをドラッグしてください。",
   "Unsupported file type.": "※サポートされていないファイル タイプです。",
-  "The file is too large ({{size}}), exceeds the upper limit of {{limit}}.": "※ファイルが大きすぎます（{{size}}）。上限{{limit}}を超えています。",
+  "The file is too large ({{size}}) and exceeds the upper limit of {{limit}}.": "※ファイルが大きすぎます（{{size}}）。上限{{limit}}を超えています。",
   "All the following fields are optional": "※以下の項目は必須ではありません。",
   "Title <1><0></0></1>": "タイトル <1><0></0></1>",
   "The [ ] before or after the title acts as a tag.": "タイトルの前後の【】は、タグ的な意味合いで使います。",

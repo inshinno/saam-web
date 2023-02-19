@@ -53,6 +53,7 @@ const getPlayerWorker = (
     const PingInterval = 2000
     const StatsUpdateInterval = 250
     const AudioDriftThreshold = 200
+    const FeedDelay = 1000
 
     const interframeTime = (
       1000 / (record.catalog.framerate[0] / record.catalog.framerate[1])
@@ -185,7 +186,7 @@ const getPlayerWorker = (
         nextRequestInterval = getRequestInterval()
 
         if (playStartTime === 0 && avgAnsTime !== 0) {
-          feedStart()
+          setTimeout(() => feedStart(), FeedDelay)
         }
       }
 

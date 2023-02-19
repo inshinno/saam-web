@@ -53,7 +53,7 @@ const getPlayerWorker = (
     const PingInterval = 2000
     const StatsUpdateInterval = 250
     const AudioDriftThreshold = 200
-    const FeedDelay = 1000
+    const FeedDelay = 5000
 
     const interframeTime = (
       1000 / (record.catalog.framerate[0] / record.catalog.framerate[1])

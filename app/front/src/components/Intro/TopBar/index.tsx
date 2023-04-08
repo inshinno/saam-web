@@ -70,7 +70,7 @@ const TopBar: React.FC = () => {
                   target="_blank"
                 >from {CoverImageInfo.source as unknown as ReactI18NextChild}</a>
               </Trans>
-              <Trans ns="intro">LibreJS compatible</Trans>
+              <Trans ns="intro">LibreJS compliance</Trans>
               <Trans ns="intro">Made with <AntdHomepageLink>Ant Design</AntdHomepageLink></Trans>
             </Space>
           </small></Text>

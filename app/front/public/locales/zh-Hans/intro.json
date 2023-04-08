@@ -4,6 +4,6 @@
   "A list of all uploaded video clips is in the right drawer, ready for playback. ": "右侧抽屉中有已上传的全部视频，可以打开播放。→",
   "Made with <1>Ant Design</1>": "使用 <1>Ant Design</1> 开发",
   "“The world’s second most popular React UI Framework,” according to its homepage": "“世界第二的 React 框架”",
-  "LibreJS compatible": "兼容 LibreJS",
+  "LibreJS compliance": "兼容 LibreJS",
   "Cover image <1>from {{from}}</1>": "封面图 <1>pid={{from.pixiv_id}}</1>"
 }

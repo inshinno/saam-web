@@ -95,7 +95,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
   }, [])
 
   const uploadAction = useMemo(() => ({
-    label: t('Upload new video...'),
+    label: t('Video upload...'),
     key: UploadActionKey
   }), [t])
 

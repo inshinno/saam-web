@@ -31,7 +31,7 @@
 
 @media (min-width: 769px) {
   .topBarContent {
-    padding-inline: max(28px + 2rem + 3pt + 5vw, 50% - 320pt);
+    padding-inline: max(28px + 2rem + 3pt + 5vw, 50% - 400pt);
   }
 
   .animate18 {
@@ -51,12 +51,17 @@
 
   :global {
     .ant-typography {
-      margin-bottom: 0.5rem;
+      margin-bottom: 0;
+      padding-bottom: .8rem;
+    }
+    
+    .ant-typography:last-child {
+      padding-bottom: 0;
     }
   }
 
   .introTitle {
-    margin-block: clamp(1.8rem, 2.376vw, 2.592rem);
+    margin-block: clamp(.4rem, .8vw, 1.8rem);
     color: #8eaadb;
 
     strong {

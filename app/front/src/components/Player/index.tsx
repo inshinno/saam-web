@@ -192,7 +192,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
             onPlay={() => { if (!preparing) playingHandler(true) }}
             onPause={(e) => {
               const a = e.currentTarget
-              const endingSoon = a.currentTime - a.duration < 0.2
+              const endingSoon = a.duration - a.currentTime < 0.2
               if (!preparing && !endingSoon) {
                 playingHandler(false)
               }

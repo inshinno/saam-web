@@ -636,7 +636,7 @@ const getPlayerWorker = (
     setPreparing(true)
     loadScreenSize()
     const socket = io(
-      'srv.strear.cc',
+      'https://srv.strear.cc',
       {
         // transports: ['websocket'], // CORS solution
         path: '/ax/saam/api/channel-s',

@@ -13,7 +13,7 @@ stdout-tool: $(STDOUT_TOOL_BIN)
 ranks-maker: $(RANKS_MAKER_BIN)
 
 $(NODE_MODULE_BIN) : $(SAAM_REQUIRED_FILES) cppsrc/wrapper@node.cc
-	CXX=$(CXX) node-gyp rebuild --dist_url=https://npm.taobao.org/mirrors/node/
+	CXX=$(CXX) node-gyp rebuild --dist_url=https://npmmirror.com/mirrors/node/
 
 $(STDOUT_TOOL_BIN) : $(SAAM_REQUIRED_FILES) cppsrc/wrapper@stdout.cc
 	mkdir -p ./build/stdout-tool

@@ -2,7 +2,7 @@
   "prompt": {
     "saveAif": "运行 `saveAif()`，下载当前一帧画面的原始数据。",
     "aifInitSize": "定义 `aifInitSize = [列数, 行数]`，设置屏幕字符的初始大小。",
-    "audioControls": "设置 `document.querySelector('audio').controls = true`，显示一个音频进度条。"
+    "audioControls": "设置 `$('audio').controls = true`，显示一个音频进度条。"
   },
   "details": {
     "saveAif": [

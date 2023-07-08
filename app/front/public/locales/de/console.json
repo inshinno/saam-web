@@ -2,7 +2,7 @@
   "prompt": {
     "saveAif": "Führen Sie `saveAif()` aus, um die Rohdaten des aktuelle Einzelbild herunterzuladen.",
     "aifInitSize": "Definieren Sie `aifInitSize = [Anzahl der Spalten, Anzahl der Zeilen]`, um eine Anfangsgröße für Bildschirmzeichen festzulegen.",
-    "audioControls": "Legen Sie `document.querySelector('audio').controls = true` fest, um eine Audio-Fortschrittsleiste anzuzeigen."
+    "audioControls": "Legen Sie `$('audio').controls = true` fest, um eine Audio-Fortschrittsleiste anzuzeigen."
   },
   "details": {
     "saveAif": [

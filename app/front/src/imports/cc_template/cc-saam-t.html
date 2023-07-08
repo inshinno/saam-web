@@ -1,4 +1,4 @@
-{%- extends "cc-t.html" -%}
+{%- extends "cc.jinja" -%}
 
 {%- block lang -%}<!-- handled in _document.tsx & _app.tsx -->{%- endblock -%}
 
@@ -20,10 +20,10 @@
 {%- endblock -%}
 
 {%- block navbutton -%}
-<div class="dropdown">
-  <button class="btn btn-sm dropdown-toggle" id="cc-language-switch" data-bs-toggle="dropdown" aria-expanded="false" type="button">🌐</button>
-  <div class="dropdown-menu dropdown-menu-right" id="cc-language-menu"></div>
-</div>
+<li id="cc-navmenu">
+  <button type="button" class="cci close" data-ccio="nav" data-cci="lang" id="cc-language-switch">🌐</button>
+  <nav class="menu cco" data-ccio="nav" data-cci="lang" id="cc-language-menu"></nav>
+</li>
 {%- endblock -%}
 
 {%- block body -%}

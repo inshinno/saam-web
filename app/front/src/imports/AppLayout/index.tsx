@@ -56,6 +56,14 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
         return <>{t('ASCII Player')}</>
       }
 
+      if (domNode.name === 'header') {
+        if (domNode.parent != null && 'name' in domNode.parent) {
+          if (domNode.parent.name === 'body') {
+            domNode.attribs.id = 'cc-header'
+          }
+        }
+      }
+
       if (domNode.attribs?.href === '%brand_link%') {
         delete domNode.attribs.href
         return (
@@ -65,7 +73,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
         )
       }
 
-      if (domNode.attribs?.id === 'cc-nightswitch' && domNode.attribs?.onclick === 'nightswitch()') {
+      if (domNode.attribs?.onclick === 'nightswitch()') {
         delete domNode.attribs.onclick
 
         return (<>
@@ -90,7 +98,6 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
                 <Link
                   locale={l} key={l} lang={l}
                   href={{ pathname, query }}
-                  className="dropdown-item"
                 >
                   {LanguageNames[l]}
                 </Link>

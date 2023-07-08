@@ -10,15 +10,15 @@
   background: hsl(220deg 13% 9% / 85%);
 }
 
-@media (max-width: 768px) {
-  .topBarContent {
-    padding-inline: max(1.4rem, 5vw);
-  }
+.topBarContent {
+  padding-inline: var(--page-preferred-margin, max(1.4rem, 5vw));
+}
 
+@media (max-width: 768px) {
   .animate18 {
     position: absolute;
     top: 0;
-    right: 0;
+    inset-inline-end: 0;
   }
 
   .channelButton {
@@ -30,10 +30,6 @@
 }
 
 @media (min-width: 769px) {
-  .topBarContent {
-    padding-inline: max(28px + 2rem + 3pt + 5vw, 50% - 400pt);
-  }
-
   .animate18 {
     float: right;
     margin-bottom: -80pt;

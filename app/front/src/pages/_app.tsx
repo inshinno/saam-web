@@ -9,9 +9,6 @@ import AppContext, { EMPTY_APP_CONTEXT } from '../components/AppContext'
 import CommonCodes from '../components/AppContext/CommonCodes'
 import AppLayout from '../imports/AppLayout'
 
-import '../imports/cc_template/css/bs.min.css'
-import '../imports/cc_template/css/cc.css'
-
 import '@icon-park/react/styles/index.css'
 
 import '../imports/AppLayout/nextjsViewport.scss'

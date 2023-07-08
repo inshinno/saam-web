@@ -2,10 +2,9 @@
 .aifTorchEdge,
 .aif {
   position: fixed;
-  top: 45pt; // navbar
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: calc(100% - 45pt);
+  height: 100%;
 }
 
 .aifTorch {

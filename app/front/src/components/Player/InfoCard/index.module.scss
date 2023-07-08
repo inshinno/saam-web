@@ -17,11 +17,19 @@
     margin-inline-start: -1px;
     padding-inline-start: 1px;
     text-overflow: ellipsis;
-  }
 
-  li svg {
-    margin-bottom: -.2em;
-    margin-inline-end: .33em;
+    a {
+      background: none;
+
+      &::after {
+        content: none;
+      }
+    }
+
+    svg {
+      margin-bottom: -.2em;
+      margin-inline-end: .33em;
+    }
   }
 }
 

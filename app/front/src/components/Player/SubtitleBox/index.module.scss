@@ -1,7 +1,6 @@
 .subtitle {
   position: fixed;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   margin: auto;
   background: hsl(213deg 10% 15% / 75%);
   text-align: center;

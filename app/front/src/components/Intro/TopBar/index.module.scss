@@ -1,12 +1,10 @@
 @import './fonts.module.scss';
 
-#cc-header:global,
 .topBarWrapper {
   backdrop-filter: blur(4px);
   background: hsl(0deg 0% 100% / 90%);
 }
 
-[data-theme="dark"] #cc-header:global,
 [data-theme="dark"] .topBarWrapper {
   backdrop-filter: blur(6px);
   background: hsl(220deg 13% 9% / 85%);

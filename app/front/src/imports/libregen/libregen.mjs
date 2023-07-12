@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const ccBoot = readFileSync(path.resolve(dirname, './boot.htm')).toString()
+const ccTemplate = readFileSync(path.resolve(dirname, '../cc_template/cc.jinja')).toString()
 
 const buildManifest = JSON.parse(fs.readFileSync(
   path.resolve(dirname, '../../../.next/build-manifest.json'), 'utf-8'
@@ -24,7 +24,7 @@ const listJsFiles = (data) => {
 
 const jsFiles = listJsFiles(buildManifest)
 
-let weblabelsHtml = ''
+let weblabelsHtml = '<table id=jslicense-labels1>'
 
 for (const file of jsFiles) {
   weblabelsHtml += (
@@ -36,7 +36,18 @@ for (const file of jsFiles) {
   )
 }
 
-weblabelsHtml = ccBoot.replace('</table>', weblabelsHtml + '</table>')
+const resourceMatcher = /(?<=href="|src=")[^"]*?\.(?:css|js)(?=")/g
+for (const m of ccTemplate.match(resourceMatcher)) {
+  weblabelsHtml += (
+    '<tr>' +
+    `<td><a href=${encodeURI(m)}>${m}</a></td>` +
+    '<td><a href=http://www.jclark.com/xml/copying.txt>Expat</a></td>' +
+    '<td></td>' +
+    '</tr>'
+  )
+}
+
+weblabelsHtml += '</table>'
 
 // console.log(weblabelsHtml);
 

@@ -41,6 +41,10 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
           </title>
         )
       }
+
+      if (!['title', 'meta'].includes(domNode.name)) {
+        return <></>
+      }
     }
   }
 

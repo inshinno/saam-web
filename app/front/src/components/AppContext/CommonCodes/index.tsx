@@ -11,12 +11,6 @@ const CommonCodes: React.FC = () => {
       <picture>
         <img src={AifFont.path} alt="aif texture" id="aifTexture" />
       </picture>
-      <a
-        href="/ax/saam/_next/static/weblabels.htm"
-        data-jslicense="1"
-      >
-        Manifest file link for LibreJS (the saam app)
-      </a>
     </div>
   )
 }

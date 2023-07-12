@@ -1,11 +1,15 @@
 #!/usr/bin/node
 
-import fs from 'fs'
+import fs, { readFileSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+const ccBoot = readFileSync(path.resolve(dirname, './boot.htm')).toString()
+
 const buildManifest = JSON.parse(fs.readFileSync(
-  path.dirname(fileURLToPath(import.meta.url)) + '/../../../.next/build-manifest.json', 'utf-8'
+  path.resolve(dirname, '../../../.next/build-manifest.json'), 'utf-8'
 ))
 
 const listJsFiles = (data) => {
@@ -20,24 +24,23 @@ const listJsFiles = (data) => {
 
 const jsFiles = listJsFiles(buildManifest)
 
-let weblabelsHtml = '  <table id=jslicense-labels1>'
+let weblabelsHtml = ''
 
 for (const file of jsFiles) {
-  weblabelsHtml += `
-    <tr>
-      <td><a href=/ax/saam/_next/${encodeURI(file)}>${file}</a></td>
-      <td><a href=http://www.jclark.com/xml/copying.txt>Expat</a></td>
-      <td></td>
-    </tr>
-  `
+  weblabelsHtml += (
+    '<tr>' +
+    `<td><a href=/ax/saam/_next/${encodeURI(file)}>${file}</a></td>` +
+    '<td><a href=http://www.jclark.com/xml/copying.txt>Expat</a></td>' +
+    '<td></td>' +
+    '</tr>'
+  )
 }
 
-weblabelsHtml += '</table>'
-weblabelsHtml = weblabelsHtml.replace(/^\s*/gm, '')
+weblabelsHtml = ccBoot.replace('</table>', weblabelsHtml + '</table>')
 
 // console.log(weblabelsHtml);
 
 fs.writeFileSync(
-  path.dirname(fileURLToPath(import.meta.url)) + '/../../../.next/static/weblabels.htm',
+  path.resolve(dirname, '../../../.next/static/weblabels.htm'),
   weblabelsHtml
 )

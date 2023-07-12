@@ -3,3 +3,4 @@
 **/build
 app/front/database/*
 app/front/src/imports/cc_template/cc.jinja
+app/front/src/imports/libregen/boot.htm

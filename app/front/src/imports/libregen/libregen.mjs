@@ -36,7 +36,7 @@ for (const file of jsFiles) {
   )
 }
 
-const resourceMatcher = /(?<=href="|src=")[^"]*?\.(?:css|js)(?=")/g
+const resourceMatcher = /(?<=src=")[^"]*?\.js(?=")/g
 for (const m of ccTemplate.match(resourceMatcher)) {
   weblabelsHtml += (
     '<tr>' +

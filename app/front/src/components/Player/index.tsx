@@ -16,6 +16,7 @@ import TopBar from './TopBar'
 import { colorOnSwitch, zoomIn, zoomInEnabled, zoomOut, zoomOutEnabled } from './zoomLimits'
 
 import styles from './index.module.scss'
+import headerToggle from '../../imports/AppLayout/headerToggle'
 
 export enum FpsReason {
   NETWORK = 'network',
@@ -177,6 +178,8 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
   )
 
   const audioSource = `/ax/saam/api/audio/${encodeURIComponent(record.id)}`
+
+  useEffect(headerToggle, [])
 
   return (
     <TopBarLayout

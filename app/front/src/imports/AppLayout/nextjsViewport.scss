@@ -3,7 +3,8 @@
   flex-direction: column;
   height: 100vh;
 
-  .navbar {
+  #cc-header {
+    transition: margin-top .3s var(--motion-transition);
     flex-shrink: 0;
   }
 

@@ -81,7 +81,7 @@ const ChannelButton: React.FC<ChannelButtonProps> = ({
           themeHue != null && (
             <style>{`
               #channelButton {
-                outline-color: hsl(${themeHue} 100% 50% / 25%);
+                box-shadow: 0 0 0 3pt hsl(${themeHue} 100% 50% / 25%);
               }
               #channelButton:focus, #channelButton:hover {
                 color: hsl(${themeHue} 100% 73%);

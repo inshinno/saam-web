@@ -11,7 +11,7 @@
 }
 
 .topBarContent {
-  padding-inline: var(--page-preferred-margin, max(1.4rem, 5vw));
+  padding-inline: var(--page-alignment, max(1.4rem, 5vw));
 }
 
 @media (max-width: 768px) {

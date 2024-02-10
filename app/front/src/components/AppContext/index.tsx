@@ -4,6 +4,7 @@ import { ConsolePromptRoutes } from './CommonCodes/consolePrompts'
 
 export interface AppContextProps {
   title: string | undefined
+  ccHeaderHeight: number
   topBarHeight: number
   sentConsoleMsgLanguages: Partial<Record<keyof typeof ConsolePromptRoutes, string[]>>
   channelButtonX?: number
@@ -25,6 +26,7 @@ const AppContext = React.createContext<AppContextValType | null>(null)
 
 export const EMPTY_APP_CONTEXT: AppContextProps = {
   title: undefined,
+  ccHeaderHeight: 0,
   topBarHeight: 0,
   sentConsoleMsgLanguages: {},
   messageApi: {

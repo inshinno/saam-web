@@ -355,13 +355,13 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
 
       {themeHue != null && (
         <style>{`
-              .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item-selected {
-                background-color: hsl(${themeHue} 100% 97%);
-              }
-              :where([data-theme=dark]) .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item-selected {
-                background-color: hsl(${themeHue} 42% 19%);
-              }
-            `}</style>
+          .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item-selected {
+            background-color: hsl(${themeHue} 100% 97%);
+          }
+          :where([data-theme=dark]) .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item-selected {
+            background-color: hsl(${themeHue} 42% 19%);
+          }
+        `}</style>
       )}
     </>
   )

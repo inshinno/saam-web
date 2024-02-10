@@ -4,8 +4,12 @@
   height: 100vh;
 
   #cc-header {
-    transition: margin-top .3s var(--motion-transition);
+    transition:
+      margin-top var(--long-duration, .3s) var(--motion-transition),
+      background var(--short-duration, .2s) var(--hover-transition);
     flex-shrink: 0;
+    position: absolute;
+    width: 100%;
   }
 
   .ant-spin-nested-loading {

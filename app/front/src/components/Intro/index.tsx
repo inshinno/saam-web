@@ -39,7 +39,14 @@ const Intro: React.FC = () => {
         <Spotlight />
       </TopBarLayout>
       <Head>
-        <style>{'body { background-color: #1f2430 !important }'}</style>
+        <style>{`
+          body {
+            background-color: #1f2430 !important;
+          }
+          #cc-header {
+            background: transparent !important;
+          }
+        `}</style>
       </Head>
     </>
   )

@@ -1,13 +1,9 @@
 @import './fonts.module.scss';
 
 .topBarWrapper {
-  backdrop-filter: blur(4px);
-  background: hsl(0deg 0% 100% / 90%);
-}
-
-[data-theme="dark"] .topBarWrapper {
-  backdrop-filter: blur(6px);
-  background: hsl(220deg 13% 9% / 85%);
+  // defined in ../index.tsx
+  backdrop-filter: var(--backdrop-filter);
+  background: var(--backdrop);
 }
 
 .topBarContent {

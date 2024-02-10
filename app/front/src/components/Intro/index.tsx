@@ -41,10 +41,16 @@ const Intro: React.FC = () => {
       <Head>
         <style>{`
           body {
-            background-color: #1f2430 !important;
+            background: #1f2430 !important;
+            --backdrop: hsl(0deg 0% 100% / 90%);
+            --backdrop-filter: blur(4px);
+          }
+          [data-theme="dark"] body {
+            --backdrop: hsl(220deg 13% 9% / 85%);
+            --backdrop-filter: blur(6px);
           }
           #cc-header {
-            background: transparent !important;
+            background: fixed radial-gradient(var(--backdrop), transparent) !important;
           }
         `}</style>
       </Head>

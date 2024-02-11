@@ -8743,6 +8743,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "saam@workspace:."
   dependencies:
+    "@ant-design/cssinjs": "npm:^1.18.4"
     "@icon-park/react": "npm:^1.4.2"
     "@next/bundle-analyzer": "npm:^14.1.0"
     "@next/eslint-plugin-next": "npm:^14.1.0"

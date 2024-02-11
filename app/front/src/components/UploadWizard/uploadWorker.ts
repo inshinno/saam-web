@@ -41,19 +41,18 @@ const uploadWorker = async (
 
     const postData = new FormData()
     for (const [key, value] of Object.entries(form)) {
-      if (Array.isArray(value)) {
-        for (const item of value) {
-          type ArrayItemType = Extract<UploadFormData[keyof UploadFormData], any[]>[0]
-          const it = item as ArrayItemType
-          if (it != null) {
-            postData.append(`${key}[]`, it)
+      const k = key as keyof UploadFormData
+      const v = value as UploadFormData[typeof k]
+
+      if (Array.isArray(v)) {
+        for (const item of v) {
+          if (item != null) {
+            postData.append(key, item)
           }
         }
       } else {
-        type ItemType = Exclude<UploadFormData[keyof UploadFormData], any[]>
-        const it = value as ItemType
-        if (it != null) {
-          postData.append(key, it as string | Blob)
+        if (v != null) {
+          postData.append(key, v as string | Blob)
         }
       }
     }

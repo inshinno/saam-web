@@ -1,8 +1,11 @@
 import React from 'react'
 
 import parse, { attributesToProps, type DOMNode, domToReact, type Element } from 'html-react-parser'
-import { Head, Html, Main, NextScript } from 'next/document'
+import NextDocument, {
+  Head, Html, Main, NextScript, type DocumentContext, type DocumentInitialProps
+} from 'next/document'
 
+import { addAntdCssInitialProps } from '../imports/AppLayout/antdCss'
 import { License } from '../imports/AppLayout/license'
 import ccHtml from '../imports/cc_template/html'
 
@@ -50,4 +53,11 @@ const Document: React.FC = () => {
   return <>{parse(ccHtml, options)}</>
 }
 
+const getInitialProps = async (ctx: DocumentContext): Promise<DocumentInitialProps> => {
+  const initialProps = await NextDocument.getInitialProps(ctx)
+  return await addAntdCssInitialProps(ctx, initialProps)
+}
+
 export default Document
+
+export { getInitialProps }

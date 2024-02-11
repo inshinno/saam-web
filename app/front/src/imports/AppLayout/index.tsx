@@ -4,7 +4,7 @@ import {
   DEFAULT_ICON_CONFIGS as IconParkDefaults,
   IconProvider as IconParkProvider
 } from '@icon-park/react'
-import { ConfigProvider as AntConfigProvider, theme as AntTheme } from 'antd'
+import { ConfigProvider as AntdConfigProvider, theme as AntdTheme } from 'antd'
 import parse, { attributesToProps, type DOMNode, domToReact, type Element, type Text } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
@@ -17,7 +17,7 @@ import ccHtml from '../cc_template/html'
 import { useCcTheme } from '../cc_template/themeHook'
 import { AntLocaleMap, LanguageNames } from './languages'
 
-const { darkAlgorithm: antDarkAlgorithm } = AntTheme
+const { darkAlgorithm: antDarkAlgorithm } = AntdTheme
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const pathname = usePathname()
@@ -112,7 +112,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
 
       if (domNode.attribs?.id === 'root') {
         return (
-          <AntConfigProvider
+          <AntdConfigProvider
             locale={AntLocaleMap[i18n.language]}
             autoInsertSpaceInButton={false}
             theme={{
@@ -125,7 +125,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
             <IconParkProvider value={{ ...IconParkDefaults, strokeWidth: 3 }}>
               {children}
             </IconParkProvider>
-          </AntConfigProvider>
+          </AntdConfigProvider>
         )
       }
     }

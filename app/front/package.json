@@ -16,6 +16,7 @@
     "start": "bash -c 'time ./build.sh' && next start -p 80"
   },
   "dependencies": {
+    "@ant-design/cssinjs": "^1.18.4",
     "@icon-park/react": "^1.4.2",
     "antd": "5.14.0",
     "caniuse-lite": "^1.0.30001515",

@@ -82,7 +82,10 @@ addFn.post(withExceptionFilter((
     return
   }
 
-  const data = req.body as Partial<UploadFormData>
+  type BodyType = {
+    [P in keyof UploadFormData]?: Array<FlatArray<Exclude<UploadFormData[P], undefined>, 1>>
+  }
+  const data = req.body as BodyType
 
   // check video file
   const videoFileData = [req.files.file].flat()[0]
@@ -92,17 +95,17 @@ addFn.post(withExceptionFilter((
   }
 
   // make record
-  const subtitle = normString(data.subtitle)
+  const subtitle = normString(data.subtitle?.[0])
   const record = {
-    name: normString(data.name) ?? videoFileData.originalFilename,
+    name: normString(data.name?.[0]) ?? videoFileData.originalFilename,
     original_url: normStringArray(data.original_url).map(
       it => SchemePattern.test(it) ? it : 'http://' + it
     ),
-    likes: normNumber(data.likes as string | undefined),
-    uploader: normString(data.uploader) ?? undefined,
+    likes: normNumber(data.likes?.[0] as string | undefined),
+    uploader: normString(data.uploader?.[0]) ?? undefined,
     ip: getRequestIpAddress(req),
     date: new Date().toISOString(),
-    notes: normString(data.notes) ?? undefined,
+    notes: normString(data.notes?.[0]) ?? undefined,
     has_subtitle: subtitle != null || undefined
   }
 

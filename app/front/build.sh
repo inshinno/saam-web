@@ -19,7 +19,7 @@ apt_update() {
   APT_READY=1
 }
 install() {
-  (dpkg -l $1 > /dev/null) || (apt_update; apt install -y $1)
+  (dpkg -l $1 | grep ii > /dev/null) || (apt_update; apt install -y $1)
 }
 
 install libsdl2-dev

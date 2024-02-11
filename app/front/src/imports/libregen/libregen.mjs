@@ -1,12 +1,12 @@
 #!/usr/bin/node
 
-import fs, { readFileSync } from 'fs'
+import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const ccTemplate = readFileSync(path.resolve(dirname, '../cc_template/cc.jinja')).toString()
+const ccTemplate = fs.readFileSync(path.resolve(dirname, '../cc_template/html/index.txt')).toString()
 
 const buildManifest = JSON.parse(fs.readFileSync(
   path.resolve(dirname, '../../../.next/build-manifest.json'), 'utf-8'

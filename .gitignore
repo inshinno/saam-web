@@ -1,6 +1,9 @@
+**/.ignored_node_modules
 **/.next
-**/node_modules
+**/.pnpm-store
 **/build
+**/node_modules
 app/front/database/*
-app/front/src/imports/cc_template/cc.jinja
+app/front/src/imports/cc_template/html/cc.jinja
+app/front/src/imports/cc_template/html/index.txt
 app/front/src/imports/libregen/boot.htm

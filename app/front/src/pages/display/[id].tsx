@@ -1,13 +1,14 @@
 import React from 'react'
 
 import fs from 'fs'
-import { GetServerSideProps, InferGetServerSidePropsType } from 'next'
+import { type GetServerSideProps, type InferGetServerSidePropsType } from 'next'
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations'
 
 import { aifFromRawData } from '../../components/ImageFrame/aif'
 import Player from '../../components/Player'
 import { loadFirstFrame } from '../../service/aif'
 import { catalog, getServerPath } from '../../service/catalog'
+import { type CatalogItem } from '../../service/interface'
 
 type HomeProps = InferGetServerSidePropsType<typeof getServerSideProps>
 
@@ -26,7 +27,18 @@ const Home: React.FC<HomeProps> = ({
   )
 }
 
-export const getServerSideProps: GetServerSideProps =
+type ServerSidePropsType = (
+  Awaited<ReturnType<typeof serverSideTranslations>> & {
+    record: {
+      id: string
+      catalog: CatalogItem
+    }
+    subtitle?: string
+    firstFrameEncodedData?: string
+  }
+)
+
+export const getServerSideProps: GetServerSideProps<ServerSidePropsType> =
   async ({ locale, query }) => {
     const id = Array.isArray(query.id) ? query.id[0] : query.id
     const catalogRes = catalog(id)

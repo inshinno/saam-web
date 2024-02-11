@@ -4,8 +4,8 @@ import { DislikeTwo, Like } from '@icon-park/react'
 import { Badge, Button } from 'antd'
 
 import clientCallApi from '../../../service/fetch'
-import { CatalogPair } from '../../../service/interface'
-import { AppContextProps } from '../../AppContext'
+import { type CatalogPair } from '../../../service/interface'
+import { type AppContextProps } from '../../AppContext'
 
 import styles from './index.module.scss'
 
@@ -29,8 +29,8 @@ const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog }, messag
         catalog.likes = res.newLikes
         setSessionLikes(n)
       })
-      .catch(err => messageApi.error(err.toString()))
-      .finally(() => setLoading(false))
+      .catch((err: Error) => { messageApi.error(err.toString()) })
+      .finally(() => { setLoading(false) })
   }
 
   return (
@@ -46,7 +46,7 @@ const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog }, messag
         }
         className={styles.like}
         loading={loading && { delay: 200 }}
-        onClick={() => submitLikes(sessionLikes > 0 ? 0 : 1)}
+        onClick={() => { submitLikes(sessionLikes > 0 ? 0 : 1) }}
       />
       <Button
         shape="circle" size="small"
@@ -55,7 +55,7 @@ const LikesGroup: React.FC<LikesGroupProps> = ({ record: { id, catalog }, messag
         }
         className={styles.dislike}
         loading={loading && { delay: 200 }}
-        onClick={() => submitLikes(sessionLikes < 0 ? 0 : -1)}
+        onClick={() => { submitLikes(sessionLikes < 0 ? 0 : -1) }}
       />
     </div>
   )

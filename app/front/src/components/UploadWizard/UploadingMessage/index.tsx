@@ -5,7 +5,7 @@ import { Trans, useTranslation } from 'next-i18next'
 
 import { formatValue } from '../../../imports/AppLayout/languages'
 import { humanFileSize, secondsToTime } from '../../../utils'
-import { UploadProgress } from '../uploadWorker'
+import { type UploadProgress } from '../uploadWorker'
 import Animate72 from './Animate72'
 
 interface UploadingMessageProps {

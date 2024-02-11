@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import Head from 'next/head'
 
 import ImageFrame from '../ImageFrame'
-import { AIF, aifFromRawData } from '../ImageFrame/aif'
+import { type AIF, aifFromRawData } from '../ImageFrame/aif'
 import TopBarLayout from '../TopBarLayout'
 import Spotlight from './Spotlight'
 import TopBar from './TopBar'
@@ -18,7 +18,7 @@ const Intro: React.FC = () => {
     void fetch('/ax/saam/assets/cover.aif')
       .then(async res => await res.arrayBuffer())
       .then(aif => {
-        setCoverAif(oldAif => (oldAif != null) ? oldAif : aifFromRawData(aif))
+        setCoverAif(oldAif => oldAif ?? aifFromRawData(aif))
       })
   }, [])
 
@@ -50,7 +50,7 @@ const Intro: React.FC = () => {
             --backdrop-filter: blur(6px);
           }
           #cc-header {
-            background: fixed radial-gradient(var(--backdrop), transparent) !important;
+            background: fixed radial-gradient(circle at center 30%, var(--backdrop), transparent) !important;
           }
         `}</style>
       </Head>

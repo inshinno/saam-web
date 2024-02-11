@@ -1,14 +1,14 @@
-import { ImageFrameSizes } from '.'
-import { AIF, aifGetBuf } from './aif'
+import { type ImageFrameSizes } from '.'
+import { type AIF, aifGetBuf } from './aif'
 import { AifFallback, AifFont, AifForeground, ResizeThreshold } from './constant'
 import { CRTPixelScale } from './crt/constant'
 import {
-  CRTEffectContext, getCrtRenderBuffer,
+  type CRTEffectContext, getCrtRenderBuffer,
   initCrtGlContext, renderCrtGlContext,
   setCrtGlBounds
 } from './crt/glContext'
 import {
-  checkGlSizeChanged, GlContext,
+  checkGlSizeChanged, type GlContext,
   reallocGlBuffer, renderGlContext,
   setGlBounds, setGlContextChar
 } from './glContext'

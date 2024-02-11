@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { SSRConfig } from 'next-i18next/dist/types/types'
+import { type GetServerSideProps } from 'next'
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations'
 
 import Intro from '../components/Intro'
@@ -9,12 +9,18 @@ const Home: React.FC = () => (
   <Intro />
 )
 
-export const getServerSideProps =
-  async ({ locale }): Promise<{ props: SSRConfig }> => ({
+type ServerSidePropsType = Partial<Awaited<ReturnType<typeof serverSideTranslations>>>
+
+export const getServerSideProps: GetServerSideProps<ServerSidePropsType> =
+  async ({ locale }) => ({
     props: {
-      ...(await serverSideTranslations(locale, [
-        'common', 'console', 'intro'
-      ]))
+      ...(
+        locale == null
+          ? {}
+          : await serverSideTranslations(locale, [
+            'common', 'console', 'intro'
+          ])
+      )
     }
   })
 

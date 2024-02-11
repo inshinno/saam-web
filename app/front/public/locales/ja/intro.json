@@ -5,5 +5,5 @@
   "Made with <1>Ant Design</1>": "<1>Ant Design</1>で作成",
   "“The world’s second most popular React UI Framework,” according to its homepage": "「世界で2番目に人気のあるReact UIフレームワーク」とHPに記載あり",
   "LibreJS compliance": "LibreJS対応",
-  "Cover image <1>from {{from}}</1>": "@{{from.author}}さんによる<1>背景原画へのリンク</1>"
+  "Cover image <fromLink>from {{source}}</fromLink>": "表紙イラスト：<fromLink>@{{source.author}}</fromLink>"
 }

@@ -6,10 +6,10 @@ import {
 import { Button, Popover, Space, Tooltip, Typography } from 'antd'
 import { Trans } from 'next-i18next'
 
-import { FpsReason, PlayerStats } from '..'
-import { CatalogPair } from '../../../service/interface'
+import { type FpsReason, type PlayerStats } from '..'
+import { type CatalogPair } from '../../../service/interface'
 import ChannelButton from '../../ChannelMenu/ChannelButton'
-import { AIF } from '../../ImageFrame/aif'
+import { type AIF } from '../../ImageFrame/aif'
 import InfoCard from '../InfoCard'
 import Settings from './Settings'
 import { getStatsText } from './statsText'
@@ -147,7 +147,7 @@ const TopBar: React.FC<TopBarProps> = ({
                   : <PlayOne theme="filled" />
               }
               id="playButton"
-              onClick={() => setPlaying(!playing)}
+              onClick={() => { setPlaying(!playing) }}
               loading={preparing}
             />
           </Tooltip>

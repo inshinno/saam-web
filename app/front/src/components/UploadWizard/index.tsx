@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { Alert, Form } from 'antd'
 import { useTranslation } from 'next-i18next'
 
-import { UploadFormData } from '../../service/interface'
+import { type UploadFormData } from '../../service/interface'
 import { useAppContext } from '../AppContext'
 import TopBarLayout from '../TopBarLayout'
 import FinishedScreen from './FinishedScreen'
@@ -11,7 +11,7 @@ import { useLeavingPrompt } from './leavingHandler'
 import TopBar from './TopBar'
 import UploadForm from './UploadForm'
 import UploadingMessage from './UploadingMessage'
-import { BlankUploadProgress, UploadProgress, uploadWorker } from './uploadWorker'
+import { BlankUploadProgress, type UploadProgress, uploadWorker } from './uploadWorker'
 
 import styles from './index.module.scss'
 
@@ -63,16 +63,16 @@ const UploadWizard: React.FC<UploadWizardProps> = ({ ipAddress }) => {
   useEffect(updatePageLeavingHook, [form, step])
 
   const submit = (): void => {
-    requestAnimationFrame(() => window.scrollTo({ top: 0 }))
+    requestAnimationFrame(() => { window.scrollTo({ top: 0 }) })
 
     setFailMessage(undefined)
     setStep(UploadStep.FileUploading)
 
     uploadWorker(form.getFieldsValue(), setUploadProgress)
       .then(() => {
-        return setStep(UploadStep.Finished)
+        setStep(UploadStep.Finished)
       })
-      .catch((err) => {
+      .catch((err: Error) => {
         setFailMessage(err.toString())
         setStep(UploadStep.NotYetSubmitted)
       })
@@ -109,7 +109,7 @@ const UploadWizard: React.FC<UploadWizardProps> = ({ ipAddress }) => {
                             description={failMessage}
                             type="error"
                             closable
-                            afterClose={() => setFailMessage(undefined)}
+                            afterClose={() => { setFailMessage(undefined) }}
                           />
                           )
                         : step === UploadStep.FileUploading

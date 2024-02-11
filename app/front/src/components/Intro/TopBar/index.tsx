@@ -1,8 +1,7 @@
-import React, { ReactNode, useEffect, useState } from 'react'
+import React, { type ReactNode, useEffect, useState } from 'react'
 
 import { Divider, Space, Tooltip, Typography } from 'antd'
 import { Trans } from 'next-i18next'
-import { ReactI18NextChild } from 'react-i18next'
 
 import ChannelButton from '../../ChannelMenu/ChannelButton'
 import Animate18 from '../Animate18'
@@ -33,9 +32,9 @@ const TopBar: React.FC = () => {
       if (media.matches !== matches) {
         setMatches(media.matches)
       }
-      const listener = (): void => setMatches(media.matches)
+      const listener = (): void => { setMatches(media.matches) }
       window.addEventListener('resize', listener)
-      return () => window.removeEventListener('resize', listener)
+      return () => { window.removeEventListener('resize', listener) }
     }, [matches, query])
 
     return matches
@@ -63,13 +62,20 @@ const TopBar: React.FC = () => {
               split={<Divider type="vertical" />}
               wrap
             >
-              <Trans ns="intro">
-                Cover image <a
-                  href={CoverImageInfo.link}
-                  rel="noreferer noreferrer"
-                  target="_blank"
-                >from {CoverImageInfo.source as unknown as ReactI18NextChild}</a>
-              </Trans>
+              <Trans
+                ns="intro"
+                defaults="Cover image <fromLink>from {{source}}</fromLink>"
+                values={{ source: CoverImageInfo.source }}
+                components={{
+                  fromLink: (
+                    <a
+                      href={CoverImageInfo.link}
+                      rel="noreferer noreferrer"
+                      target="_blank"
+                    />
+                  )
+                }}
+              />
               <Trans ns="intro">LibreJS compliance</Trans>
               <Trans ns="intro">Made with <AntdHomepageLink>Ant Design</AntdHomepageLink></Trans>
             </Space>

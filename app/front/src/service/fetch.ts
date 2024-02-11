@@ -1,4 +1,4 @@
-import { CatalogResponse, NewLikes, ResponseError, ResponseOk } from './interface'
+import { type CatalogResponse, type NewLikes, type ResponseError, type ResponseOk } from './interface'
 
 type ApiRoutes = 'rate' | string
 

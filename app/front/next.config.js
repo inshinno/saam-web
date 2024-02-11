@@ -1,9 +1,14 @@
-const { i18n } = require('./next-i18next.config')
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
+// @ts-check
+
+const i18nConfig = require('./next-i18next.config.js')
+const bundleAnalyzer = require('@next/bundle-analyzer')
+
+const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true'
 })
 
-module.exports = withBundleAnalyzer({
+/** @type {import('next').NextConfig} */
+const config = withBundleAnalyzer({
   basePath: '/ax/saam',
 
   // rewrites: () => [
@@ -14,32 +19,21 @@ module.exports = withBundleAnalyzer({
   //   }
   // ],
 
-  i18n,
+  i18n: i18nConfig.i18n,
 
   compress: false, // nginx handles compression
   poweredByHeader: false,
 
+  transpilePackages: [
+    '@ant-design/icons',
+    '@ant-design/icons-svg',
+    'rc-util',
+    'rc-pagination',
+    'rc-picker'
+  ],
+
   webpack: (config) => {
     config.module.rules = config.module.rules.concat([
-      {
-        test: /-t\.html$/,
-        exclude: /node_modules/,
-        use: [
-          {
-            loader: 'html-loader',
-            options: {
-              sources: false
-            }
-          },
-          {
-            loader: 'nunjucks-html-loader',
-            options: {
-              jinjaCompat: true,
-              searchPaths: ['./src/imports/cc_template']
-            }
-          }
-        ]
-      },
       {
         test: /\.svg$/i,
         issuer: /\.[jt]sx?$/,
@@ -54,3 +48,5 @@ module.exports = withBundleAnalyzer({
     return config
   }
 })
+
+module.exports = config

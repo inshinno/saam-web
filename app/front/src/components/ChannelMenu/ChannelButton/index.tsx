@@ -39,7 +39,7 @@ const ChannelButton: React.FC<ChannelButtonProps> = ({
       }
     })
 
-    return () => updateContext({ channelButtonCoordUpdater: undefined })
+    return () => { updateContext({ channelButtonCoordUpdater: undefined }) }
   }, [])
 
   return (
@@ -106,7 +106,7 @@ const ChannelButton: React.FC<ChannelButtonProps> = ({
 
       <ChannelMenu
         open={menuOpen}
-        closeHandler={() => setMenuOpen(false)}
+        closeHandler={() => { setMenuOpen(false) }}
         currentCatalogId={currentCatalogId}
         themeHue={themeHue}
       />

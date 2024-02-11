@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
 
-import { ConsolePromptRoutes } from './CommonCodes/consolePrompts'
+import { type ConsolePromptRoutes } from './CommonCodes/consolePrompts'
 
 export interface AppContextProps {
   title: string | undefined

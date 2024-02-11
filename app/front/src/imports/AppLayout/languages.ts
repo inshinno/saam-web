@@ -1,5 +1,5 @@
-import { TFunction } from 'next-i18next'
-import { ValueFormatter } from '../../utils'
+import { type TFunction } from 'next-i18next'
+import { type ValueFormatter } from '../../utils'
 
 import antdDe from 'antd/locale/de_DE'
 import antdEn from 'antd/locale/en_US'

@@ -7,7 +7,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/router'
 
 import clientCallApi from '../../../service/fetch'
-import { CatalogPair } from '../../../service/interface'
+import { type CatalogPair } from '../../../service/interface'
 import { useAppContext } from '../../AppContext'
 import LikesGroup from './LikesGroup'
 import RepostLinks from './RepostLinks'
@@ -33,9 +33,9 @@ const InfoCard: React.FC<InfoCardProps> = ({ record, record: { id, catalog } }) 
     setDeleting(true)
     clientCallApi('del', id)
       .then(async () => await router.push({ pathname: '/' }))
-      .then(() => messageApi.success(t('Video deleted.', { ns: 'play' })))
-      .catch(err => messageApi.error(err.toString()))
-      .finally(() => setDeleting(false))
+      .then(() => { messageApi.success(t('Video deleted.', { ns: 'play' })) })
+      .catch((err: Error) => { messageApi.error(err.toString()) })
+      .finally(() => { setDeleting(false) })
   }
 
   const onPreviewLoaded = (img: HTMLImageElement): void => {

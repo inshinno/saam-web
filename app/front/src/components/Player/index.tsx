@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useTranslation } from 'next-i18next'
 
-import { CatalogPair } from '../../service/interface'
+import { type CatalogPair } from '../../service/interface'
 import { hashCode } from '../../utils'
 import { useAppContext } from '../AppContext'
-import ImageFrame, { ImageFrameSizes } from '../ImageFrame'
-import { AIF } from '../ImageFrame/aif'
+import ImageFrame, { type ImageFrameSizes } from '../ImageFrame'
+import { type AIF } from '../ImageFrame/aif'
 import TopBarLayout from '../TopBarLayout'
 import { listenersHook } from './eventListeners'
-import getPlayerWorker, { DelayAfterPaused, WorkerCalls } from './playerWorker'
+import getPlayerWorker, { DelayAfterPaused, type WorkerCalls } from './playerWorker'
 import SubtitleBox from './SubtitleBox'
 import { parseSubtitle, pickSubtitle } from './SubtitleBox/pickSubtitle'
 import TopBar from './TopBar'
@@ -96,7 +96,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
 
   useEffect(() => {
     if (errorMessage != null) {
-      void messageApi.warning(t(`err.${errorMessage}`))
+      messageApi.warning(t(`err.${errorMessage}`))
     }
     setErrorMessage(undefined)
   }, [errorMessage])
@@ -166,7 +166,7 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
       if (workerCalls != null) {
         workerCalls.playingHandler(play)
       } else if (play) {
-        void playerWorker({
+        playerWorker({
           playing: play,
           audioState,
           colorOn,
@@ -189,9 +189,9 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
             ref={audio}
             preload="none" // loaded only once, in the useEffect above
             loop={false}
-            onLoadedMetadata={() => setAudioState(AudioState.Ready)}
-            onCanPlay={() => setAudioState(AudioState.Ready)}
-            onWaiting={() => setAudioState(AudioState.Loading)}
+            onLoadedMetadata={() => { setAudioState(AudioState.Ready) }}
+            onCanPlay={() => { setAudioState(AudioState.Ready) }}
+            onWaiting={() => { setAudioState(AudioState.Loading) }}
             onPlay={() => { if (!preparing) playingHandler(true) }}
             onPause={(e) => {
               const a = e.currentTarget
@@ -205,13 +205,13 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
             <source
               src={audioSource}
               type="audio/mpeg"
-              onError={() => (
+              onError={() => {
                 setAudioState(audioState => (
                   audioState === AudioState.Loading
                     ? AudioState.NotExist
                     : audioState
                 ))
-              )}
+              }}
             />
           </audio>
 
@@ -222,8 +222,8 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
               playing,
               setPlaying: playingHandler,
               preparing,
-              zoomOut: () => zoomOut(workerCalls?.sizeChanger),
-              zoomIn: () => zoomIn(workerCalls?.sizeChanger),
+              zoomOut: () => { zoomOut(workerCalls?.sizeChanger) },
+              zoomIn: () => { zoomIn(workerCalls?.sizeChanger) },
               zoomOutEnabled: useMemo(
                 () => aif == null ? false : zoomOutEnabled(aif.width, aif.height),
                 [zoomOutEnabled, aif?.width, aif?.height]
@@ -239,12 +239,12 @@ const Player: React.FC<PlayerProps> = ({ record, subtitle, firstFrame }) => {
               setUnmuted: (val) => {
                 if (audio.current != null) {
                   audio.current.muted = !val
-                  if (playing) audio.current.play().catch(() => setUnmuted(false))
+                  if (playing) audio.current.play().catch(() => { setUnmuted(false) })
                 }
                 setUnmuted(val)
               },
               colorOn,
-              setColorOn: (val) => colorOnSwitch(val, setColorOn, aif, workerCalls?.sizeChanger),
+              setColorOn: (val) => { colorOnSwitch(val, setColorOn, aif, workerCalls?.sizeChanger) },
               colorOnToggling,
               crtEffectOn,
               setCrtEffectOn,

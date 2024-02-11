@@ -1,4 +1,6 @@
-import { buildShader, GlContext } from '../glContext'
+// eslint
+
+import { buildShader, type GlContext } from '../glContext'
 import { CRTOptions } from './constant'
 import { CRT_FRAGMENT_SHADER_SOURCE, CRT_VERTEX_SHADER_SOURCE } from './glsl'
 
@@ -21,39 +23,39 @@ export interface CRTEffectContext {
 const initCrtGlContext = (mainContext: GlContext): CRTEffectContext => {
   const gl = mainContext.gl
 
-  const crtProgram = gl.createProgram() as WebGLProgram
+  const crtProgram = gl.createProgram()!
   gl.attachShader(crtProgram, buildShader(gl, gl.VERTEX_SHADER, CRT_VERTEX_SHADER_SOURCE))
   gl.attachShader(crtProgram, buildShader(gl, gl.FRAGMENT_SHADER, CRT_FRAGMENT_SHADER_SOURCE))
   gl.linkProgram(crtProgram)
   gl.useProgram(crtProgram)
 
-  const crtBlurLocation = gl.getUniformLocation(crtProgram, 'u_blur') as WebGLUniformLocation
-  const crtCurvatureLocation = gl.getUniformLocation(crtProgram, 'u_curvature') as WebGLUniformLocation
-  const crtChromaLocation = gl.getUniformLocation(crtProgram, 'u_chroma') as WebGLUniformLocation
-  const crtScanlineWidthLocation = gl.getUniformLocation(crtProgram, 'u_scanlineWidth') as WebGLUniformLocation
+  const crtBlurLocation = gl.getUniformLocation(crtProgram, 'u_blur')!
+  const crtCurvatureLocation = gl.getUniformLocation(crtProgram, 'u_curvature')!
+  const crtChromaLocation = gl.getUniformLocation(crtProgram, 'u_chroma')!
+  const crtScanlineWidthLocation = gl.getUniformLocation(crtProgram, 'u_scanlineWidth')!
   const crtScanlineIntensityLocation = gl.getUniformLocation(
     crtProgram,
     'u_scanlineIntensity'
-  ) as WebGLUniformLocation
-  const crtVignetteLocation = gl.getUniformLocation(crtProgram, 'u_vignette') as WebGLUniformLocation
+  )!
+  const crtVignetteLocation = gl.getUniformLocation(crtProgram, 'u_vignette')!
 
   const crtPositionLocation = gl.getAttribLocation(crtProgram, 'a_position')
-  const crtPositionBuffer = gl.createBuffer() as WebGLBuffer
+  const crtPositionBuffer = gl.createBuffer()!
   gl.bindBuffer(gl.ARRAY_BUFFER, crtPositionBuffer)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
   gl.enableVertexAttribArray(crtPositionLocation)
   gl.vertexAttribPointer(crtPositionLocation, 2, gl.FLOAT, false, 0, 0)
 
   const crtTexCoordLocation = gl.getAttribLocation(crtProgram, 'a_texCoord')
-  const crtTexCoordBuffer = gl.createBuffer() as WebGLBuffer
+  const crtTexCoordBuffer = gl.createBuffer()!
   gl.bindBuffer(gl.ARRAY_BUFFER, crtTexCoordBuffer)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW)
   gl.enableVertexAttribArray(crtTexCoordLocation)
   gl.vertexAttribPointer(crtTexCoordLocation, 2, gl.FLOAT, false, 0, 0)
 
   // Init the frame buffer
-  const frameBufferTexture = gl.createTexture() as WebGLTexture
-  const frameBuffer = gl.createFramebuffer() as WebGLFramebuffer
+  const frameBufferTexture = gl.createTexture()!
+  const frameBuffer = gl.createFramebuffer()!
 
   return {
     crtProgram,

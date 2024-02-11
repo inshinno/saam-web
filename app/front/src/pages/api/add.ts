@@ -1,9 +1,9 @@
 import { fork } from 'child_process'
 import formidable from 'formidable'
 import fs from 'fs'
-import { IncomingMessage } from 'http'
-import { NextApiResponse } from 'next'
-import nextConnect from 'next-connect'
+import { type IncomingMessage } from 'http'
+import { type NextApiResponse } from 'next'
+import { createRouter } from 'next-connect'
 import { EOL } from 'os'
 import path from 'path'
 
@@ -11,7 +11,7 @@ import { SchemePattern } from '../../components/Player/InfoCard/RepostLinks'
 import { getRequestIpAddress } from '../../imports/cc_template/realAddress'
 import { getNewId } from '../../service/catalog'
 import { withExceptionFilter } from '../../service/handle500'
-import { ResponseError, ResponseOk } from '../../service/interface'
+import { type UploadFormData, type ResponseError, type ResponseOk } from '../../service/interface'
 
 export const config = {
   api: {
@@ -19,21 +19,32 @@ export const config = {
   }
 }
 
+const uploadDir = path.resolve(path.dirname('.'), '.next/incoming')
+
 const form = formidable({
   maxFieldsSize: 2097152, // 2M
-  maxFilesSize: 104857600, // 100M
+  maxFileSize: 104857600, // 100M
   multiples: true,
   allowEmptyFiles: true,
-  uploadDir: path.resolve(path.dirname('.'), '.next/incoming')
+  uploadDir
 })
 
-if (!(fs.existsSync(form.options.uploadDir))) {
-  fs.mkdirSync(form.options.uploadDir, { recursive: true })
+if (!(fs.existsSync(uploadDir))) {
+  fs.mkdirSync(uploadDir, { recursive: true })
 }
 
-const multipartFormParser = async (req, res, next): Promise<void> => {
+type MultipartRequest = IncomingMessage & {
+  err: Error & { statusCode?: number } | null
+  files: formidable.Files<string>
+  body: formidable.Fields<string>
+}
+
+const addFn = createRouter<MultipartRequest, NextApiResponse<ResponseOk | ResponseError>>()
+addFn.use(async (req, _res, next) => {
+  // multipartFormParser
+
   const contentType = req.headers['content-type']
-  if (contentType != null && contentType.indexOf('multipart/form-data') !== -1) {
+  if (contentType != null && contentType.includes('multipart/form-data')) {
     form.parse(req, (err, fields, files) => {
       if (err == null) {
         req.body = fields // sets the body field in the request object
@@ -46,16 +57,7 @@ const multipartFormParser = async (req, res, next): Promise<void> => {
   } else {
     next()
   }
-}
-
-const addFn = nextConnect()
-addFn.use(multipartFormParser)
-
-type MultipartRequest = IncomingMessage & {
-  err: Error & { statusCode?: number } | null
-  files: Record<string, { filepath: string, originalFilename: string }>
-  body: Record<string, any>
-}
+})
 
 const normNumber = (fieldData?: string): number => {
   const ans = parseInt(fieldData ?? '')
@@ -80,10 +82,10 @@ addFn.post(withExceptionFilter((
     return
   }
 
-  const data = req.body
+  const data = req.body as Partial<UploadFormData>
 
   // check video file
-  const videoFileData = req.files.file
+  const videoFileData = [req.files.file].flat()[0]
   if (videoFileData == null) {
     res.status(400).send({ msg: 'no file uploaded' })
     return
@@ -96,7 +98,7 @@ addFn.post(withExceptionFilter((
     original_url: normStringArray(data.original_url).map(
       it => SchemePattern.test(it) ? it : 'http://' + it
     ),
-    likes: normNumber(data.likes),
+    likes: normNumber(data.likes as string | undefined),
     uploader: normString(data.uploader) ?? undefined,
     ip: getRequestIpAddress(req),
     date: new Date().toISOString(),
@@ -146,4 +148,4 @@ addFn.post(withExceptionFilter((
   res.send({ msg: 'ok' })
 }))
 
-export default addFn
+export default addFn.handler()

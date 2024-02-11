@@ -1,26 +1,27 @@
-import React, { ReactNode } from 'react'
+import React, { type ReactNode } from 'react'
 
 import {
   DEFAULT_ICON_CONFIGS as IconParkDefaults,
   IconProvider as IconParkProvider
 } from '@icon-park/react'
 import { ConfigProvider as AntConfigProvider, theme as AntTheme } from 'antd'
-import parse, { attributesToProps, domToReact, Element, Text } from 'html-react-parser'
+import parse, { attributesToProps, type DOMNode, domToReact, type Element, type Text } from 'html-react-parser'
 import { useTranslation } from 'next-i18next'
 import Head from 'next/head'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
+import { usePathname, useSearchParams } from 'next/navigation'
 
-import i18nConfig from '../../../next-i18next.config'
+import i18nConfig from '../../../next-i18next.config.js'
 import { useAppContext } from '../../components/AppContext'
-import ccHtml from '../cc_template'
+import ccHtml from '../cc_template/html'
 import { useCcTheme } from '../cc_template/themeHook'
 import { AntLocaleMap, LanguageNames } from './languages'
 
 const { darkAlgorithm: antDarkAlgorithm } = AntTheme
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { pathname, query } = useRouter()
+  const pathname = usePathname()
+  const query = Object.fromEntries(useSearchParams().entries())
 
   const { t, i18n } = useTranslation('common')
 
@@ -68,7 +69,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
         delete domNode.attribs.href
         return (
           <Link href="/" {...attributesToProps(domNode.attribs)}>
-            {domToReact(domNode.children, bodyOptions)}
+            {domToReact(domNode.children as DOMNode[], bodyOptions)}
           </Link>
         )
       }
@@ -83,26 +84,28 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
               ...attributesToProps(domNode.attribs),
               onClick: () => globalThis.nightswitch()
             },
-            domToReact(domNode.children, bodyOptions)
+            domToReact(domNode.children as DOMNode[], bodyOptions)
           )}
         </>)
       }
 
       if (domNode.attribs?.id === 'cc-language-menu') {
+        const languageLinks = (
+          i18nConfig.i18n.locales.map(l => (
+            <Link
+              locale={l} key={l} lang={l}
+              href={{ pathname, query }}
+            >
+              {LanguageNames[l]}
+            </Link>
+          ))
+        )
+
         return (<>
           {React.createElement(
             domNode.name,
             attributesToProps(domNode.attribs),
-            i18nConfig.i18n.locales.map(l => {
-              return (
-                <Link
-                  locale={l} key={l} lang={l}
-                  href={{ pathname, query }}
-                >
-                  {LanguageNames[l]}
-                </Link>
-              )
-            })
+            languageLinks
           )}
         </>)
       }
@@ -135,7 +138,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (domNode.name === 'html') {
         return (
           <>
-            {domToReact(domNode.children, options)}
+            {domToReact(domNode.children as DOMNode[], options)}
           </>
         )
       }
@@ -143,7 +146,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (domNode.name === 'head') {
         return (
           <Head>
-            {domToReact(domNode.children, headOptions)}
+            {domToReact(domNode.children as DOMNode[], headOptions)}
           </Head>
         )
       }
@@ -151,7 +154,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       if (domNode.name === 'body') {
         return (
           <>
-            {domToReact(domNode.children, bodyOptions)}
+            {domToReact(domNode.children as DOMNode[], bodyOptions)}
           </>
         )
       }

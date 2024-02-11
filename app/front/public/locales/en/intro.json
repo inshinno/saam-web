@@ -1,3 +1,3 @@
 {
-  "Cover image <1>from {{from}}</1>": "Cover image <1>by @{{from.author_romaji}}</1>"
+  "Cover image <fromLink>from {{source}}</fromLink>": "Cover image <fromLink>by @{{source.author_romaji}}</fromLink>"
 }

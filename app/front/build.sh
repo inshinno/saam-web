@@ -3,16 +3,17 @@ set -e
 
 # pre-build
 
-yarn config set registry https://registry.npmmirror.com/
+npm config set registry https://mirrors.huaweicloud.com/repository/npm/
 
-yarn
+yarn install
+
 PATH=$(realpath node_modules/.bin):$PATH
 
 APT_READY=0
 apt_update() {
   if [ -n $APT_READY ]; then
-    sed -i 's/deb.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list
-    sed -i 's/security.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list
+    sed -i 's/deb.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list.d/debian.sources
+    sed -i 's/security.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list.d/debian.sources
     apt update
   fi
   APT_READY=1
@@ -58,6 +59,7 @@ patch --forward -l node_modules/node-loader/dist/index.js << 'EOF'
 >   process.dlopen(module, fp${typeof options.flags !== "undefined" ? `, ${JSON.stringify(options.flags)}` : ""});
 EOF
 
+source src/imports/cc_template/html/genIndex.sh
 
 # build
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 
 import { message, Spin } from 'antd'
 import { appWithTranslation } from 'next-i18next'
-import { AppProps } from 'next/app'
+import { type AppProps } from 'next/app'
 import { useRouter } from 'next/router'
 
 import AppContext, { EMPTY_APP_CONTEXT } from '../components/AppContext'
@@ -25,7 +25,7 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
   const [loading, setLoading] = useState(false)
 
   const updateContext = useCallback(
-    (c: Partial<typeof context>) => (
+    (c: Partial<typeof context>) => {
       setContext(context => {
         if (Object.keys(c).some(key => c[key] !== context[key])) {
           return ({ ...context, ...c })
@@ -33,14 +33,14 @@ const App: React.FC = ({ Component, pageProps }: AppProps) => {
           return context
         }
       })
-    ), [setContext]
+    }, [setContext]
   )
 
   useEffect(() => {
     const handleStart = (): void => {
       setLoading(true)
     }
-    const handleComplete = (): void => setLoading(false)
+    const handleComplete = (): void => { setLoading(false) }
 
     router.events.on('routeChangeStart', handleStart)
     router.events.on('routeChangeComplete', handleComplete)

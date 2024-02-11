@@ -1,4 +1,4 @@
-import { NextApiResponse } from 'next'
+import { type NextApiResponse } from 'next'
 
 const withExceptionFilter = (
   handler: (req: unknown, res: NextApiResponse) => (Promise<void> | void)
@@ -7,9 +7,9 @@ const withExceptionFilter = (
     req: unknown, res: NextApiResponse
   ) => {
     try {
-      return await handler(req, res)
+      await handler(req, res)
     } catch (e) {
-      return res
+      res
         .status(500)
         .send({ msg: e.toString() })
     }

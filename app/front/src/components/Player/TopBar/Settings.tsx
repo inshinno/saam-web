@@ -43,7 +43,7 @@ const Settings: React.FC<SettingsProps> = ({
               unCheckedChildren={<VolumeMute />}
               checked={unmuted}
               loading={!audioReady}
-              onChange={(checked) => setUnmuted(checked)}
+              onChange={(checked) => { setUnmuted(checked) }}
               size="small"
               disabled={preparing}
             />
@@ -62,7 +62,7 @@ const Settings: React.FC<SettingsProps> = ({
             checkedChildren={<BackgroundColor />}
             unCheckedChildren={<Contrast />}
             checked={colorOn}
-            onChange={(checked) => setColorOn(checked)}
+            onChange={(checked) => { setColorOn(checked) }}
             size="small"
             disabled={preparing}
             loading={colorOnToggling}
@@ -79,7 +79,7 @@ const Settings: React.FC<SettingsProps> = ({
             checkedChildren={<TvOne />}
             unCheckedChildren={<SettingComputer />}
             checked={crtEffectOn}
-            onChange={(checked) => setCrtEffectOn(checked)}
+            onChange={(checked) => { setCrtEffectOn(checked) }}
             size="small"
             disabled={preparing}
           />
@@ -96,7 +96,7 @@ const Settings: React.FC<SettingsProps> = ({
               checkedChildren={<AlignTextBottomOne />}
               unCheckedChildren={<AlignmentVerticalRight />}
               checked={subtitlesOn && subtitleExists}
-              onChange={(checked) => setSubtitlesOn(checked)}
+              onChange={(checked) => { setSubtitlesOn(checked) }}
               size="small"
               disabled={preparing}
             />

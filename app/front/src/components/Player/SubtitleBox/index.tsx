@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 
-import { ImageFrameSizes } from '../../ImageFrame'
+import { type ImageFrameSizes } from '../../ImageFrame'
 
 import styles from './index.module.scss'
 

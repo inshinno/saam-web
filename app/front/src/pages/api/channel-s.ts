@@ -1,6 +1,6 @@
-import http from 'http'
-import net from 'net'
-import { NextApiRequest, NextApiResponse } from 'next'
+import type http from 'http'
+import type net from 'net'
+import { type NextApiRequest, type NextApiResponse } from 'next'
 import { Server as SocketServer } from 'socket.io'
 
 import { aifDiff, loadAif } from '../../service/aif'

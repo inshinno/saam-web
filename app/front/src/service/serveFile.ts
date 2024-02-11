@@ -1,5 +1,5 @@
 import fs from 'fs'
-import { NextApiRequest, NextApiResponse } from 'next'
+import { type NextApiRequest, type NextApiResponse } from 'next'
 
 import { getServerPath } from './catalog'
 import { withExceptionFilter } from './handle500'
@@ -9,12 +9,12 @@ const respondFileFn =
     withExceptionFilter(async (req: NextApiRequest, res: NextApiResponse): Promise<void> => {
       const id = Array.isArray(req.query.id) ? req.query.id[0] : req.query.id
       if (id == null) {
-        return res.status(404).send({ msg: 'not exist' })
+        res.status(404).send({ msg: 'not exist' }); return
       }
 
       const filePath = getServerPath(id, fileName)
       if (!fs.existsSync(filePath)) {
-        return res.status(404).send({ msg: 'not exist' })
+        res.status(404).send({ msg: 'not exist' }); return
       }
 
       const stats = fs.statSync(filePath)
@@ -39,7 +39,7 @@ const respondFileFn =
       } else {
         const matches = range.match(/^bytes=(\d*)-(\d*)$/)
         if (matches == null || matches.length < 3) {
-          return res.status(400).send({ msg: 'invalid ranges' })
+          res.status(400).send({ msg: 'invalid ranges' }); return
         }
 
         const [, startStr, endStr] = matches

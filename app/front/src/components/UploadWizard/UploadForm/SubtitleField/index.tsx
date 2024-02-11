@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 
 import { DeleteOne, Upload as UploadIcon } from '@icon-park/react'
 import { Button, Upload } from 'antd'
-import { UploadFile, UploadProps } from 'antd/es/upload'
+import { type UploadFile, type UploadProps } from 'antd/es/upload'
 import { useTranslation } from 'next-i18next'
 
 import { humanFileSize } from '../../../../utils'

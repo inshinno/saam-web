@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 import { registerAifForSVGSaver } from '../ImageFrame/renderDOM'
-import { AIF } from './aif'
-import { canvasWorker, EMPTY_WORKER_DATA, WorkerData } from './canvasWorker'
+import { type AIF } from './aif'
+import { canvasWorker, EMPTY_WORKER_DATA, type WorkerData } from './canvasWorker'
 import { AifFallback } from './constant'
 import { initGlContext } from './glContext'
 
@@ -68,9 +68,11 @@ const ImageFrame =
             resizeObserver,
             glContext: initGlContext(
               node,
-              () => evokeWorker({
-                aifUpdated: true
-              })
+              () => {
+                evokeWorker({
+                  aifUpdated: true
+                })
+              }
             ),
             crtContext: null
           }

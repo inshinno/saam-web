@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 
 const listenersHook = (
   aifRef: React.RefObject<HTMLElement>
@@ -9,9 +9,6 @@ const listenersHook = (
     } else {
       const aifBoundary = document.getElementById('aifBoundary')
       void aifBoundary?.requestFullscreen()
-        .then(() => {
-          screen.orientation.lock('landscape').catch(() => {})
-        })
     }
   }
 

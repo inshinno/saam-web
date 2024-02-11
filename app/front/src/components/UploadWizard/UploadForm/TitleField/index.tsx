@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 
-import { Form, Input, InputProps } from 'antd'
+import { Form, Input, type InputProps } from 'antd'
 
 const TitleField: React.FC<InputProps> = (props) => {
   const videoFileValue = Form.useWatch('file')

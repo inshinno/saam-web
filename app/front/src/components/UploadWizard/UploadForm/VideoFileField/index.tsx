@@ -2,7 +2,7 @@ import React from 'react'
 
 import { DeleteOne, VideoFile } from '@icon-park/react'
 import { Upload } from 'antd'
-import { UploadFile } from 'antd/es/upload'
+import { type UploadFile } from 'antd/es/upload'
 import { Trans } from 'next-i18next'
 
 interface VideoFileFieldProps {

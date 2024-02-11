@@ -1,4 +1,4 @@
-import { RenderBounds } from './canvasWorker'
+import { type RenderBounds } from './canvasWorker'
 import { AifBackground } from './constant'
 import { FRAGMENT_SHADER_SOURCE, VERTEX_SHADER_SOURCE } from './glsl'
 
@@ -59,7 +59,7 @@ const getAttribLocation = (gl: WebGLRenderingContext, program: WebGLProgram, nam
 }
 
 const loadTexture = (gl: WebGLRenderingContext, onTextureUpdate: () => void, url?: string): WebGLTexture => {
-  const texture = gl.createTexture() as WebGLTexture
+  const texture = gl.createTexture()!
   gl.bindTexture(gl.TEXTURE_2D, texture)
 
   const level = 0
@@ -97,13 +97,13 @@ const loadTexture = (gl: WebGLRenderingContext, onTextureUpdate: () => void, url
       bindImage(image)
     } else {
       bindPlaceholder()
-      image.onload = () => bindImage(image)
+      image.onload = () => { bindImage(image) }
     }
   } else {
     const image = new Image()
 
     bindPlaceholder()
-    image.onload = () => bindImage(image)
+    image.onload = () => { bindImage(image) }
     image.src = url
   }
 
@@ -131,11 +131,11 @@ const initGlContext = (canvas: HTMLCanvasElement, onTextureUpdate: () => void): 
   const fgColorAttribLocation = getAttribLocation(gl, program, 'c')
   const bgColorAttribLocation = getAttribLocation(gl, program, 'd')
 
-  const positionBuffer = gl.createBuffer() as WebGLBuffer
-  const indexBuffer = gl.createBuffer() as WebGLBuffer
-  const textureBuffer = gl.createBuffer() as WebGLBuffer
-  const foregroundBuffer = gl.createBuffer() as WebGLBuffer
-  const backgroundBuffer = gl.createBuffer() as WebGLBuffer
+  const positionBuffer = gl.createBuffer()!
+  const indexBuffer = gl.createBuffer()!
+  const textureBuffer = gl.createBuffer()!
+  const foregroundBuffer = gl.createBuffer()!
+  const backgroundBuffer = gl.createBuffer()!
 
   const texture = loadTexture(gl, onTextureUpdate)
 

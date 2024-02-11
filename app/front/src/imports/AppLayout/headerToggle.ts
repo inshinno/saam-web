@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 
 const headerToggle: React.EffectCallback = () => {
   const ccHeader = document.getElementById('cc-header')
@@ -8,8 +8,7 @@ const headerToggle: React.EffectCallback = () => {
 
   const setHeaderVisible = (v: boolean): void => {
     if (v) {
-      // @ts-expect-error marginTop: string <= null
-      ccHeader.style.marginTop = null
+      ccHeader.style.marginTop = ''
     } else {
       ccHeader.style.marginTop = `${-headerHeight}px`
     }

@@ -1,11 +1,11 @@
 import pako from 'pako'
 import io from 'socket.io-client'
 
-import { AudioState, FpsReason, PlayerErrorHandlerType, PlayerStats } from '.'
-import { CatalogPair, FirstFrameSize, ServerFirstFrame } from '../../service/interface'
-import { AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
-import { pickSubtitle, SubtitleCues } from './SubtitleBox/pickSubtitle'
-import { SizeChangerType, SizeType, zoomInEnabled, zoomOutEnabled } from './zoomLimits'
+import { AudioState, FpsReason, type PlayerErrorHandlerType, type PlayerStats } from '.'
+import { type CatalogPair, FirstFrameSize, ServerFirstFrame } from '../../service/interface'
+import { type AIF, aifFromRawData, aifFromReferredData } from '../ImageFrame/aif'
+import { pickSubtitle, type SubtitleCues } from './SubtitleBox/pickSubtitle'
+import { type SizeChangerType, type SizeType, zoomInEnabled, zoomOutEnabled } from './zoomLimits'
 
 export interface ClosureStates {
   playing: boolean
@@ -25,7 +25,7 @@ type ReactSet<T> = React.Dispatch<React.SetStateAction<T>>
 
 const evalCompressedSize = async (buf: ArrayBuffer): Promise<number> => {
   return await new Promise(resolve => {
-    resolve(pako.deflate(new Uint8Array(buf)).byteLength)
+    resolve(pako.deflate(new Uint8Array(buf)).byteLength as number)
   })
 }
 
@@ -187,7 +187,7 @@ const getPlayerWorker = (
 
         if (playStartTime === 0 && avgAnsTime !== 0) {
           playStartTime = -1 // pending
-          setTimeout(() => feedStart(), FeedDelay)
+          setTimeout(() => { feedStart() }, FeedDelay)
         }
       }
 
@@ -423,7 +423,7 @@ const getPlayerWorker = (
       setPlaying(true)
       if (audioState !== AudioState.NotExist && audio.current != null) {
         audio.current.muted = true
-        audio.current.play().catch(() => setUnmuted(false))
+        audio.current.play().catch(() => { setUnmuted(false) })
         audio.current.currentTime = lastSetAudioTime = (
           firstFrame * interframeTime / 1000
         )
@@ -624,8 +624,8 @@ const getPlayerWorker = (
         aifInitSize.length === 2 &&
         Number.isInteger(aifInitSize[0]) && aifInitSize[0] > 0 &&
         Number.isInteger(aifInitSize[1]) && aifInitSize[1] > 0 &&
-        zoomOutEnabled(aifInitSize[0], aifInitSize[1]) &&
-        zoomInEnabled(aifInitSize[0], aifInitSize[1], !colorOn)
+        zoomOutEnabled(aifInitSize[0] as number, aifInitSize[1] as number) &&
+        zoomInEnabled(aifInitSize[0] as number, aifInitSize[1] as number, !colorOn)
       ) {
         maxScreenSize = {
           width: aifInitSize[0], height: aifInitSize[1]

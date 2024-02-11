@@ -3,7 +3,7 @@ import React from 'react'
 import { Button, Form, Input, Space } from 'antd'
 import { AddWeb, DeleteOne, HamburgerButton } from '@icon-park/react'
 import { DragDropContext, Draggable } from 'react-beautiful-dnd'
-import { FormListProps } from 'antd/es/form'
+import { type FormListProps } from 'antd/es/form'
 import { useTranslation } from 'next-i18next'
 
 import { StrictModeDroppable as Droppable } from './StrictModeDroppable'
@@ -31,7 +31,7 @@ const RepostLinksField: React.FC<RepostLinksFieldProps> = (props) => {
                 <div
                   {...provided.droppableProps}
                   ref={provided.innerRef}
-                  style={snapshot.isDraggingOver === true ? { opacity: '.5' } : undefined}
+                  style={snapshot.isDraggingOver ? { opacity: '.5' } : undefined}
                 >
                   {fields.map((field, index) => (
                     <Draggable key={field.key} draggableId={`${field.key}`} index={index}>
@@ -71,7 +71,7 @@ const RepostLinksField: React.FC<RepostLinksFieldProps> = (props) => {
                               <Button
                                 type="text"
                                 size="small"
-                                onClick={() => remove(field.name)}
+                                onClick={() => { remove(field.name) }}
                                 className={styles.dynamicDeleteButton}
                                 title={t('Delete item') ?? undefined}
                               >
@@ -91,7 +91,7 @@ const RepostLinksField: React.FC<RepostLinksFieldProps> = (props) => {
           <Form.ErrorList errors={errors} />
           <Button
             type="dashed"
-            onClick={() => add()}
+            onClick={() => { add() }}
             icon={<AddWeb className="anticon" />}
             disabled={fields.length >= 5}
           >

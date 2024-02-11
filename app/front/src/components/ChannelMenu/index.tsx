@@ -1,16 +1,16 @@
 import React, { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { CircleRightUp } from '@icon-park/react'
-import { Badge, Button, Input, Menu, Modal, ModalProps, Skeleton, Spin, Typography } from 'antd'
+import { Badge, Button, Input, Menu, Modal, type ModalProps, Skeleton, Spin, Typography } from 'antd'
 import { useTranslation } from 'next-i18next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import InfiniteScroll from 'react-infinite-scroll-component'
-import { UrlObject } from 'url'
+import { type UrlObject } from 'url'
 
 import clientCallApi from '../../service/fetch'
-import { CatalogList, matchHighlight } from '../../service/interface'
+import { type CatalogList, matchHighlight } from '../../service/interface'
 import { useAppContext } from '../AppContext'
 
 import styles from './index.module.scss'
@@ -52,7 +52,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
     if (open) {
       setMountModal(true)
     } else {
-      setTimeout(() => setMountModal(false), 200) // HACK
+      setTimeout(() => { setMountModal(false) }, 200) // HACK
     }
   }, [open])
 
@@ -87,7 +87,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
         setCatalogList(prevList.concat(...res.list))
         setHasMore(res.hasMore)
       })
-      .catch(err => messageApi.error(err.toString()))
+      .catch((err: Error) => { messageApi.error(err.toString()) })
       .finally(() => {
         setLoading(false)
         setFirstLoading(false)
@@ -248,7 +248,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
                   type="text"
                   size="large"
                   target="_blank"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => { e.stopPropagation() }}
                 >
                   <CircleRightUp strokeWidth={4} />
                 </Button>
@@ -294,7 +294,7 @@ const ChannelMenu: React.FC<ChannelMenuProps> = ({
               size='large'
               bordered={false}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => { setQuery(e.target.value) }}
             />
           }
           footer={null}

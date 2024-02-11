@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-import { Catalog, CatalogItem, CatalogList, CatalogResponse, matchHighlight } from './interface'
+import { type Catalog, type CatalogItem, type CatalogList, type CatalogResponse, matchHighlight } from './interface'
 
 const catalogFilePath = path.resolve(
   path.dirname('.'),

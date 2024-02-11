@@ -1,10 +1,10 @@
 import React from 'react'
 
-import parse, { attributesToProps, domToReact, Element } from 'html-react-parser'
+import parse, { attributesToProps, type DOMNode, domToReact, type Element } from 'html-react-parser'
 import { Head, Html, Main, NextScript } from 'next/document'
 
 import { License } from '../imports/AppLayout/license'
-import ccHtml from '../imports/cc_template'
+import ccHtml from '../imports/cc_template/html'
 
 const Document: React.FC = () => {
   const options = {
@@ -14,7 +14,7 @@ const Document: React.FC = () => {
 
         return (
           <Html {...attributesToProps(domNode.attribs)}>
-            {domToReact(domNode.children, options)}
+            {domToReact(domNode.children as DOMNode[], options)}
           </Html>
         )
       }
@@ -30,7 +30,7 @@ const Document: React.FC = () => {
         return <Head>
           <script>{License}</script>
 
-          {domToReact(domNode.children, options)}
+          {domToReact(domNode.children as DOMNode[], options)}
         </Head>
       }
 

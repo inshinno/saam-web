@@ -1,5 +1,5 @@
 import { useTranslation } from 'next-i18next'
-import { useRouter } from 'next/router'
+import { usePathname } from 'next/navigation'
 
 import { useAppContext } from '..'
 
@@ -13,9 +13,9 @@ const printLatestPrompts = (): void => {
   if (globalThis.window == null) return
 
   const { i18n: { t, language } } = useTranslation()
-  const { pathname } = useRouter()
   const { context } = useAppContext()
   const { sentConsoleMsgLanguages } = context
+  const pathname = usePathname()
 
   if (typeof t !== 'function') return // Client-side error occured
 

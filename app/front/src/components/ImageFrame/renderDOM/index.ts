@@ -44,7 +44,7 @@
 // }
 
 import { makeSaver } from '../../../utils/browser'
-import { AIF } from '../aif'
+import { type AIF } from '../aif'
 
 const svgNS = 'http://www.w3.org/2000/svg'
 

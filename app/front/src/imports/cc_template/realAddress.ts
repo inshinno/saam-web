@@ -1,4 +1,4 @@
-import { IncomingMessage } from 'http'
+import { type IncomingMessage } from 'http'
 
 const norm = (s: string | string[] | undefined | null): string | null => {
   if (Array.isArray(s)) {

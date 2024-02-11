@@ -1,10 +1,10 @@
 import React from 'react'
 
-import { Button, Divider, Form, FormInstance, Input, Rate } from 'antd'
+import { Button, Divider, Form, type FormInstance, Input, Rate } from 'antd'
 import { useTranslation } from 'next-i18next'
 
 import { formatValue } from '../../../imports/AppLayout/languages'
-import { UploadFormData } from '../../../service/interface'
+import { type UploadFormData } from '../../../service/interface'
 import { humanFileSize } from '../../../utils'
 import { checkSrtValidity } from '../../Player/SubtitleBox/pickSubtitle'
 import RepostLinksField from './RepostLinksField'
@@ -101,8 +101,8 @@ const UploadForm: React.FC<UploadFormProps> = ({
         label={t('Subtitles (*.srt file)')}
         name="subtitle"
         rules={[{
-          validator: async (_, srt) => {
-            if (srt != null && !checkSrtValidity(srt)) {
+          validator: async (_rule, srt) => {
+            if (srt != null && !checkSrtValidity(srt as string)) {
               return await Promise.reject(new Error(
                 t('No subtitles found in the file.') ?? undefined
               ))

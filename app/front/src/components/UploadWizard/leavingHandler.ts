@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react'
+import type React from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useRouter } from 'next/router'
 
@@ -20,7 +21,7 @@ const useLeavingPrompt = (
       // url
       const currentPath = history.state.as as string
       if (typeof currentPath === 'string' && !currentPath.endsWith(router.asPath)) {
-        history.pushState(history.state, '', history.state.as)
+        history.pushState(history.state, '', currentPath)
         void router.push(router.asPath, router.asPath, { shallow: true })
       }
       // title

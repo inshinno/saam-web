@@ -3,10 +3,10 @@ import React from 'react'
 import { createCache, extractStyle, StyleProvider } from '@ant-design/cssinjs'
 
 // eslint-disable-next-line @next/next/no-document-import-in-page
-import { type DocumentInitialProps, type DocumentContext } from 'next/document'
+import Document, { type DocumentInitialProps, type DocumentContext } from 'next/document'
 
 const addAntdCssInitialProps = async (
-  ctx: DocumentContext, props: DocumentInitialProps
+  ctx: DocumentContext
 ): Promise<DocumentInitialProps> => {
   const antdCssCache = createCache()
 
@@ -20,14 +20,15 @@ const addAntdCssInitialProps = async (
     )
   })
 
+  const props = await Document.getInitialProps(ctx)
   const antdStyle = extractStyle(antdCssCache, true)
 
   return {
     ...props,
     styles: (
       <>
-        { props.styles }
         <style dangerouslySetInnerHTML={{ __html: antdStyle }} />
+        { props.styles }
       </>
     )
   }

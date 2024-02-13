@@ -50,7 +50,7 @@ const Intro: React.FC = () => {
             --backdrop-filter: blur(6px);
           }
           #cc-header {
-            background: fixed radial-gradient(circle at center 30%, var(--backdrop), transparent) !important;
+            background: fixed radial-gradient(circle at center 30.9%, var(--backdrop), transparent) !important;
           }
         `}</style>
       </Head>

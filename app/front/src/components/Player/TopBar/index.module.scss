@@ -12,7 +12,7 @@
   }
 }
 
-.popoverNoPadding {
+.popoverNoPadding:global(.ant-popover) {
   :global {
     .ant-popover-inner {
       padding: 0;

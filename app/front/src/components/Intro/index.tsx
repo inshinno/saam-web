@@ -51,6 +51,7 @@ const Intro: React.FC = () => {
           }
           #cc-header {
             background: fixed radial-gradient(circle at center 30.9%, var(--backdrop), transparent) !important;
+            border-bottom: none !important;
           }
         `}</style>
       </Head>
